@@ -1,0 +1,43 @@
+name: Validate DURG-FW Kit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Syntax & Security Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Shell script syntax check
+        run: |
+          FAIL=0
+          while IFS= read -r -d '' f; do
+            if ! sh -n "$f"; then
+              echo "::error file=$f::POSIX sh syntax error"
+              FAIL=1
+            fi
+          done < <(find kit os-durg-ai -type f -name '*.sh' -print0)
+          exit "$FAIL"
+
+      - name: Python syntax check
+        run: |
+          python3 -m py_compile $(find kit os-durg-ai -type f -name '*.py')
+
+      - name: Verify no private keys committed
+        run: |
+          if find . -path './.git' -prune -o -type f \( -name '*.key' -o -name '*-key.pem' -o -name '*.pfx' -o -name '*.p12' \) -print | grep -q .; then
+            echo "::error::Private key file detected in repository!"
+            exit 1
+          fi
+          echo "OK: no private key files found."

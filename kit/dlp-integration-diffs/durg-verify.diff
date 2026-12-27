@@ -1,0 +1,164 @@
+--- durg-verify.sh.30
++++ durg-verify.sh.31
+@@ -54,12 +54,17 @@
+ #   DV_SIGBUNDLE        Suricata rules / ClamAV databases bundled into the image (0)
+ #   DV_SIGBUNDLE_SURICATA / DV_SIGBUNDLE_CLAMAV   which of the two (0)
+ #   DV_CLAMAV_MIRROR / DV_SURICATA_MIRROR   your own mirrors (empty = not checked)
++#   DV_DLP_RULES        the DLP Suricata ruleset (durg-dlp.xml, rules, hash list, template, policy) is expected (0)
++#   DV_DLP_CLAMAV       durg-dlp-markings.yar is expected in the ClamAV database directory (0)
++#   DV_DLP_RULES_SHA / DV_DLP_HASHLIST_SHA / DV_DLP_YARA_SHA   expected SHA-256 of the three files (empty = not compared)
++#   DV_DLP_URL          expected location of durg-dlp.xml (empty = not checked)
++#   DV_DLP_SECRET_NET / DV_DLP_RESTRICTED_NET / DV_DLP_UNCLASS_NET   zone lists as written in the template, comma separated (empty = presence only)
+ #
+ # Exit status: 0 = nothing failed, 1 = at least one check failed, 2 = usage.
+ 
+ set -u
+ # Kit version: build-durg-fw.sh and durg-verify.sh must carry the same one.
+-DURG_KIT_VERSION="2026-10-27.30"
++DURG_KIT_VERSION="2026-10-27.31"
+ PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+ export PATH
+ 
+@@ -153,6 +158,15 @@
+ : "${DV_SIGBUNDLE_CLAMAV:=0}"
+ : "${DV_CLAMAV_MIRROR=}"
+ : "${DV_SURICATA_MIRROR=}"
++: "${DV_DLP_RULES:=0}"              # 1 = DLP Suricata ruleset shipped (kit .31)
++: "${DV_DLP_CLAMAV:=0}"             # 1 = DLP ClamAV markings signatures shipped
++: "${DV_DLP_RULES_SHA=}"
++: "${DV_DLP_HASHLIST_SHA=}"
++: "${DV_DLP_YARA_SHA=}"
++: "${DV_DLP_URL=}"
++: "${DV_DLP_SECRET_NET=}"
++: "${DV_DLP_RESTRICTED_NET=}"
++: "${DV_DLP_UNCLASS_NET=}"
+ 
+ WEBDIR="/durg"
+ HELP_URL="${WEBDIR}/help/index.html"
+@@ -1808,6 +1822,126 @@
+ 		fi
+ 	fi
+ fi
++
++# ---------------------------------------------------------------- data loss prevention (kit .31)
++if [ "${DV_DLP_RULES}" = "1" ] || [ "${DV_DLP_CLAMAV}" = "1" ]; then
++	section "Data loss prevention (DLP kit)"
++	_sx="${R}/usr/local/etc/config.xml.sample"
++	if [ "${DV_DLP_RULES}" = "1" ]; then
++		_dxm="${R}/usr/local/opnsense/scripts/suricata/metadata/rules/durg-dlp.xml"
++		if [ -f "${_dxm}" ]; then
++			check "durg-dlp.xml is well-formed XML" xmllint --noout "${_dxm}"
++			check "durg-dlp.xml names the ruleset file durg-dlp.rules (description dlp, prefix durg)" \
++				sh -c 'grep -q "<file description=\"dlp\">durg-dlp.rules</file>" "$1" && grep -q "prefix=\"durg\"" "$1"' sh "${_dxm}"
++			if [ -n "${DV_DLP_URL}" ]; then
++				check "durg-dlp.xml location is ${DV_DLP_URL}" grep -qF "<location url=\"${DV_DLP_URL}\"" "${_dxm}"
++			fi
++		else
++			result WARN "durg-dlp.xml not found here (core package) - check with --root or --runtime"
++		fi
++		# the rules and the hash list in the image (the signature bundle puts them there)
++		_dr="${R}/usr/local/etc/suricata/rules/durg-dlp.rules"
++		_dh="${R}/usr/local/etc/suricata/rules/durg-registered-docs.sha256"
++		if [ "${DV_SIGBUNDLE}" = "1" ] || [ -f "${_dr}" ]; then
++			if [ -f "${_dr}" ]; then
++				if [ -n "${DV_DLP_RULES_SHA}" ]; then
++					check "durg-dlp.rules has the SHA-256 of the kit's file (${DV_DLP_RULES_SHA})" test "$(dv_sha256 "${_dr}")" = "${DV_DLP_RULES_SHA}"
++				fi
++				check "every shipped DLP rule has the action alert (no drop, reject or pass)" \
++					sh -c '! LC_ALL=C grep -vE "^(alert |#|[[:space:]]*$)" "$1" | grep -q .' sh "${_dr}"
++				check "durg-dlp.rules holds rules" sh -c 'LC_ALL=C grep -qE "^alert " "$1"' sh "${_dr}"
++				check "every DLP rule sid is in 1900001-1900999" \
++					sh -c 'LC_ALL=C grep -E "^alert " "$1" | LC_ALL=C grep -o "sid:[0-9]*" | cut -d: -f2 | awk "BEGIN{n=0} {n++; if (\$1 < 1900001 || \$1 > 1900999) bad=1} END{if (bad || n==0) exit 1; exit 0}"' sh "${_dr}"
++				check "the rules name only the hash list durg-registered-docs.sha256" \
++					sh -c '[ "$(LC_ALL=C grep -E "^alert " "$1" | LC_ALL=C grep -o "filesha256:[^;]*" | sort -u)" = "filesha256:durg-registered-docs.sha256" ]' sh "${_dr}"
++			else
++				result FAIL "durg-dlp.rules is missing from usr/local/etc/suricata/rules (the signature bundle did not carry it)"
++			fi
++			if [ -f "${_dh}" ]; then
++				if [ -n "${DV_DLP_HASHLIST_SHA}" ]; then
++					check "durg-registered-docs.sha256 has the SHA-256 of the list as built (${DV_DLP_HASHLIST_SHA})" test "$(dv_sha256 "${_dh}")" = "${DV_DLP_HASHLIST_SHA}"
++				fi
++				check "the shipped hash list holds no hashes (comment header only)" lacks '^[0-9A-Fa-f]{64}' "${_dh}"
++				check "the hash list is not a rules file (name does not end in .rules)" sh -c 'case "$1" in *.rules) exit 1 ;; esac' sh "${_dh}"
++			else
++				result FAIL "durg-registered-docs.sha256 is missing from usr/local/etc/suricata/rules"
++			fi
++		fi
++		# the shipped IDS configuration: rules selectable (ticked) but switched off by a policy; intrusion detection stays off
++		if [ -f "${_sx}" ]; then
++			_dfu="$(sed -n 's|.*<file uuid="\([^"]*\)"><filename>durg-dlp.rules</filename><enabled>1</enabled>.*|\1|p' "${_sx}" | head -n 1)"
++			_dpu="$(sed -n 's|.*<policy uuid="[^"]*"><enabled>1</enabled><prio>900</prio><rulesets>\([^<]*\)</rulesets><new_action>disable</new_action>.*|\1|p' "${_sx}" | head -n 1)"
++			check "config.xml.sample lists durg-dlp.rules as an (enabled) rule file, so the next download keeps it" test -n "${_dfu}"
++			check "config.xml.sample: a policy switches the whole durg-dlp.rules ruleset off (shipped selectable, not enabled)" test -n "${_dfu}" -a "${_dpu}" = "${_dfu}"
++		else
++			result WARN "config.xml.sample not found here - the DLP policy was not checked"
++		fi
++		# the IDS template
++		_dt="${R}/usr/local/opnsense/service/templates/OPNsense/IDS/suricata.yaml"
++		if [ -f "${_dt}" ]; then
++			if [ -n "${DV_DLP_SECRET_NET}" ]; then
++				check "suricata.yaml template: SECRET_NET is [${DV_DLP_SECRET_NET}]" grep -qxF "    SECRET_NET: \"[${DV_DLP_SECRET_NET}]\"" "${_dt}"
++				check "suricata.yaml template: RESTRICTED_NET is [${DV_DLP_RESTRICTED_NET}]" grep -qxF "    RESTRICTED_NET: \"[${DV_DLP_RESTRICTED_NET}]\"" "${_dt}"
++				check "suricata.yaml template: UNCLASS_NET is [${DV_DLP_UNCLASS_NET}]" grep -qxF "    UNCLASS_NET: \"[${DV_DLP_UNCLASS_NET}]\"" "${_dt}"
++			else
++				check "suricata.yaml template defines SECRET_NET, RESTRICTED_NET and UNCLASS_NET" \
++					sh -c 'grep -q "^    SECRET_NET: " "$1" && grep -q "^    RESTRICTED_NET: " "$1" && grep -q "^    UNCLASS_NET: " "$1"' sh "${_dt}"
++			fi
++			check "suricata.yaml template: eve alert payload logging is forced off (both eve outputs)" \
++				sh -c '[ "$(grep -c "if false and not helpers.empty(.OPNsense.IDS.general.LogPayload.)" "$1")" = "2" ] && ! grep -qE "\{%[[:space:]]+if not helpers.empty\(.OPNsense.IDS.general.LogPayload.\)" "$1"' sh "${_dt}"
++			check "suricata.yaml template: payload, payload-printable and packet are set to no" \
++				sh -c '[ "$(grep -cE "^[[:space:]]+payload: no[[:space:]]*$" "$1")" -ge 2 ] && [ "$(grep -cE "^[[:space:]]+payload-printable: no[[:space:]]*$" "$1")" -ge 2 ] && [ "$(grep -cE "^[[:space:]]+packet: no[[:space:]]*$" "$1")" -ge 2 ]' sh "${_dt}"
++			check "suricata.yaml template: HTTP request body limit is above the upstream 100kb" lacks 'request-body-limit: 100kb' "${_dt}"
++			check "suricata.yaml template: SMTP MIME decoding on" \
++				sh -c 'grep -qE "decode-mime: yes" "$1" && grep -qE "decode-base64: yes" "$1" && grep -qE "decode-quoted-printable: yes" "$1"' sh "${_dt}"
++			check "suricata.yaml template: stream reassembly depth is above the upstream 1mb" lacks '^    depth: 1mb' "${_dt}"
++		else
++			result WARN "${_dt#${R}} not found here (core package) - the IDS template was not checked"
++		fi
++		_dir="${R}/usr/local/opnsense/scripts/suricata/installRules.py"
++		if [ -f "${_dir}" ]; then
++			check "installRules.py copies *.sha256 hash lists next to the installed rules" grep -q 'DURG-FW DLP: hash lists' "${_dir}"
++			check "installRules.py never treats a hash list as a rules file (rules are listed with *.rules only)" grep -q "glob.glob('%s\\*.rules' % rule_source_directory)" "${R}/usr/local/opnsense/scripts/suricata/lib/rulecache.py"
++		else
++			result WARN "installRules.py not found here (core package) - not checked"
++		fi
++		if [ "${MODE}" = "runtime" ]; then
++			_gen="/usr/local/etc/suricata/suricata.yaml"
++			if [ -f "${_gen}" ]; then
++				check "running configuration defines the three zone variables" \
++					sh -c 'grep -q "^    SECRET_NET: " "$1" && grep -q "^    RESTRICTED_NET: " "$1" && grep -q "^    UNCLASS_NET: " "$1"' sh "${_gen}"
++				check "running configuration: no payload, printable payload or packet logging" \
++					sh -c '! grep -qE "^[[:space:]]+(payload|payload-printable|packet): yes" "$1"' sh "${_gen}"
++			else
++				result INFO "no generated suricata.yaml yet (intrusion detection never applied)"
++			fi
++		fi
++	fi
++	if [ "${DV_DLP_CLAMAV}" = "1" ]; then
++		_dy="${R}/var/db/clamav/durg-dlp-markings.yar"
++		if [ -f "${_dy}" ]; then
++			if [ -n "${DV_DLP_YARA_SHA}" ]; then
++				check "ClamAV database directory holds durg-dlp-markings.yar with the SHA-256 of the kit's file (${DV_DLP_YARA_SHA})" test "$(dv_sha256 "${_dy}")" = "${DV_DLP_YARA_SHA}"
++			else
++				result PASS "ClamAV database directory holds durg-dlp-markings.yar"
++			fi
++		else
++			result FAIL "durg-dlp-markings.yar is missing from var/db/clamav (the signature bundle did not carry it)"
++		fi
++		_dcl="${R}/usr/local/opnsense/service/templates/OPNsense/ClamAV/clamd.conf"
++		if [ -f "${_dcl}" ]; then
++			if grep -q 'AlertEncryptedDoc' "${_dcl}"; then
++				result INFO "clamd.conf template can alert on encrypted documents"
++			else
++				result INFO "clamd.conf template has no AlertEncryptedDoc option: ClamAV does not alert on encrypted Office/PDF documents ('block encrypted archives' covers archives only, and only when ticked)"
++			fi
++		fi
++		if [ "${MODE}" = "runtime" ]; then
++			check_warn "ClamAV loads durg-dlp-markings.yar (clamscan accepts the signature file)" \
++				sh -c 'command -v clamscan >/dev/null && clamscan --quiet -d /var/db/clamav/durg-dlp-markings.yar /dev/null'
++		fi
++	fi
++fi
+ 
+ # ---------------------------------------------------------------- CIS-style FreeBSD profile
+ if [ "${DV_CIS}" = "1" ]; then

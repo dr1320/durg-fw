@@ -1,0 +1,28 @@
+# Private keys and secrets (never commit)
+*.key
+*-key.pem
+*.pfx
+*.p12
+*.priv
+minisign.key
+secrets/
+.env
+
+# Large build/ISO artifacts & offline mirrors
+*.iso
+*.img
+*.tar.xz
+*.tar.gz
+*.txz
+dist/
+work/
+out/
+big.bin
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+*.swp
+*~

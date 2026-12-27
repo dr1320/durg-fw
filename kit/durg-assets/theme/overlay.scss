@@ -1,0 +1,11 @@
+// DURG-FW theme overlay, accent part: appended to main.scss (through _durgfw.scss).
+
+/* orange accent: a line under the header and the marker of the open menu entry */
+.page-head {
+  border-bottom: 3px solid #FF8A00;
+}
+
+.list-group-item:before,
+.active-menu a:before {
+  background: #FF8A00;
+}

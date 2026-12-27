@@ -1,0 +1,61 @@
+tier,privilege,gui_name,endpoints,read_probe,example_endpoint
+monitor,page-diagnostics-netstat,Diagnostics: Netstat,1,api/diagnostics/interface/get_interface_statistics,api/diagnostics/interface/get_interface_statistics
+monitor,page-system-login-logout,Lobby: Dashboard,4,api/diagnostics/system/system_disk,api/diagnostics/system/system_disk
+monitor,page-services-unbound,Services: Unbound,6,api/unbound/settings/get,api/unbound/service/reconfigure
+monitor,page-status-interfaces,Status: Interfaces,1,api/interfaces/overview/interfacesInfo,api/interfaces/overview/interfacesInfo
+monitor,page-system-firmware-manualupdate,System: Firmware,12,api/core/firmware/info,api/core/firmware/audit
+monitor,page-system-gateways,System: Gateways,1,api/routes/gateway/status,api/routes/gateway/status
+manage,page-diagnostics-arptable,Diagnostics: ARP Table,1,api/diagnostics/interface/get_arp,api/diagnostics/interface/get_arp
+manage,page-diagnostics-configurationhistory,Diagnostics: Configuration History,2,api/core/backup/backups/this,api/core/backup/backups
+manage,page-diagnostics-haltsystem,Diagnostics: Halt system,1,-,api/core/system/halt
+manage,page-diagnostics-logs-firewall-dynamic,Diagnostics: Logs: Firewall: Live View,2,-,api/diagnostics/dns/reverse_lookup
+manage,page-diagnostics-logs-system,Diagnostics: Logs: System,2,-,api/diagnostics/log/core/configd
+manage,page-diagnostics-ndptable,Diagnostics: NDP Table,1,api/diagnostics/interface/get_ndp,api/diagnostics/interface/get_ndp
+manage,page-diagnostics-ping,Diagnostics: Ping,1,-,api/diagnostics/ping/set
+manage,page-diagnostics-rebootsystem,Diagnostics: Reboot System,1,-,api/core/system/reboot
+manage,page-diagnostics-routingtables,Diagnostics: Routing tables,1,api/diagnostics/interface/get_routes,api/diagnostics/interface/get_routes
+manage,page-diagnostics-showstates,Diagnostics: Show States,1,-,api/diagnostics/firewall/query_states
+manage,page-diagnostics-system-activity,Diagnostics: System Activity,1,api/diagnostics/activity/getActivity,api/diagnostics/activity/getActivity
+manage,page-diagnostics-traceroute,Diagnostics: Traceroute,1,-,api/diagnostics/traceroute/set
+manage,page-firewall-alias-edit,Firewall: Alias: Edit,6,api/firewall/alias/getItem,api/firewall/alias/addItem
+manage,page-firewall-categories,Firewall: Categories,4,api/firewall/category/searchItem,api/firewall/category/addItem
+manage,page-firewall-nat-1-1-edit,Firewall: NAT: 1:1,7,api/firewall/one_to_one/getRule,api/firewall/one_to_one/addRule
+manage,page-firewall-nat-portforward-edit,Firewall: NAT: Destination NAT,7,api/firewall/d_nat/getRule,api/firewall/d_nat/addRule
+manage,page-filter-snat-api,Firewall: NAT: Source NAT,9,api/firewall/source_nat/get,api/firewall/source_nat/addRule
+manage,page-filter-api,Firewall: Rules [new],7,api/firewall/filter/getRule,api/firewall/filter/addRule
+manage,page-firewall-trafficshaper,Firewall: Shaper,14,api/trafficshaper/settings/getPipe,api/trafficshaper/service/reconfigure
+manage,page-interfaces-lagg-edit,Interfaces: LAGG: Edit,4,api/interfaces/lagg_settings/searchItem,api/interfaces/lagg_settings/addItem
+manage,page-interfaces-loopback,Interfaces: Loopback,6,api/interfaces/loopback_settings/getItem,api/interfaces/loopback_settings/addItem
+manage,page-interfaces-vlan-edit,Interfaces: VLAN,4,api/interfaces/vlan_settings/searchItem,api/interfaces/vlan_settings/addItem
+manage,page-interfaces-vxlan,Interfaces: VXLAN,6,api/interfaces/vxlan_settings/getItem,api/interfaces/vxlan_settings/addItem
+manage,page-firewall-virtualipaddress-edit,Interfaces: Virtual IPs: Settings,6,api/interfaces/vip_settings/getItem,api/interfaces/vip_settings/addItem
+manage,page-status-carp,Interfaces: Virtual IPs: Status,1,api/diagnostics/interface/get_vip_status,api/diagnostics/interface/get_vip_status
+manage,page-services-captiveportal,Services: Captive Portal,8,api/captiveportal/service/status,api/captiveportal/service/reconfigure
+manage,page-dhcp-kea-v4,Services: DHCP: Kea(v4),1,api/kea/leases4/search,api/kea/leases4/search
+manage,page-services-dnsforwarder,Services: Dnsmasq DNS/DHCP: Settings,8,api/dnsmasq/settings/get,api/dnsmasq/service/reconfigure
+manage,page-services-ids,Services: Intrusion Detection,17,api/ids/settings/get,api/ids/service/queryAlerts
+manage,page-services-monit,Services: Monit,21,api/monit/settings/get,api/monit/service/reconfigure
+manage,page-status-ipsec,Status: IPsec,2,-,api/ipsec/sessions/search_phase1
+manage,page-status-ipsec-leases,Status: IPsec: Leasespage,1,api/ipsec/leases/search,api/ipsec/leases/search
+manage,page-status-ipsec-sad,Status: IPsec: SAD,1,api/ipsec/sad/search,api/ipsec/sad/search
+manage,page-status-ipsec-spd,Status: IPsec: SPD,4,api/ipsec/spd/search,api/ipsec/service/reconfigure
+manage,page-status-services,Status: Services,4,api/core/service/search,api/core/service/restart
+manage,page-status-systemlogs-ipsecvpn,Status: System logs: IPsec VPN,1,-,api/diagnostics/log/core/ipsec
+manage,page-status-systemlogs-openvpn,Status: System logs: OpenVPN,1,-,api/diagnostics/log/core/openvpn
+manage,page-system-usermanager,System: Access: Management,12,api/auth/user/get,api/auth/group/add
+manage,page-system-hasync,System: High Availability,2,api/core/hasync/get,api/core/hasync/get
+manage,page-system-cron,System: Settings: Cron,6,api/cron/settings/getJob,api/cron/service/reconfigure
+manage,page-diagnostics-logs-settings-targets,System: Settings: Logging,10,api/syslog/settings/get,api/syslog/service/reconfigure
+manage,page-system-staticroutes,System: Static Routes,7,api/routes/routes/searchRoute,api/routes/routes/addroute
+manage,page-system-camanager,System: Trust: Authorities,3,api/trust/ca/search,api/trust/ca/add
+manage,page-system-certmanager,System: Trust: Certificates,3,api/trust/cert/search,api/trust/cert/add
+manage,page-system-crlmanager,System: Trust: Revocation,4,api/trust/crl/search,api/trust/crl/del
+manage,page-vpn-ipsec-connections,VPN: IPsec: Connections,7,api/ipsec/pools/search,api/ipsec/connections/addChild
+manage,page-openvpn-instances,VPN: OpenVPN: Instances,3,api/openvpn/instances/get,api/openvpn/instances/del
+manage,page-wireguard-config,VPN: WireGuard: Configuration,19,api/wireguard/general/get,api/wireguard/client/addClient
+monitor,api-durgcms-status,DURG-CMS: Status summary,1,api/durgcms/status/summary,api/durgcms/status/summary
+monitor,api-durgcms-reports,DURG-CMS: Security reports,2,api/durgcms/report/archive,api/durgcms/report/download*
+monitor,page-services-durgai,Services: DURG AI (view),9,api/durgai/service/status,api/durgai/tools/status
+manage,page-system-advanced-sysctl,System: Advanced: Tunables,6,api/core/tunables/search_item,api/core/tunables/set_item
+manage,api-durgcms-sigpack,DURG-CMS: Signature packs,4,api/durgcms/sigpack/status,api/durgcms/sigpack/finish
+manage,api-durgcms-fwupdate,DURG-CMS: Firmware updates,4,api/durgcms/fwupdate/status,api/durgcms/fwupdate/finish

@@ -1,0 +1,24 @@
+<metadata>
+    <durgai>
+        <filename>DurgAI.js</filename>
+        <endpoints>
+            <endpoint>/api/durgai/suggestions/summary</endpoint>
+            <endpoint>/api/durgai/tools/status</endpoint>
+        </endpoints>
+        <translations>
+            <title>AI assistant</title>
+            <audit>Open audit findings</audit>
+            <baseline>Behaviour baseline (days)</baseline>
+            <model>Language model</model>
+            <overview>Open AI overview</overview>
+            <pending>Pending suggestions</pending>
+            <blocks>Active AI blocks</blocks>
+            <lastrun>Last triage</lastrun>
+            <severity>Sev.</severity>
+            <finding>Finding</finding>
+            <status>Status</status>
+            <state>State</state>
+            <unavailable>Not running</unavailable>
+        </translations>
+    </durgai>
+</metadata>

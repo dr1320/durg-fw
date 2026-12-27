@@ -1,0 +1,136 @@
+// DURG-FW theme overlay, patterns part, dark theme colours (appended after overlay-patterns.scss).
+body .durg-breadcrumb {
+  color: #A9B8D0;
+}
+
+body .durg-breadcrumb > li + li:before {
+  color: #6F82A3;
+}
+
+body .durg-breadcrumb > li:last-child {
+  color: #E6ECF5;
+}
+
+body .nav-tabs {
+  border-bottom-color: #2B3D5C;
+}
+
+body .nav-tabs > li > a {
+  color: #A9B8D0;
+}
+
+body .nav-tabs > li > a:hover,
+body .nav-tabs > li > a:focus {
+  color: #FFFFFF;
+  background: #16263F;
+  border-bottom-color: #3A4B66;
+}
+
+body .nav-tabs > li.active > a,
+body .nav-tabs > li.active > a:hover,
+body .nav-tabs > li.active > a:focus {
+  color: #FFFFFF;
+}
+
+body .label.label-success {
+  background: #12331F;
+  color: #8EE0AE;
+  border-color: #1F5A36;
+}
+
+body .label.label-danger {
+  background: #3A1414;
+  color: #FFAAAA;
+  border-color: #6A2424;
+}
+
+body .label.label-warning {
+  background: #3A2A0A;
+  color: #FFD27A;
+  border-color: #6A4C12;
+}
+
+body .label.label-info {
+  background: #102A52;
+  color: #A8C8FF;
+  border-color: #234B8A;
+}
+
+body .label.label-default {
+  background: #1B2A44;
+  color: #C9D4E6;
+  border-color: #2B3D5C;
+}
+
+body .label.label-primary {
+  background: #5B9BFF;
+  color: #0B1626;
+}
+
+body .alert.alert-info {
+  background: #102A52;
+  border-color: #234B8A;
+  border-left-color: #5B9BFF;
+  color: #DCE8FF;
+}
+
+body .alert.alert-success {
+  background: #12331F;
+  border-color: #1F5A36;
+  border-left-color: #3FB56E;
+  color: #CDEFD9;
+}
+
+body .alert.alert-warning {
+  background: #3A2A0A;
+  border-color: #6A4C12;
+  border-left-color: #FF8A00;
+  color: #FFE7B5;
+}
+
+body .table > thead > tr > th {
+  background: #16263F;
+  color: #E6ECF5;
+  border-bottom-color: #2B3D5C;
+}
+
+body .table-hover > tbody > tr:hover {
+  background: #1B2F50;
+}
+
+body .tabulator .tabulator-header .tabulator-col {
+  background: #16263F;
+  color: #E6ECF5;
+}
+
+body .tabulator-row.tabulator-row-odd.tabulator-selectable:hover:not(.tabulator-selected),
+body .tabulator-row.tabulator-row-even.tabulator-selectable:hover:not(.tabulator-selected) {
+  background-color: #1B2F50;
+}
+
+body .tabulator-row.tabulator-selected {
+  background-color: #234B8A;
+}
+
+body .btn-default {
+  color: #E6ECF5;
+  border-color: #3A4B66;
+}
+
+body .btn-default:hover,
+body .btn-default:focus {
+  background: #1B2F50;
+  border-color: #6F82A3;
+  color: #FFFFFF;
+}
+
+body .widget-title {
+  color: #E6ECF5;
+}
+
+body a:focus-visible,
+body button:focus-visible,
+body .btn:focus-visible,
+body .nav-tabs > li > a:focus-visible {
+  outline-color: #5B9BFF;
+}

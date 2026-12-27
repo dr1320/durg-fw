@@ -1,0 +1,111 @@
+--- durg-sigpack.sh.30
++++ durg-sigpack.sh.31
+@@ -1,6 +1,6 @@
+ #!/bin/sh
+ # durg-sigpack.sh - fetch, verify and pack Suricata rules and ClamAV databases
+-# DURG-FW kit 2026-10-27.30
++# DURG-FW kit 2026-10-27.31
+ #
+ # Used two ways:
+ #   * build-durg-fw.sh calls it to stage the signatures that go INTO the images;
+@@ -31,7 +31,7 @@
+ # Needs: sh, tar, gzip, openssl, and curl or fetch (not with --src).
+ # Exit status: 0 = ok, 1 = failed, 2 = bad usage.
+ 
+-KIT_VERSION="2026-10-27.30"
++KIT_VERSION="2026-10-27.31"
+ UA="ClamAV/1.5.4 (OS: linux-gnu, ARCH: x86_64, CPU: x86_64)"
+ ET_DEFAULT_URL="https://rules.emergingthreats.net/open/suricata-8.0/"
+ CLAMAV_DEFAULT_URL="https://database.clamav.net/"
+@@ -65,6 +65,11 @@
+                        https directory instead; it serves them under the names
+                        listed in the pack (abuse.ch.sslblacklist.rules ...); no token
+   --add-rules FILE     add your own rule file (repeatable); installed as-is
++  --add-hashlist FILE  add a Suricata hash list for filesha256 (repeatable); the name
++                       ends in .sha256; every line is a comment or 64 hex digits; it is
++                       installed next to the rule files, never loaded as rules
++  --add-yara FILE      add a ClamAV signature file (.yar or .yara, repeatable); it goes
++                       into the ClamAV database directory
+   --clamav-url URL     ClamAV database mirror (default database.clamav.net);
+                        a bare host name is read as https://HOST/
+   --src DIR            offline: use files already in DIR (emerging.rules.tar.gz,
+@@ -82,7 +87,7 @@
+ 
+ OUT=""; PACKFILE=""; PUSH=""; PORT=22; SSHOPTS=""; USE_SUDO=0
+ ET_URL="${ET_DEFAULT_URL}"; SETS="default"; CL_URL="${CLAMAV_DEFAULT_URL}"; SRC=""
+-DO_SURI=1; DO_CLAM=1; ADDRULES=""; DO_ET=1; LISTSETS=0
++DO_SURI=1; DO_CLAM=1; ADDRULES=""; DO_ET=1; LISTSETS=0; ADDHASH=""; ADDYARA=""
+ ABUSE="default"; COMM="none"; TOKFILE=""; RULES_MIRROR=""
+ TOKEN="${ABUSE_CH_TOKEN:-}"; unset ABUSE_CH_TOKEN
+ 
+@@ -107,6 +112,8 @@
+ 	--community)    need_val "$1" "${2:-}"; COMM="$2"; shift 2 ;;
+ 	--rules-mirror) need_val "$1" "${2:-}"; RULES_MIRROR="$2"; shift 2 ;;
+ 	--add-rules)    need_val "$1" "${2:-}"; ADDRULES="${ADDRULES} $2"; shift 2 ;;
++	--add-hashlist) need_val "$1" "${2:-}"; ADDHASH="${ADDHASH} $2"; shift 2 ;;
++	--add-yara)     need_val "$1" "${2:-}"; ADDYARA="${ADDYARA} $2"; shift 2 ;;
+ 	--clamav-url)   need_val "$1" "${2:-}"; CL_URL="$2"; shift 2 ;;
+ 	--src)          need_val "$1" "${2:-}"; SRC="$2"; shift 2 ;;
+ 	--no-suricata)  DO_SURI=0; shift ;;
+@@ -117,7 +124,7 @@
+ 	esac
+ done
+ [ -n "${OUT}" ] || [ "${LISTSETS}" = "1" ] || { usage >&2; exit 2; }
+-[ "${DO_SURI}" = "1" ] || [ "${DO_CLAM}" = "1" ] || [ -n "${ADDRULES}" ] || die "nothing to do (both --no-suricata and --no-clamav, and no --add-rules)"
++[ "${DO_SURI}" = "1" ] || [ "${DO_CLAM}" = "1" ] || [ -n "${ADDRULES}" ] || [ -n "${ADDHASH}" ] || [ -n "${ADDYARA}" ] || die "nothing to do (both --no-suricata and --no-clamav, and no --add-rules, --add-hashlist or --add-yara)"
+ case "${PORT}" in ''|*[!0-9]*) die "--port must be a number" ;; esac
+ command -v openssl >/dev/null 2>&1 || die "openssl not found"
+ command -v tar >/dev/null 2>&1 || die "tar not found"
+@@ -361,6 +368,28 @@
+ 	echo "suricata_local=$(wc -l < "${P}/suricata/local.list" | tr -d ' ')" >> "${INFO}"
+ fi
+ 
++# your own hash lists (filesha256): kept apart from the rule files, so they can never be loaded as rules
++if [ -n "${ADDHASH}" ]; then
++	mkdir -p "${P}/suricata/hashlists"
++	: > "${P}/suricata/hashlist.list"
++	for _f in ${ADDHASH}; do
++		[ -f "${_f}" ] || die "--add-hashlist ${_f}: no such file"
++		_b="${_f##*/}"
++		case "${_b}" in *[!A-Za-z0-9._-]*|.*) die "hash list name '${_b}' has characters that are not allowed" ;; esac
++		case "${_b}" in *.sha256) ;; *) die "hash list name '${_b}' must end in .sha256" ;; esac
++		[ ! -f "${P}/suricata/hashlists/${_b}" ] || die "${_b}: given twice"
++		# comment, blank, or one SHA-256 (64 hex digits, optionally followed by ,text)
++		_bad="$(LC_ALL=C grep -nvE '^([[:space:]]*|#.*|[0-9A-Fa-f]{64}(,.*)?)$' "${_f}" | head -n 3 | cut -c1-80 | tr '\n' ';' || true)"
++		[ -z "${_bad}" ] || die "${_b}: lines that are neither a comment nor a SHA-256: ${_bad}"
++		cp "${_f}" "${P}/suricata/hashlists/${_b}"
++		echo "${_b}" >> "${P}/suricata/hashlist.list"
++		_hn="$(LC_ALL=C grep -cE '^[0-9A-Fa-f]{64}' "${_f}" || true)"
++		echo "suricata_hashlist_${_b%.sha256}_entries=${_hn:-0}" >> "${INFO}"
++		say "hash list ${_b}: ${_hn:-0} entries"
++	done
++	echo "suricata_hashlists=$(wc -l < "${P}/suricata/hashlist.list" | tr -d ' ')" >> "${INFO}"
++fi
++
+ # ----------------------------------------------------------------- ClamAV
+ if [ "${DO_CLAM}" = "1" ]; then
+ 	say "ClamAV: ${SRC:-${CL_URL}}"
+@@ -377,6 +406,23 @@
+ 	echo "clamav_source=${SRC:-${CL_URL}}" >> "${INFO}"
+ fi
+ 
++# your own ClamAV signature files (YARA etc.): installed next to the databases
++if [ -n "${ADDYARA}" ]; then
++	mkdir -p "${P}/clamav"
++	: > "${P}/clamav/yara.list"
++	for _f in ${ADDYARA}; do
++		[ -f "${_f}" ] || die "--add-yara ${_f}: no such file"
++		_b="${_f##*/}"
++		case "${_b}" in *[!A-Za-z0-9._-]*|.*) die "signature file name '${_b}' has characters that are not allowed" ;; esac
++		case "${_b}" in *.yar|*.yara) ;; *) die "signature file name '${_b}' must end in .yar or .yara" ;; esac
++		[ ! -f "${P}/clamav/${_b}" ] || die "${_b}: given twice"
++		cp "${_f}" "${P}/clamav/${_b}"
++		echo "${_b}" >> "${P}/clamav/yara.list"
++	done
++	echo "clamav_yara=$(tr '\n' ' ' < "${P}/clamav/yara.list" | sed 's/ $//')" >> "${INFO}"
++	say "ClamAV signature files: $(tr '\n' ' ' < "${P}/clamav/yara.list")"
++fi
++
+ # ------------------------------------------------------------- SID check
+ # Suricata keeps ONE rule per sid: when two files carry the same sid (same rev,
+ # or the older rev), the later one is silently dropped. Your own rules (--add-rules,

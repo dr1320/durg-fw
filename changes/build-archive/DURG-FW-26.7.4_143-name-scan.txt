@@ -1,0 +1,8 @@
+DURG-FW 26.7.4_143: files and package records naming the upstream project
+image: DURG-FW-26.7.4_143-dvd-amd64.iso  (Sat Dec 12 23:44:50 IST 2026)
+exempt: licence texts (*/legal/*, LICENSE*, usr/local/share/licenses/*, usr/share/licenses/*),
+        third-party signature data (rule files of downloaded rule sets, listed as NOTE)
+
+NOTE  third-party signature data: usr/local/etc/suricata/rules/abuse.ch.threatfox.rules
+NOTE  third-party signature data: usr/local/share/durg/rules-library/abuse.ch.threatfox.rules
+RESULT: nothing found

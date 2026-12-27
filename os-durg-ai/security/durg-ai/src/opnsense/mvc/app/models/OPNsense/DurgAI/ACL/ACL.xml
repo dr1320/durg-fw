@@ -1,0 +1,28 @@
+<acl>
+    <!-- Read-only: settings, service status and suggestions. Give this to
+         analysts; they can see suggestions but cannot act on them. -->
+    <page-services-durgai>
+        <name>Services: DURG AI (view)</name>
+        <patterns>
+            <pattern>ui/durgai/*</pattern>
+            <pattern>api/durgai/settings/get</pattern>
+            <pattern>api/durgai/service/status</pattern>
+            <pattern>api/durgai/suggestions/search*</pattern>
+            <pattern>api/durgai/suggestions/get/*</pattern>
+            <pattern>api/durgai/suggestions/summary</pattern>
+            <pattern>api/durgai/tools/status</pattern>
+            <pattern>api/durgai/tools/explain</pattern>
+            <pattern>api/durgai/tools/evalstatus</pattern>
+        </patterns>
+    </page-services-durgai>
+    <!-- Full control: change settings and approve or reject suggestions.
+         Keep it separate from the view privilege so approval can be a
+         distinct role (two-person rule). -->
+    <page-services-durgai-admin>
+        <name>Services: DURG AI (settings and approvals)</name>
+        <patterns>
+            <pattern>ui/durgai/*</pattern>
+            <pattern>api/durgai/*</pattern>
+        </patterns>
+    </page-services-durgai-admin>
+</acl>

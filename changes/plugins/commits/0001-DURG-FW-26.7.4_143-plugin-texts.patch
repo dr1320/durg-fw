@@ -1,0 +1,297 @@
+From 2a5b0fcc052f00684ee37b9b0eb94c90bea14f7f Mon Sep 17 00:00:00 2001
+From: DURG-FW Build <support@durg-fw.com>
+Date: Sat, 12 Dec 2026 22:30:33 +0530
+Subject: [PATCH 1/2] DURG-FW 26.7.4_143: plugin texts
+
+---
+ emulators/qemu-guest-agent/Makefile                          | 2 +-
+ .../src/opnsense/service/templates/OPNsense/Lldpd/lldpd.conf | 2 ++
+ net-mgmt/net-snmp/src/etc/inc/plugins.inc.d/netsnmp.inc      | 2 +-
+ .../opnsense/service/templates/OPNsense/Netsnmp/snmpd.conf   | 2 ++
+ net/chrony/src/etc/inc/plugins.inc.d/chrony.inc              | 2 +-
+ .../mvc/app/controllers/OPNsense/Chrony/forms/general.xml    | 2 +-
+ net/frr/src/etc/inc/plugins.inc.d/frr.inc                    | 2 +-
+ .../controllers/OPNsense/Quagga/DiagnosticsController.php    | 2 +-
+ .../mvc/app/controllers/OPNsense/Quagga/forms/general.xml    | 2 +-
+ security/wazuh-agent/pkg-descr                               | 2 +-
+ .../models/OPNsense/Firewall/static_aliases/wazuh_agent.json | 2 +-
+ .../opnsense/service/templates/OPNsense/CICAP/VIRUS_FOUND    | 2 +-
+ .../opnsense/service/templates/OPNsense/CICAP/VIR_MODE_HEAD  | 2 +-
+ .../service/templates/OPNsense/CICAP/VIR_MODE_VIRUS_FOUND    | 2 +-
+ .../controllers/OPNsense/Proxy/Api/TemplateController.php    | 4 ++++
+ .../mvc/app/controllers/OPNsense/Proxy/forms/main.xml        | 2 +-
+ .../src/opnsense/mvc/app/models/OPNsense/Proxy/Proxy.xml     | 4 ++--
+ .../src/opnsense/mvc/app/views/OPNsense/Proxy/index.volt     | 5 ++++-
+ www/squid/src/opnsense/scripts/proxy/lib/__init__.py         | 2 +-
+ .../src/opnsense/service/templates/OPNsense/Proxy/wpad.dat   | 2 +-
+ 20 files changed, 29 insertions(+), 18 deletions(-)
+
+diff --git a/emulators/qemu-guest-agent/Makefile b/emulators/qemu-guest-agent/Makefile
+index 62690e9e8..d77e5f049 100644
+--- a/emulators/qemu-guest-agent/Makefile
++++ b/emulators/qemu-guest-agent/Makefile
+@@ -1,6 +1,6 @@
+ PLUGIN_NAME=		qemu-guest-agent
+ PLUGIN_VERSION=		1.3
+-PLUGIN_COMMENT=		QEMU Guest Agent for OPNsense
++PLUGIN_COMMENT=		QEMU Guest Agent for DURG-FW
+ PLUGIN_DEPENDS=		qemu-guest-agent
+ PLUGIN_MAINTAINER=	opnsense@moov.de
+ 
+diff --git a/net-mgmt/lldpd/src/opnsense/service/templates/OPNsense/Lldpd/lldpd.conf b/net-mgmt/lldpd/src/opnsense/service/templates/OPNsense/Lldpd/lldpd.conf
+index 7218b0cb8..e0e00a973 100644
+--- a/net-mgmt/lldpd/src/opnsense/service/templates/OPNsense/Lldpd/lldpd.conf
++++ b/net-mgmt/lldpd/src/opnsense/service/templates/OPNsense/Lldpd/lldpd.conf
+@@ -1,2 +1,4 @@
+ {% if helpers.exists('OPNsense.lldpd.general.enabled') and OPNsense.lldpd.general.enabled == '1' %}
++configure system description "DURG-FW"
++configure system platform "DURG-FW"
+ {% endif %}
+diff --git a/net-mgmt/net-snmp/src/etc/inc/plugins.inc.d/netsnmp.inc b/net-mgmt/net-snmp/src/etc/inc/plugins.inc.d/netsnmp.inc
+index 4b16e2697..65da7af01 100644
+--- a/net-mgmt/net-snmp/src/etc/inc/plugins.inc.d/netsnmp.inc
++++ b/net-mgmt/net-snmp/src/etc/inc/plugins.inc.d/netsnmp.inc
+@@ -36,7 +36,7 @@ function netsnmp_xmlrpc_sync()
+ {
+     return [
+         [
+-            'description' => gettext('Netsnmp'),
++            'description' => gettext('SNMP Agent'),
+             'section' => 'OPNsense.netsnmp',
+             'services' => ['snmpd'],
+             'id' => 'netsnmp'
+diff --git a/net-mgmt/net-snmp/src/opnsense/service/templates/OPNsense/Netsnmp/snmpd.conf b/net-mgmt/net-snmp/src/opnsense/service/templates/OPNsense/Netsnmp/snmpd.conf
+index cdf813a1a..b0d07e7fb 100644
+--- a/net-mgmt/net-snmp/src/opnsense/service/templates/OPNsense/Netsnmp/snmpd.conf
++++ b/net-mgmt/net-snmp/src/opnsense/service/templates/OPNsense/Netsnmp/snmpd.conf
+@@ -12,6 +12,8 @@ agentAddress udp6:[{{ network }}]:161
+ agentAddress udp:161,udp6:[::1]:161
+ {% endif %}
+ 
++sysDescr DURG-FW
++
+ {% if OPNsense.netsnmp.general.enableagentx == '1' %}
+ master agentx
+ agentxsocket /var/agentx/master
+diff --git a/net/chrony/src/etc/inc/plugins.inc.d/chrony.inc b/net/chrony/src/etc/inc/plugins.inc.d/chrony.inc
+index 36af05a37..18906792e 100644
+--- a/net/chrony/src/etc/inc/plugins.inc.d/chrony.inc
++++ b/net/chrony/src/etc/inc/plugins.inc.d/chrony.inc
+@@ -34,7 +34,7 @@ function chrony_services()
+ 
+     if (isset($config['OPNsense']['chrony']['general']['enabled']) && $config['OPNsense']['chrony']['general']['enabled'] == 1) {
+         $services[] = array(
+-            'description' => gettext('chrony daemon'),
++            'description' => gettext('Time Synchronisation'),
+             'configd' => array(
+                 'restart' => array('chrony restart'),
+                 'start' => array('chrony start'),
+diff --git a/net/chrony/src/opnsense/mvc/app/controllers/OPNsense/Chrony/forms/general.xml b/net/chrony/src/opnsense/mvc/app/controllers/OPNsense/Chrony/forms/general.xml
+index 3b6b358ff..9a785d891 100644
+--- a/net/chrony/src/opnsense/mvc/app/controllers/OPNsense/Chrony/forms/general.xml
++++ b/net/chrony/src/opnsense/mvc/app/controllers/OPNsense/Chrony/forms/general.xml
+@@ -15,7 +15,7 @@
+         <id>general.ntsclient</id>
+         <label>NTS Client Support</label>
+         <type>checkbox</type>
+-        <help>Enable NTS in client mode. This will add another layer of security for peers when OPNsense is the client. Every server in Peers has to support NTS.</help>
++        <help>Enable NTS in client mode. This will add another layer of security for peers when DURG-FW is the client. Every server in Peers has to support NTS.</help>
+     </field>
+     <field>
+         <id>general.ntsnocert</id>
+diff --git a/net/frr/src/etc/inc/plugins.inc.d/frr.inc b/net/frr/src/etc/inc/plugins.inc.d/frr.inc
+index 87c6edae1..1dc72ce4a 100644
+--- a/net/frr/src/etc/inc/plugins.inc.d/frr.inc
++++ b/net/frr/src/etc/inc/plugins.inc.d/frr.inc
+@@ -215,7 +215,7 @@ function frr_services()
+ 
+     if (frr_enabled()) {
+         $services[] = array(
+-            'description' => gettext('FRRouting Daemon'),
++            'description' => gettext('Dynamic Routing'),
+             'configd' => array(
+                 'restart' => array('quagga restart'),
+                 'start' => array('quagga start'),
+diff --git a/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/DiagnosticsController.php b/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/DiagnosticsController.php
+index 125be3477..a0b18b0b9 100644
+--- a/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/DiagnosticsController.php
++++ b/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/DiagnosticsController.php
+@@ -35,7 +35,7 @@ class DiagnosticsController extends \OPNsense\Base\IndexController
+     {
+         return array_merge(parent::templateJSIncludes(), [
+             '/ui/js/tree.jquery.min.js',
+-            '/ui/js/opnsense-treeview.js'
++            '/ui/js/durgfw-treeview.js'
+         ]);
+     }
+ 
+diff --git a/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/general.xml b/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/general.xml
+index c1b22a8bc..17b967a05 100644
+--- a/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/general.xml
++++ b/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/general.xml
+@@ -41,7 +41,7 @@
+         <label>Enable logging</label>
+         <type>checkbox</type>
+         <style>manual_config_hide</style>
+-        <help>Sends logs to the OPNsense integrated syslog-ng service.</help>
++        <help>Sends logs to the DURG-FW integrated syslog-ng service.</help>
+     </field>
+     <field>
+         <id>general.sysloglevel</id>
+diff --git a/security/wazuh-agent/pkg-descr b/security/wazuh-agent/pkg-descr
+index 2a7e397c2..82384ad5c 100644
+--- a/security/wazuh-agent/pkg-descr
++++ b/security/wazuh-agent/pkg-descr
+@@ -2,7 +2,7 @@ Wazuh is a free and open source platform used for threat prevention, detection,
+ and response. It is capable of protecting workloads across on-premises,
+ virtualized, containerized, and cloud-based environments.
+ 
+-Using this plugin you can integrate your OPNsense firewall into the Wazuh
++Using this plugin you can integrate your DURG-FW firewall into the Wazuh
+ solution.
+ 
+ Plugin Changelog
+diff --git a/security/wazuh-agent/src/opnsense/mvc/app/models/OPNsense/Firewall/static_aliases/wazuh_agent.json b/security/wazuh-agent/src/opnsense/mvc/app/models/OPNsense/Firewall/static_aliases/wazuh_agent.json
+index 94c0bbb04..597d1fcc4 100644
+--- a/security/wazuh-agent/src/opnsense/mvc/app/models/OPNsense/Firewall/static_aliases/wazuh_agent.json
++++ b/security/wazuh-agent/src/opnsense/mvc/app/models/OPNsense/Firewall/static_aliases/wazuh_agent.json
+@@ -3,7 +3,7 @@
+       "enabled": "1",
+       "name": "__wazuh_agent_drop",
+       "type": "external",
+-      "description": "Wazuh Agent blocklist (internal)",
++      "description": "Security monitoring agent blocklist (internal)",
+       "content": ""
+     }
+ }
+diff --git a/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIRUS_FOUND b/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIRUS_FOUND
+index 97ab34ee7..98b00b8f1 100644
+--- a/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIRUS_FOUND
++++ b/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIRUS_FOUND
+@@ -60,7 +60,7 @@
+ {% endif %}
+     <hr />
+     <footer>
+-          <div class="footertext">Web Protection by {% if helpers.exists('OPNsense.cicap.general.servername') and OPNsense.cicap.general.servername != '' %}{{ OPNsense.cicap.general.servername }}{% else %}OPNsense{% endif %}<br>Antivirus engine: <b> %VVV </b><br>This message generated by C-ICAP service: <b> %iu </b></div>
++          <div class="footertext">Web Protection by {% if helpers.exists('OPNsense.cicap.general.servername') and OPNsense.cicap.general.servername != '' %}{{ OPNsense.cicap.general.servername }}{% else %}OPNsense{% endif %}<br>This message generated by C-ICAP service: <b> %iu </b></div>
+           <a href="https://opnsense.org/"><img class="logo" alt="OPNsense Logo" src="data:image/png;base64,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" /></a>
+     </footer>
+ </body>
+diff --git a/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIR_MODE_HEAD b/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIR_MODE_HEAD
+index ca3cff67b..925258185 100644
+--- a/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIR_MODE_HEAD
++++ b/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIR_MODE_HEAD
+@@ -1,6 +1,6 @@
+ <html>
+ <head>
+-<!--C-ICAP/"VERSION" virus_scan module -->
++<!-- virus scan -->
+ </head>
+ <body>
+ <H2> c-icap download page for %VFR <H2>
+diff --git a/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIR_MODE_VIRUS_FOUND b/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIR_MODE_VIRUS_FOUND
+index d05c96880..6d08652fb 100644
+--- a/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIR_MODE_VIRUS_FOUND
++++ b/www/c-icap/src/opnsense/service/templates/OPNsense/CICAP/VIR_MODE_VIRUS_FOUND
+@@ -57,7 +57,7 @@
+ 
+     <hr />
+     <footer>
+-          <div class="footertext">Web Protection by OPNsense<br>Antivirus engine: <b> %VVV </b><br>This message generated by C-ICAP service: <b> %iu </b></div>
++          <div class="footertext">Web Protection by OPNsense<br>This message generated by C-ICAP service: <b> %iu </b></div>
+           <a href="https://opnsense.org/"><img class="logo" alt="OPNsense Logo" src="data:image/png;base64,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" /></a>
+     </footer>
+ </body>
+diff --git a/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/Api/TemplateController.php b/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/Api/TemplateController.php
+index aab6b0ced..81fdf66e7 100644
+--- a/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/Api/TemplateController.php
++++ b/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/Api/TemplateController.php
+@@ -49,6 +49,10 @@ class TemplateController extends ApiMutableModelControllerBase
+      */
+     public function setAction()
+     {
++        /* DURG-FW: custom proxy error-page templates are disabled; the built-in pages are used */
++        if ($this->request->isPost()) {
++            return ["result" => "failed", "error" => "Custom error page templates are disabled on this appliance (DURG-FW). The built-in error pages are used."];
++        }
+         if ($this->request->isPost() && $this->request->hasPost("content")) {
+             $mdl = $this->getModel();
+             $mdl->error_pages->template = $this->request->getPost("content", "striptags");
+diff --git a/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml b/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+index 7d0aac1b8..7deababd1 100644
+--- a/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
++++ b/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+@@ -12,7 +12,7 @@
+                 <label>User error pages</label>
+                 <type>dropdown</type>
+                 <help>
+-                  The proxy error pages can be altered, default layout uses OPNsense content, when Squid is selected
++                  The proxy error pages can be altered, default layout uses DURG-FW content, when Squid is selected
+                   the content for the selected language will be used (standard squid layout), Custom offers the possibility
+                   to upload your own theme content.
+                 </help>
+diff --git a/www/squid/src/opnsense/mvc/app/models/OPNsense/Proxy/Proxy.xml b/www/squid/src/opnsense/mvc/app/models/OPNsense/Proxy/Proxy.xml
+index 3a0d406bb..16f9bd816 100644
+--- a/www/squid/src/opnsense/mvc/app/models/OPNsense/Proxy/Proxy.xml
++++ b/www/squid/src/opnsense/mvc/app/models/OPNsense/Proxy/Proxy.xml
+@@ -71,8 +71,8 @@
+                 <Default>1</Default>
+                 <Required>Y</Required>
+             </enablePinger>
+-            <useViaHeader type="BooleanField"/>
+-            <suppressVersion type="BooleanField"/>
++            <useViaHeader type="BooleanField"><Default>0</Default></useViaHeader>
++            <suppressVersion type="BooleanField"><Default>1</Default></suppressVersion>
+             <connecttimeout type="IntegerField">
+                 <MinimumValue>1</MinimumValue>
+                 <MaximumValue>120</MaximumValue>
+diff --git a/www/squid/src/opnsense/mvc/app/views/OPNsense/Proxy/index.volt b/www/squid/src/opnsense/mvc/app/views/OPNsense/Proxy/index.volt
+index d8c8fe40b..390befa5e 100644
+--- a/www/squid/src/opnsense/mvc/app/views/OPNsense/Proxy/index.volt
++++ b/www/squid/src/opnsense/mvc/app/views/OPNsense/Proxy/index.volt
+@@ -161,7 +161,7 @@
+ 
+         }
+         // when a modal is created, update the
+-        $("#DialogEditPACMatch").on("opnsense_bootgrid_mapped", update_pac_match_view);
++        $("#DialogEditPACMatch").on("durgfw_bootgrid_mapped", update_pac_match_view);
+         $("#pac\\.match\\.match_type").change(update_pac_match_view);
+ 
+         $('.reload-pac-btn').click(function () {
+@@ -333,6 +333,9 @@
+ 
+ </script>
+ 
++<div class="alert alert-info" role="alert" style="margin-bottom: 10px" id="durg_proxy_hint">
++    {{ lang._("Transparent mode: the proxy only receives the web traffic that a port-forward rule sends to it. Add it under Security Policies: NAT: Port Forward - interface LAN, protocol TCP, destination any, port 80, redirect target 127.0.0.1 port 3128 (port 443 to 3129 only with SSL inspection).") }}
++</div>
+ <ul class="nav nav-tabs" role="tablist" id="maintabs">
+     {{ partial("layout_partials/base_tabs_header",['formData':mainForm]) }}
+     {# add custom content #}
+diff --git a/www/squid/src/opnsense/scripts/proxy/lib/__init__.py b/www/squid/src/opnsense/scripts/proxy/lib/__init__.py
+index 5fd16676b..3d113d05e 100755
+--- a/www/squid/src/opnsense/scripts/proxy/lib/__init__.py
++++ b/www/squid/src/opnsense/scripts/proxy/lib/__init__.py
+@@ -50,7 +50,7 @@ class ProxyTemplates:
+         """
+         if os.path.isfile(self.error_config):
+             error_cfg = ujson.loads(open(self.error_config, 'rb').read())
+-            self._install_overlay = 'install' not in error_cfg or error_cfg['install'] != 'opnsense'
++            self._install_overlay = False  # DURG-FW: a stored custom error-page template is never installed (GUI_SQUID_TEMPLATE_UPLOAD=0)
+             self._overlay_data = error_cfg['content'] if 'content' in error_cfg else None
+ 
+     def load(self):
+diff --git a/www/squid/src/opnsense/service/templates/OPNsense/Proxy/wpad.dat b/www/squid/src/opnsense/service/templates/OPNsense/Proxy/wpad.dat
+index d85f1027f..6194e7253 100644
+--- a/www/squid/src/opnsense/service/templates/OPNsense/Proxy/wpad.dat
++++ b/www/squid/src/opnsense/service/templates/OPNsense/Proxy/wpad.dat
+@@ -1,5 +1,5 @@
+ /*
+-  PAC file created via OPNsense
++  PAC file created via DURG-FW
+   To use this file you have to enter its URL into your browsers network settings.
+ */
+ function FindProxyForURL(url, host) {
+-- 
+2.54.0
+

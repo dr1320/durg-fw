@@ -1,0 +1,205 @@
+// DURG-FW theme overlay, patterns part (GUI_THEME_PATTERNS=1). Plain CSS, appended to main.scss.
+// Familiar firewall-console patterns (Palo Alto, Cisco): breadcrumb trail, tab strip with accent underline,
+// status pills with a tinted background, banner-style notices with a coloured left band, dense tables with a
+// tinted header and row hover, uppercase widget titles. Every rule starts with "body" so it wins over the
+// upstream rules in the separately loaded dashboard and grid stylesheets. Light theme values; the dark
+// theme overrides the colours in overlay-patterns-dark.scss.
+
+/* breadcrumb trail above the page title (rendered by the layout when GUI_THEME_PATTERNS=1) */
+body .durg-breadcrumb {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #4A5A73;
+}
+
+body .durg-breadcrumb > li {
+  display: inline;
+}
+
+body .durg-breadcrumb > li + li:before {
+  content: "\203A";
+  padding: 0 8px;
+  color: #7A8AA3;
+}
+
+body .durg-breadcrumb > li:last-child {
+  color: #0B2D5B;
+  font-weight: 600;
+}
+
+/* tab strip: flat tabs, orange underline on the open one */
+body .nav-tabs {
+  border-bottom: 1px solid #D5DDEA;
+}
+
+body .nav-tabs > li > a {
+  color: #4A5A73;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  font-weight: 600;
+  padding: 10px 16px;
+  margin-right: 2px;
+}
+
+body .nav-tabs > li > a:hover,
+body .nav-tabs > li > a:focus {
+  color: #0B2D5B;
+  background: #E9EEF7;
+  border-bottom-color: #B8C6DD;
+}
+
+body .nav-tabs > li.active > a,
+body .nav-tabs > li.active > a:hover,
+body .nav-tabs > li.active > a:focus {
+  color: #0B2D5B;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid #FF8A00;
+}
+
+/* status pills: tinted background, dark text (all pairs at least 7:1) */
+body .label {
+  border-radius: 10px;
+  padding: 0.3em 0.75em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+body .label.label-success {
+  background: #DFF3E7;
+  color: #0F4A28;
+  border-color: #A8DCBD;
+}
+
+body .label.label-danger {
+  background: #FBE3E3;
+  color: #7A1616;
+  border-color: #F1B5B5;
+}
+
+body .label.label-warning {
+  background: #FFF0D1;
+  color: #5E3A00;
+  border-color: #F5CF8A;
+}
+
+body .label.label-info {
+  background: #E2EDFF;
+  color: #0B3D91;
+  border-color: #B5CEF5;
+}
+
+body .label.label-default {
+  background: #EEF1F6;
+  color: #34425A;
+  border-color: #D0D8E6;
+}
+
+body .label.label-primary {
+  background: #0B2D5B;
+  color: #FFFFFF;
+}
+
+/* notices: banner with a coloured left band (danger keeps the upstream solid look) */
+body .alert.alert-info,
+body .alert.alert-success,
+body .alert.alert-warning {
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: 4px;
+}
+
+body .alert.alert-info {
+  background: #EAF2FF;
+  border-color: #B5CEF5;
+  border-left-color: #1A5FE0;
+  color: #0B2D5B;
+}
+
+body .alert.alert-success {
+  background: #E6F5EC;
+  border-color: #A8DCBD;
+  border-left-color: #1F7A3F;
+  color: #0F4A28;
+}
+
+body .alert.alert-warning {
+  background: #FFF4DC;
+  border-color: #F5CF8A;
+  border-left-color: #FF8A00;
+  color: #5E3A00;
+}
+
+/* tables: tinted header with small capitals, row hover */
+body .table > thead > tr > th {
+  background: #E9EEF7;
+  color: #0B2D5B;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid #D5DDEA;
+}
+
+body .table-hover > tbody > tr:hover {
+  background: #EAF1FF;
+}
+
+body .tabulator {
+  font-size: 14px;
+}
+
+body .tabulator .tabulator-header .tabulator-col {
+  background: #E9EEF7;
+  color: #0B2D5B;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+body .tabulator-row.tabulator-row-odd.tabulator-selectable:hover:not(.tabulator-selected),
+body .tabulator-row.tabulator-row-even.tabulator-selectable:hover:not(.tabulator-selected) {
+  background-color: #EAF1FF;
+}
+
+body .tabulator-row.tabulator-selected {
+  background-color: #D6E4FF;
+}
+
+/* secondary buttons: outlined in the palette */
+body .btn-default {
+  color: #0B2D5B;
+  border-color: #B8C6DD;
+}
+
+body .btn-default:hover,
+body .btn-default:focus {
+  background: #E9EEF7;
+  border-color: #7A8AA3;
+  color: #0B2D5B;
+}
+
+/* dashboard widget titles */
+body .widget-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0B2D5B;
+}
+
+/* keyboard focus is always visible */
+body a:focus-visible,
+body button:focus-visible,
+body .btn:focus-visible,
+body .nav-tabs > li > a:focus-visible {
+  outline: 2px solid #1A5FE0;
+  outline-offset: 2px;
+}

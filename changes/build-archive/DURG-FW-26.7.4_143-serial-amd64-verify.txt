@@ -1,0 +1,8 @@
+
+== USB installer image: DURG-FW-26.7.4_143-serial-amd64.img ==
+PASS  image exists (/usr/local/opnsense/build/26.7/amd64/images/DURG-FW-26.7.4_143-serial-amd64.img)
+PASS  SHA256 matches DURG-FW-26.7.4_143-serial-amd64.img.sha256
+PASS  image carries an EFI System Partition (EFISYS FAT label)
+PASS  ESP contains an EFI boot loader (BOOTX64.EFI)
+
+Summary: 4 passed, 0 failed, 0 warnings

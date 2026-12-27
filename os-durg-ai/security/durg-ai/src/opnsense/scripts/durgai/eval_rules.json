@@ -1,0 +1,1021 @@
+{
+ "version": 1,
+ "context": {
+  "interfaces": {
+   "lan": "LAN",
+   "wan": "WAN",
+   "opt1": "GUEST",
+   "opt2": "DMZ"
+  },
+  "aliases": [
+   "admin_hosts",
+   "web_servers",
+   "blocked_sites"
+  ],
+  "gui_port": "443"
+ },
+ "cases": [
+  {
+   "request": "block outbound telnet from LAN",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "protocol": "TCP",
+    "source_net": "lan",
+    "destination_port": "23"
+   }
+  },
+  {
+   "request": "block SSH from the guest network to anywhere",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "source_net": "opt1",
+    "destination_port": "22"
+   }
+  },
+  {
+   "request": "allow HTTPS from LAN to the internet",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "TCP",
+    "source_net": "lan",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "allow web browsing over HTTP from the LAN",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "TCP",
+    "source_net": "lan",
+    "destination_port": "80"
+   }
+  },
+  {
+   "request": "block RDP from the guest network",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "destination_port": "3389"
+   }
+  },
+  {
+   "request": "allow DNS from LAN to 8.8.8.8 only",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "TCP/UDP",
+    "source_net": "lan",
+    "destination_net": "8.8.8.8",
+    "destination_port": "53"
+   },
+   "companion": true
+  },
+  {
+   "request": "allow NTP from the LAN to 192.168.1.10",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "UDP",
+    "destination_net": "192.168.1.10",
+    "destination_port": "123"
+   }
+  },
+  {
+   "request": "block SMB from guest to LAN",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "source_net": "opt1",
+    "destination_net": "lan",
+    "destination_port": "445"
+   }
+  },
+  {
+   "request": "block FTP from LAN",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "protocol": "TCP",
+    "source_net": "lan",
+    "destination_port": "21"
+   }
+  },
+  {
+   "request": "allow SMTP from the mail server 192.168.10.25 to the internet",
+   "expect": {
+    "action": "pass",
+    "protocol": "TCP",
+    "source_net": "192.168.10.25",
+    "destination_port": "25"
+   }
+  },
+  {
+   "request": "block SNMP from the guest network",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "UDP",
+    "destination_port": "161"
+   }
+  },
+  {
+   "request": "allow syslog from 192.168.1.1 to the log server 10.0.0.50",
+   "expect": {
+    "action": "pass",
+    "protocol": "UDP",
+    "destination_net": "10.0.0.50",
+    "destination_port": "514"
+   }
+  },
+  {
+   "request": "allow LDAP from the DMZ to 192.168.1.5",
+   "expect": {
+    "action": "pass",
+    "interface": "opt2",
+    "protocol": "TCP",
+    "source_net": "opt2",
+    "destination_net": "192.168.1.5",
+    "destination_port": "389"
+   }
+  },
+  {
+   "request": "allow LDAPS from DMZ to 192.168.1.5",
+   "expect": {
+    "action": "pass",
+    "interface": "opt2",
+    "protocol": "TCP",
+    "destination_net": "192.168.1.5",
+    "destination_port": "636"
+   }
+  },
+  {
+   "request": "block IMAP from the guest network",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "destination_port": "143"
+   }
+  },
+  {
+   "request": "allow IMAPS from LAN to 203.0.113.20",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "TCP",
+    "destination_net": "203.0.113.20",
+    "destination_port": "993"
+   }
+  },
+  {
+   "request": "block POP3 from LAN",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "protocol": "TCP",
+    "destination_port": "110"
+   }
+  },
+  {
+   "request": "allow MySQL from the DMZ web servers alias web_servers to 192.168.1.30",
+   "expect": {
+    "action": "pass",
+    "interface": "opt2",
+    "protocol": "TCP",
+    "source_net": "web_servers",
+    "destination_net": "192.168.1.30",
+    "destination_port": "3306"
+   }
+  },
+  {
+   "request": "allow PostgreSQL from 10.10.10.5 to 192.168.1.31",
+   "expect": {
+    "action": "pass",
+    "protocol": "TCP",
+    "source_net": "10.10.10.5",
+    "destination_net": "192.168.1.31",
+    "destination_port": "5432"
+   }
+  },
+  {
+   "request": "block VNC from the guest VLAN",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "destination_port": "5900"
+   }
+  },
+  {
+   "request": "allow the backup server 10.20.1.5 to reach the NAS 10.20.1.9 on port 873",
+   "expect": {
+    "action": "pass",
+    "protocol": "TCP",
+    "source_net": "10.20.1.5",
+    "destination_net": "10.20.1.9",
+    "destination_port": "873"
+   }
+  },
+  {
+   "request": "allow rsync from 192.168.1.40 to 192.168.1.41",
+   "expect": {
+    "action": "pass",
+    "protocol": "TCP",
+    "source_net": "192.168.1.40",
+    "destination_net": "192.168.1.41",
+    "destination_port": "873"
+   }
+  },
+  {
+   "request": "block the guest VLAN from reaching the LAN",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "source_net": "opt1",
+    "destination_net": "lan"
+   }
+  },
+  {
+   "request": "block the DMZ from reaching the LAN",
+   "expect": {
+    "action": "block",
+    "interface": "opt2",
+    "source_net": "opt2",
+    "destination_net": "lan"
+   }
+  },
+  {
+   "request": "isolate the guest network from the DMZ",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "source_net": "opt1",
+    "destination_net": "opt2"
+   }
+  },
+  {
+   "request": "allow LAN to reach the DMZ",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "source_net": "lan",
+    "destination_net": "opt2"
+   }
+  },
+  {
+   "request": "deny all traffic from the guest network to 10.0.0.0/8",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "source_net": "opt1",
+    "destination_net": "10.0.0.0/8"
+   }
+  },
+  {
+   "request": "block 192.168.50.0/24 from reaching the LAN",
+   "expect": {
+    "action": "block",
+    "source_net": "192.168.50.0/24",
+    "destination_net": "lan"
+   }
+  },
+  {
+   "request": "allow the LAN to reach the internet",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "source_net": "lan",
+    "destination_net": "any"
+   }
+  },
+  {
+   "request": "block the guest network from the internet",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "source_net": "opt1"
+   }
+  },
+  {
+   "request": "block 10.0.0.5 from reaching the firewall web GUI",
+   "expect": {
+    "action": "block",
+    "source_net": "10.0.0.5",
+    "destination_net": [
+     "lanip",
+     "opt1ip",
+     "opt2ip"
+    ],
+    "protocol": "TCP",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "block host 192.168.1.77 from the internet",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "source_net": "192.168.1.77"
+   }
+  },
+  {
+   "request": "allow 192.168.1.20 to reach 10.0.0.8",
+   "expect": {
+    "action": "pass",
+    "source_net": "192.168.1.20",
+    "destination_net": "10.0.0.8"
+   }
+  },
+  {
+   "request": "block traffic to 198.51.100.7 from the LAN",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "source_net": "lan",
+    "destination_net": "198.51.100.7"
+   }
+  },
+  {
+   "request": "block all traffic from 203.0.113.66 on the WAN",
+   "expect": {
+    "action": "block",
+    "interface": "wan",
+    "source_net": "203.0.113.66"
+   }
+  },
+  {
+   "request": "allow 203.0.113.10 to reach the web server 192.168.10.80 on HTTPS",
+   "expect": {
+    "action": "pass",
+    "interface": "wan",
+    "protocol": "TCP",
+    "source_net": "203.0.113.10",
+    "destination_net": "192.168.10.80",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "block the printer 192.168.1.200 from reaching the internet",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "source_net": "192.168.1.200"
+   }
+  },
+  {
+   "request": "permit 10.1.1.1 to SSH to 10.1.1.2",
+   "expect": {
+    "action": "pass",
+    "protocol": "TCP",
+    "source_net": "10.1.1.1",
+    "destination_net": "10.1.1.2",
+    "destination_port": "22"
+   }
+  },
+  {
+   "request": "block the camera 192.168.1.150 from talking to anything",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "source_net": "192.168.1.150"
+   }
+  },
+  {
+   "request": "allow only 192.168.1.10 to use SSH to 192.168.1.2",
+   "expect": {
+    "action": "pass",
+    "protocol": "TCP",
+    "source_net": "192.168.1.10",
+    "destination_net": "192.168.1.2",
+    "destination_port": "22"
+   },
+   "companion": true
+  },
+  {
+   "request": "block the guest network from the web GUI",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "destination_net": "opt1ip",
+    "protocol": "TCP",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "block the guest network from reaching the firewall",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "source_net": "opt1",
+    "destination_net": "opt1ip"
+   }
+  },
+  {
+   "request": "allow the admin hosts alias admin_hosts to reach the web GUI",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "source_net": "admin_hosts",
+    "destination_net": "lanip",
+    "protocol": "TCP",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "block the DMZ from the firewall web interface",
+   "expect": {
+    "action": "block",
+    "interface": "opt2",
+    "destination_net": "opt2ip",
+    "protocol": "TCP",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "allow SSH to the firewall from 192.168.1.5",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "TCP",
+    "source_net": "192.168.1.5",
+    "destination_net": "lanip",
+    "destination_port": "22"
+   }
+  },
+  {
+   "request": "block ping to the firewall from the guest network",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "ICMP",
+    "destination_net": "opt1ip"
+   }
+  },
+  {
+   "request": "allow ping from LAN to anywhere",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "ICMP",
+    "source_net": "lan"
+   }
+  },
+  {
+   "request": "block ping from the internet",
+   "expect": {
+    "action": "block",
+    "interface": "wan",
+    "protocol": "ICMP"
+   }
+  },
+  {
+   "request": "block ICMP from the guest network to the LAN",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "ICMP",
+    "destination_net": "lan"
+   }
+  },
+  {
+   "request": "allow ping from 192.168.1.9 to 10.0.0.1",
+   "expect": {
+    "action": "pass",
+    "protocol": "ICMP",
+    "source_net": "192.168.1.9",
+    "destination_net": "10.0.0.1"
+   }
+  },
+  {
+   "request": "allow TCP port 8080 from LAN to 192.168.10.5",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "TCP",
+    "destination_net": "192.168.10.5",
+    "destination_port": "8080"
+   }
+  },
+  {
+   "request": "block UDP port 1900 from the guest network",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "UDP",
+    "destination_port": "1900"
+   }
+  },
+  {
+   "request": "allow ports 8000-8100 from LAN to the DMZ",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": [
+     "TCP",
+     "TCP/UDP"
+    ],
+    "destination_net": "opt2",
+    "destination_port": "8000-8100"
+   }
+  },
+  {
+   "request": "block port 25 outbound from the LAN",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "protocol": [
+     "TCP",
+     "TCP/UDP"
+    ],
+    "destination_port": "25"
+   }
+  },
+  {
+   "request": "allow port 1194 UDP from the internet to the firewall",
+   "expect": {
+    "action": "pass",
+    "interface": "wan",
+    "protocol": "UDP",
+    "destination_net": "wanip",
+    "destination_port": "1194"
+   }
+  },
+  {
+   "request": "block TCP port 445 from WAN",
+   "expect": {
+    "action": "block",
+    "interface": "wan",
+    "protocol": "TCP",
+    "destination_port": "445"
+   }
+  },
+  {
+   "request": "allow 10.0.0.0/24 to reach 10.0.1.0/24 on port 9100",
+   "expect": {
+    "action": "pass",
+    "protocol": [
+     "TCP",
+     "TCP/UDP"
+    ],
+    "source_net": "10.0.0.0/24",
+    "destination_net": "10.0.1.0/24",
+    "destination_port": "9100"
+   }
+  },
+  {
+   "request": "block port 6881-6889 from LAN",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "protocol": [
+     "TCP",
+     "TCP/UDP"
+    ],
+    "destination_port": "6881-6889"
+   }
+  },
+  {
+   "request": "block the alias blocked_sites from the LAN",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "source_net": "lan",
+    "destination_net": "blocked_sites"
+   }
+  },
+  {
+   "request": "allow admin_hosts to reach the DMZ",
+   "expect": {
+    "action": "pass",
+    "source_net": "admin_hosts",
+    "destination_net": "opt2"
+   }
+  },
+  {
+   "request": "allow web_servers in the DMZ to reach the internet on HTTPS",
+   "expect": {
+    "action": "pass",
+    "interface": "opt2",
+    "protocol": "TCP",
+    "source_net": "web_servers",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "block LAN from reaching blocked_sites on HTTP",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "protocol": "TCP",
+    "destination_net": "blocked_sites",
+    "destination_port": "80"
+   }
+  },
+  {
+   "request": "allow HTTPS from the internet to 192.168.10.80",
+   "expect": {
+    "action": "pass",
+    "interface": "wan",
+    "protocol": "TCP",
+    "destination_net": "192.168.10.80",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "block SSH from the internet",
+   "expect": {
+    "action": "block",
+    "interface": "wan",
+    "protocol": "TCP",
+    "destination_port": "22"
+   }
+  },
+  {
+   "request": "block telnet from WAN",
+   "expect": {
+    "action": "block",
+    "interface": "wan",
+    "protocol": "TCP",
+    "destination_port": "23"
+   }
+  },
+  {
+   "request": "allow SMTP from the internet to 192.168.10.25",
+   "expect": {
+    "action": "pass",
+    "interface": "wan",
+    "protocol": "TCP",
+    "destination_net": "192.168.10.25",
+    "destination_port": "25"
+   }
+  },
+  {
+   "request": "block RDP from the internet",
+   "expect": {
+    "action": "block",
+    "interface": "wan",
+    "protocol": "TCP",
+    "destination_port": "3389"
+   }
+  },
+  {
+   "request": "do not allow the guest network to reach the LAN",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "source_net": "opt1",
+    "destination_net": "lan"
+   }
+  },
+  {
+   "request": "the guest network must not reach the DMZ",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "source_net": "opt1",
+    "destination_net": "opt2"
+   }
+  },
+  {
+   "request": "prevent LAN hosts from using telnet",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "protocol": "TCP",
+    "destination_port": "23"
+   }
+  },
+  {
+   "request": "stop 192.168.1.66 from reaching the internet",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "source_net": "192.168.1.66"
+   }
+  },
+  {
+   "request": "never let the DMZ reach 192.168.1.5",
+   "expect": {
+    "action": "block",
+    "interface": "opt2",
+    "source_net": "opt2",
+    "destination_net": "192.168.1.5"
+   }
+  },
+  {
+   "request": "guests should not be able to use SSH",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "destination_port": "22"
+   }
+  },
+  {
+   "request": "deny FTP from the DMZ",
+   "expect": {
+    "action": "block",
+    "interface": "opt2",
+    "protocol": "TCP",
+    "destination_port": "21"
+   }
+  },
+  {
+   "request": "reject SMB from the LAN to the internet",
+   "expect": {
+    "action": [
+     "block",
+     "reject"
+    ],
+    "interface": "lan",
+    "protocol": "TCP",
+    "destination_port": "445"
+   }
+  },
+  {
+   "request": "allow HTTPS from the guest network only to 203.0.113.50",
+   "expect": {
+    "action": "pass",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "destination_net": "203.0.113.50",
+    "destination_port": "443"
+   },
+   "companion": true
+  },
+  {
+   "request": "allow DNS from the DMZ to 192.168.1.53 only",
+   "expect": {
+    "action": "pass",
+    "interface": "opt2",
+    "protocol": "TCP/UDP",
+    "destination_net": "192.168.1.53",
+    "destination_port": "53"
+   },
+   "companion": true
+  },
+  {
+   "request": "allow NTP from the LAN only to 10.0.0.123",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "UDP",
+    "destination_net": "10.0.0.123",
+    "destination_port": "123"
+   },
+   "companion": true
+  },
+  {
+   "request": "allow SMTP from LAN to 192.168.10.25 only",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "TCP",
+    "destination_net": "192.168.10.25",
+    "destination_port": "25"
+   },
+   "companion": true
+  },
+  {
+   "request": "permit syslog from the DMZ to 10.0.0.50 only",
+   "expect": {
+    "action": "pass",
+    "interface": "opt2",
+    "protocol": "UDP",
+    "destination_net": "10.0.0.50",
+    "destination_port": "514"
+   },
+   "companion": true
+  },
+  {
+   "request": "block IPv6 traffic from the guest network to the LAN",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "ipprotocol": [
+     "inet6",
+     "inet46"
+    ],
+    "destination_net": "lan"
+   }
+  },
+  {
+   "request": "allow IPv6 ping from LAN",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": [
+     "IPV6-ICMP",
+     "ICMP"
+    ],
+    "ipprotocol": [
+     "inet6",
+     "inet46"
+    ]
+   }
+  },
+  {
+   "request": "allow HTTPS from LAN to 2001:db8::10",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "TCP",
+    "destination_net": "2001:db8::10",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "Guest wifi users must not reach the office LAN",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "source_net": "opt1",
+    "destination_net": "lan"
+   }
+  },
+  {
+   "request": "Let the LAN use HTTPS to the DMZ",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "TCP",
+    "destination_net": "opt2",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "I want to block 10.9.9.9 from SSH into 192.168.1.2",
+   "expect": {
+    "action": "block",
+    "protocol": "TCP",
+    "source_net": "10.9.9.9",
+    "destination_net": "192.168.1.2",
+    "destination_port": "22"
+   }
+  },
+  {
+   "request": "please allow 192.168.1.50 to RDP to 10.0.0.30",
+   "expect": {
+    "action": "pass",
+    "protocol": "TCP",
+    "source_net": "192.168.1.50",
+    "destination_net": "10.0.0.30",
+    "destination_port": "3389"
+   }
+  },
+  {
+   "request": "open HTTPS on the WAN to 192.168.10.81",
+   "expect": {
+    "action": "pass",
+    "interface": "wan",
+    "protocol": "TCP",
+    "destination_net": "192.168.10.81",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "Block DNS from the guest network to anything except 192.168.1.53",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "TCP/UDP",
+    "destination_port": "53"
+   }
+  },
+  {
+   "request": "block the LAN from using external DNS servers",
+   "expect": {
+    "action": "block",
+    "interface": "lan",
+    "protocol": "TCP/UDP",
+    "destination_port": "53"
+   }
+  },
+  {
+   "request": "allow the DMZ to reach 192.168.1.30 on MySQL",
+   "expect": {
+    "action": "pass",
+    "interface": "opt2",
+    "protocol": "TCP",
+    "destination_net": "192.168.1.30",
+    "destination_port": "3306"
+   }
+  },
+  {
+   "request": "block VNC from the DMZ to the LAN",
+   "expect": {
+    "action": "block",
+    "interface": "opt2",
+    "protocol": "TCP",
+    "destination_net": "lan",
+    "destination_port": "5900"
+   }
+  },
+  {
+   "request": "allow LAN to send syslog to 10.0.0.50",
+   "expect": {
+    "action": "pass",
+    "interface": "lan",
+    "protocol": "UDP",
+    "destination_net": "10.0.0.50",
+    "destination_port": "514"
+   }
+  },
+  {
+   "request": "block HTTP from the guest network",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "destination_port": "80"
+   }
+  },
+  {
+   "request": "allow HTTPS from the DMZ to the internet",
+   "expect": {
+    "action": "pass",
+    "interface": "opt2",
+    "protocol": "TCP",
+    "source_net": "opt2",
+    "destination_port": "443"
+   }
+  },
+  {
+   "request": "block telnet to 192.168.1.2 from anywhere",
+   "expect": {
+    "action": "block",
+    "protocol": "TCP",
+    "destination_net": "192.168.1.2",
+    "destination_port": "23"
+   }
+  },
+  {
+   "request": "allow SNMP from 10.0.0.60 to 192.168.1.1",
+   "expect": {
+    "action": "pass",
+    "protocol": "UDP",
+    "source_net": "10.0.0.60",
+    "destination_net": "192.168.1.1",
+    "destination_port": "161"
+   }
+  },
+  {
+   "request": "block LDAP from the guest network",
+   "expect": {
+    "action": "block",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "destination_port": "389"
+   }
+  },
+  {
+   "request": "allow 172.16.5.0/24 to reach 192.168.1.0/24",
+   "expect": {
+    "action": "pass",
+    "source_net": "172.16.5.0/24",
+    "destination_net": "192.168.1.0/24"
+   }
+  },
+  {
+   "request": "block 172.16.9.9 from reaching the DMZ",
+   "expect": {
+    "action": "block",
+    "source_net": "172.16.9.9",
+    "destination_net": "opt2"
+   }
+  },
+  {
+   "request": "allow the guest network to reach the internet on HTTP and HTTPS",
+   "expect": {
+    "action": "pass",
+    "interface": "opt1",
+    "protocol": "TCP",
+    "source_net": "opt1"
+   }
+  },
+  {
+   "request": "block everything from the WAN to the DMZ",
+   "expect": {
+    "action": "block",
+    "interface": "wan",
+    "destination_net": "opt2"
+   }
+  },
+  {
+   "request": "allow ping from the DMZ to the LAN",
+   "expect": {
+    "action": "pass",
+    "interface": "opt2",
+    "protocol": "ICMP",
+    "destination_net": "lan"
+   }
+  }
+ ]
+}

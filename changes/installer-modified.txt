@@ -1,0 +1,7 @@
+/usr/ports/durgfw/installer/work/installer-26.7/src/opnsense-import.sh
+/usr/ports/durgfw/installer/work/installer-26.7/src/opnsense-install.sh
+/usr/ports/durgfw/installer/work/installer-26.7/src/opnsense-reset.sh
+/usr/ports/durgfw/installer/work/installer-26.7/src/opnsense-rootpass.sh
+/usr/ports/durgfw/installer/work/installer-26.7/src/opnsense-ufs.sh
+/usr/ports/durgfw/installer/work/installer-26.7/src/opnsense.sh
+/usr/ports/durgfw/installer/work/installer-26.7/src/opnsense.subr.sh

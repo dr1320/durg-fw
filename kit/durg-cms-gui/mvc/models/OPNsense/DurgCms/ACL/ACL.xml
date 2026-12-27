@@ -1,0 +1,49 @@
+<acl>
+    <page-system-durgcms>
+        <name>System: DURG-CMS</name>
+        <description>Enroll this firewall with DURG-CMS, renew or revoke the enrollment, set the DURG-CMS access</description>
+        <patterns>
+            <pattern>ui/durgcms/*</pattern>
+            <pattern>api/durgcms/*</pattern>
+        </patterns>
+    </page-system-durgcms>
+    <api-durgcms-status>
+        <name>DURG-CMS: Status summary</name>
+        <description>Read the status summary DURG-CMS shows on its dashboard (IDS/IPS, antivirus, integrity, failed logins); read only</description>
+        <patterns>
+            <pattern>api/durgcms/status/summary</pattern>
+        </patterns>
+    </api-durgcms-status>
+    <api-durgcms-sigpack>
+        <name>DURG-CMS: Signature packs</name>
+        <description>Receive a signature pack (IDS rules, antivirus databases) from DURG-CMS and install it with sigload; read what is installed</description>
+        <patterns>
+            <pattern>api/durgcms/sigpack/*</pattern>
+        </patterns>
+    </api-durgcms-sigpack>
+    <api-durgcms-fwupdate>
+        <name>DURG-CMS: Firmware updates</name>
+        <description>Receive an offline firmware update pack from DURG-CMS, check it and stage it (durgfw-update), optionally reboot; read the installed release</description>
+        <patterns>
+            <pattern>api/durgcms/fwupdate/*</pattern>
+        </patterns>
+    </api-durgcms-fwupdate>
+    <api-durgcms-reports>
+        <name>DURG-CMS: Security reports</name>
+        <description>Read the archived Security reports of this firewall (manual and scheduled, with fingerprints); read only</description>
+        <patterns>
+            <pattern>api/durgcms/report/archive</pattern>
+            <pattern>api/durgcms/report/download*</pattern>
+        </patterns>
+    </api-durgcms-reports>
+    <page-reporting-durg-security>
+        <name>Reporting: Security report</name>
+        <description>Security report of this firewall (IDS/IPS, firewall, applications, antivirus, VPN, web filter, DNS blocklist, security functions, AI), its archive and the report schedule</description>
+        <patterns>
+            <pattern>ui/durgcms/report</pattern>
+            <pattern>ui/durgcms/report/*</pattern>
+            <pattern>api/durgcms/report/*</pattern>
+            <pattern>api/durgcms/schedule/*</pattern>
+        </patterns>
+    </page-reporting-durg-security>
+</acl>

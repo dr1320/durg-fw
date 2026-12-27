@@ -1,0 +1,94 @@
+<metadata>
+    <durgstatus>
+        <filename>DurgStatus.js</filename>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>Protection status</title>
+        </translations>
+    </durgstatus>
+    <durgthreats>
+        <filename>DurgThreats.js</filename>
+        <link>/ui/ids#alerts</link>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>Threats, last 24 hours</title>
+        </translations>
+    </durgthreats>
+    <durgattackers>
+        <filename>DurgAttackers.js</filename>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>Who is attacking</title>
+        </translations>
+    </durgattackers>
+    <durgfirewall>
+        <filename>DurgFirewall.js</filename>
+        <link>/ui/diagnostics/firewall/log</link>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>Firewall activity</title>
+        </translations>
+    </durgfirewall>
+    <durgapps>
+        <filename>DurgApps.js</filename>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>Applications and malware</title>
+        </translations>
+    </durgapps>
+    <durgsecurity>
+        <filename>DurgSecurity.js</filename>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>Security functions</title>
+        </translations>
+    </durgsecurity>
+    <durgchanges>
+        <filename>DurgChanges.js</filename>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>Configuration changes</title>
+        </translations>
+    </durgchanges>
+    <durgvpn>
+        <filename>DurgVpn.js</filename>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>VPN</title>
+        </translations>
+    </durgvpn>
+    <durgwebfilter>
+        <filename>DurgWebFilter.js</filename>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>Web filter</title>
+        </translations>
+    </durgwebfilter>
+    <durgdns>
+        <filename>DurgDns.js</filename>
+        <endpoints>
+            <endpoint>/api/durgcms/status/summary</endpoint>
+        </endpoints>
+        <translations>
+            <title>DNS blocklist</title>
+        </translations>
+    </durgdns>
+</metadata>

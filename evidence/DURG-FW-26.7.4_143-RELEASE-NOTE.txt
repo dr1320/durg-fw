@@ -1,0 +1,86 @@
+DURG-FW 26.7.4_143 (product version 4.0.43) - release note, 13 December 2026
+==========================================================================
+
+Release 143. Built 12-13 December 2026 IST on FreeBSD 15.1-RELEASE-p3 (build VM) with kit .46
+offline and the approved kit changes 143, AI module 0.4.3 (os-durg-ai 0.4.3 on the upgraded units), PHP 8.5.13_1.
+Image verification: 699 passed, 0 failed, 1 expected warning (no enrollment certificate at delivery). Name scan:
+nothing found. SBOM: 229 components. Serial and VGA images: 4 checks passed, 0 failed each.
+
+Signed delivery
+  openssl dgst -sha256 -verify DURG-FW-image-signing.pub -signature DURG-FW-26.7.4_143-SHA256SUMS.sig DURG-FW-26.7.4_143-SHA256SUMS
+  sha256sum -c DURG-FW-26.7.4_143-SHA256SUMS
+  Image key fingerprint (SHA-256 of the DER public key): f0b91e3e40b69ab2145ebe7932e6177b1a2b067736928528ad1e4ceb687eb146
+  Signed with the interim image key (same key as 142); the offline image key signature follows before customer
+  release. This build is delivered now as a lab/STQC draft.
+  DURG-FW-26.7.4_143-dvd-amd64.iso             4fdd8a822695a82ca896d9275f69954b093ed5cc5954e7a41140c2c1b8fb61bc
+  DURG-FW-26.7.4_143-serial-amd64.img          e6806ea6c25d09a4670734f37a9efca4575f5d092df9519522b3c9c4a09f6604
+  DURG-FW-26.7.4_143-vga-amd64.img             8aab3c66c585a175a43e576ddd4cbffd4e43c72954a4b3a8c93a710b5fe61a75
+  DURG-FW-26.7.4_143-core-integrity.mtree      32768577ac566f5d84357a3a28670f61be676c84db487a66106104befe818af1
+  DURG-FW-26.7.4_143-sigbundle-SHA256SUMS      65230ce4bcf83a913fbe9db2f7b9a69d50d2260f3fa5c67cd6273826cbcf4d7c
+  DURG-FW-26.7.4_143-sigbundle-info.txt        d1d8e7a43881665db7c4e85d1a67af2558b47908a0a1df81d1ce525b683cc650
+  DURG-FW-26.7.4_143-sbom.cdx.json             436f827d14b02adf7cd016063080ba87d85c1ac1ab7037b42be470af075d1057
+  DURG-FW-26.7.4_143-security-advisory.txt     0e8685ff2d025b5d2cf9a6a8fee66cc3a6a8247767d0c4c7cb8de47b1583827c
+  Firmware update pack for DURG-CMS (lab-key pack for DURG-CMS tests, not part of this delivery, available on
+  request; lab keys: update key 0bb19ef8, lab repository key): DURG-FW-26.7.4_143-update-amd64.tar
+              3ef5346eb839707a6c0694f853a830f0eb19a8ddb82f550f5fad5b8457079410 (3,818,271,232 bytes)
+
+Changes since 4.0.42 (build 143)
+  Fixes (kit 143):
+  - K13 (HA): after a long power failure a unit of an HA pair could stay standby because the pfsync bulk update from
+    its partner never completed (CARP demotion 240); it now asks the partner again 2 minutes after boot, up to 3
+    times, logged as "durg-pfsync" (manual 13.3.5). HA-K13-143: 6 of 6 trials OK.
+  - F7 (DURG-CMS): the read-only privilege "DURG-CMS: Security reports" did not match the report download with its
+    query string, so DURG-CMS was refused (HTTP 403); the privilege now covers api/durgcms/report/download* (CMS-10).
+  - Image verifier: "IDS enabled: no switched-off rule set is installed" checks rule sets by name; the old count
+    failed on units that had received more than five signature packs from DURG-CMS.
+  - Security report e-mail: any provider's mail server (STARTTLS or TLS, certificate verified), AUTH PLAIN or LOGIN
+    only inside TLS, "Save and send test e-mail", an "E-mail" action for archived reports and an outbox retried every
+    hour for up to 24 h (0-168 h) (RPT-07). Tested against a lab mail server (STARTTLS 587, TLS 465); the provider
+    presets were not tested against the real services; OAuth-only accounts are not supported.
+  New in 143:
+  - SBOM (CycloneDX 1.5, 229 components incl. the FreeBSD base system and kernel) and the release security advisory,
+    both listed in the signed manifest.
+  - durg-diag diagnostics bundle: configuration redacted (27 values), leak check refuses to write a bundle that still
+    looks secret (UPD-143-03).
+  - TPM 2.0 at boot: driver loaded, TPM started when the firmware did not, self-test, 32 random bytes mixed into the
+    kernel pool, status in /var/run/durg-tpm.status; no TPM is reported as "none" (UPD-143-01/UPD-143-02).
+  - durg-rulepack.sh: a signature pack that carries only rule files, for DURG-CMS (same output as the SEC-17 pack).
+  - Product version 4.0.43; product ABI stays 26.7.
+  Update campaign: a real firmware push 142 -> 143 from DURG-CMS 3.2.0-rc12 to an HA pair, in pair order (secondary
+  first), passed (HA-UPD-143).
+
+Findings of the 143 acceptance test (fixed in the kit for build 144)
+  - UPD-143-04 FAIL: a false CRITICAL "Integrity check: 27 system files changed" on #6 after the planned 142 -> 143
+    push, although integrity.sh logged "all explained by package changes". Race: last-check is moved into place before
+    the package check (~30 s at boot) and the classification is logged after it; a status poll in that window sees the
+    previous "clean" line. Kit 144: classify first, then move last-check; the six-case re-test INTEG-144-01 passed.
+  - Pre-existing on FreeBSD 15: the integrity check did not alarm on NEW files (mtree exits 0 on "extra"); kit 144
+    treats any mtree output as a difference.
+  - Auto re-baseline after a verified update pack (kit 144): fwupdate-apply.sh writes a one-time marker (release, time,
+    pack id), valid 7 days and only for the installed release; integrity renews the baseline once when every
+    difference is explained by packages. Unexplained files still alarm.
+  - These three integrity fixes are in the kit for build 144, not in the 143 image.
+
+DURG-CMS 3.2.0-rc12 (separate product, ship together): tested as the source of the pair-ordered 142 -> 143 push.
+  Rule sets and antivirus databases are not part of firmware updates; units get them with DURG-CMS signature packs
+  (security advisory, section 4).
+
+Acceptance test (report DURG-FW-TR-143-01): 36 results - 33 PASS, 2 FAIL (UPD-143-04, HA-04-R), 1 INFO (HA-12).
+  Updates: push 142 -> 143 to an HA pair in pair order PASS; UPD-143-01..03 PASS; CMS-10 PASS (6 reports, 6
+  fingerprints verified). HA: HA-01..HA-11 PASS, HA-12 INFO, HA-04-R FAIL (2 of 3, K5), HA-05-R PASS (3 of 3),
+  HA-K13-143 PASS (6 of 6). Security report e-mail RPT-07 PASS; kit 144 integrity script INTEG-144-01 PASS.
+  Fresh installation from the 143 DVD (4 GB VM, swtpm): INS-01..04, SEC-12 and the TPM check PASS.
+  Hardening HD-01..HD-07 PASS (web security test 47 passed, 0 failed)
+
+Known items
+  - K5 (HA, unchanged kernel and pf): after a hard power-off of the primary and at automatic failback, a connection
+    whose receive window is almost closed can stall (manual 13.3.4). On 143, HA-04-R passed 2 of 3. HA is outside the
+    EAL4 evaluated configuration.
+  - K13: fixed in 143 (pfsync watcher, manual 13.3.5); 6 of 6 trials OK. DURG-CMS 3.2.0-rc12 raises "CARP priority
+    lowered" after 5 minutes if the unit still stays standby.
+  - K7: pkg audit of the 143 image: 1 package (python313 3.13.15, CVE-2025-15367, poplib) assessed NOT AFFECTED (no
+    Python file of the image imports poplib); zstd is cleared.
+  - K9 (documentation): file-level key destruction works on ZFS only; wipe the disk for decommissioning (manual 13.6).
+  - K11: the Security report's DNS-blocklist figures need the resolver's query statistics and cover the resolver's
+    statistics period, not the report period.
+  - K12: d3 3.5.17 (end of life) remains in the traffic graphs; no known exploitable issue (AVA).

@@ -1,0 +1,68 @@
+<model>
+    <mount>//OPNsense/DurgCms/schedule</mount>
+    <version>1.0.0</version>
+    <description>DURG-FW scheduled Security report (kit 142)</description>
+    <items>
+        <enabled type="BooleanField">
+            <Default>0</Default>
+            <Required>Y</Required>
+        </enabled>
+        <frequency type="OptionField">
+            <Default>daily</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <daily>Daily</daily>
+                <weekly>Weekly (Monday)</weekly>
+            </OptionValues>
+        </frequency>
+        <hour type="IntegerField">
+            <Default>6</Default>
+            <MinimumValue>0</MinimumValue>
+            <MaximumValue>23</MaximumValue>
+            <Required>Y</Required>
+        </hour>
+        <period type="OptionField">
+            <Default>1</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <p1 value="1">Last 24 hours</p1>
+                <p7 value="7">Last 7 days</p7>
+                <p30 value="30">Last 30 days</p30>
+            </OptionValues>
+        </period>
+        <syslog type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </syslog>
+        <email type="BooleanField">
+            <Default>0</Default>
+            <Required>Y</Required>
+        </email>
+        <email_to type="CSVListField">
+            <Mask>/^([^@,\s]+@[^@,\s]+\.[^@,\s]+)(,[^@,\s]+@[^@,\s]+\.[^@,\s]+)*$/</Mask>
+            <ValidationMessage>Enter one or more e-mail addresses, separated by commas.</ValidationMessage>
+        </email_to>
+        <email_from type="EmailField"/>
+        <smtp_host type="HostnameField"/>
+        <smtp_port type="PortField">
+            <Default>587</Default>
+        </smtp_port>
+        <smtp_security type="OptionField">
+            <Default>starttls</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <starttls>STARTTLS</starttls>
+                <tls>TLS (implicit)</tls>
+            </OptionValues>
+        </smtp_security>
+        <smtp_user type="TextField"/>
+        <smtp_password type="UpdateOnlyTextField"/>
+        <retry_hours type="IntegerField">
+            <Default>24</Default>
+            <Required>Y</Required>
+            <MinimumValue>0</MinimumValue>
+            <MaximumValue>168</MaximumValue>
+            <ValidationMessage>0 to 168 hours.</ValidationMessage>
+        </retry_hours>
+    </items>
+</model>

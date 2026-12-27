@@ -1,0 +1,285 @@
+DURG-FW 26.7.4_143 (product version 4.0.43) - configuration-item list
+Generated 2026-12-13T06:47:11Z on the build host from the trees the release was built from.
+
+1. Product and images
+   CI-P1  DURG-FW installation ISO        DURG-FW-26.7.4_143-dvd-amd64.iso        sha256 4fdd8a822695a82ca896d9275f69954b093ed5cc5954e7a41140c2c1b8fb61bc
+   CI-P2  DURG-FW USB image (serial)       DURG-FW-26.7.4_143-serial-amd64.img     sha256 e6806ea6c25d09a4670734f37a9efca4575f5d092df9519522b3c9c4a09f6604
+   CI-P3  DURG-FW USB image (vga)          DURG-FW-26.7.4_143-vga-amd64.img        sha256 8aab3c66c585a175a43e576ddd4cbffd4e43c72954a4b3a8c93a710b5fe61a75
+   CI-P4  Product source (exact build)     DURG-FW-26.7.4_143-source.tar.xz        sha256 fad4e33952fb8acedd0b440f211c6db40b8f8d37a2297632ffd44c2cbc74df97
+   CI-P5  Core file-integrity specification DURG-FW-26.7.4_143-core-integrity.mtree sha256 32768577ac566f5d84357a3a28670f61be676c84db487a66106104befe818af1
+
+2. Source repositories (upstream base -> DURG-FW revision built)
+   repo     upstream base                              DURG-FW revision                           change
+   tools    26.7.4 22383fde00ba                        22383fde00ba + working-tree edits          11 files edited (kit)
+   core     26.7.4 ace3b5b5f856                        26.7.4_143 6d0631fe9364                    2762 files changed, 31178 insertions(+), 27343 deletions(-)
+   plugins  26.7.4 6cb23d364671                        e661728269c5                               3161 files changed, 17708 insertions(+), 10820 deletions(-)
+   ports    26.7.4 b52460aa4b76                        b52460aa4b76 + working-tree edits          208 paths edited or added (kit)
+   src      083dc7025377 (FreeBSD 15.1)                aedf0a0cb889                               7 files changed, 5 insertions(+), 62 deletions(-)
+   Full commit ids: 01-product-source/DURG-FW-26.7.4_143-source-MANIFEST.txt and 02-build-source-export/MANIFEST.txt.
+   Every change as patches: 02-build-source-export/changes/ (core and kernel: build-archive/core-patches,
+   src-patches; plugins: plugins/commits; tools and ports: */uncommitted.diff and untracked.txt).
+
+3. DURG-FW product tools (sources in 01-product-source, tool-sources/)
+   cpustats-0.1
+   dhcp6c-20260122_1
+   dhcrelay-1.0
+   durgfw-installer-26.7
+   durgfw-lang-26.1.7
+   durgfw-update-26.7.4
+   filterlog-0.9
+   hostwatch-1.0.13
+   ifinfo-13.0_1
+   pam_durgfw-24.1
+
+4. DURG-FW build kit (02-build-source-export/kit/kit) - sha256
+   9d6ee89d276ec758db1d8d12dd26a933a3d97ceac2fb24e0921857ba0643d6c0  DURG-FW-AIRGAP-46.md
+   5ae034d3b40a45d31400fb1f771f99d7936a0d8ca81e91a35b833e04ddc79d58  DURG-FW-ASLR.md
+   f2e6d2dd774144426c029fabdc96af740943c1bd6b9eba78aae5a870361c7ec5  DURG-FW-Audit-Response-Sheet.docx
+   f14702178cbe616d019b94df86a4a6926c256c8479f89cbfcdc356d3b0c2297a  DURG-FW-BUILD-GUIDE.txt
+   17156c6a51aad0a017593b0135e1a27df04a20bd20e8feac3cff4501e5dc33cc  DURG-FW-CIS-FreeBSD-profile.md
+   767970729d8f28a3ed7945dd31e3cabf2330dcb3df5155ad9be035c1640dbceb  DURG-FW-CMS-ENROLLMENT.md
+   5714336b973cecfb1e8e432a903ab622d70c93f237ad1f7782636bbbd676153b  DURG-FW-COMPONENTS-AI.md
+   6e06346e0f0bea4ebb6c82c562fc501b870dedd8bb469fb11b6bbaf4e84bfcd5  DURG-FW-DLP-INTEGRATION.md
+   7d7c5d0cd8f1fa2837a7f57c29e2fe5946b5ec0f05fae12e9b3cec9875267ccd  DURG-FW-HARDENING-45.md
+   23d2b5e4151ed49145df42edb492a92c1a232783b25f4fb00a036123db195bd1  DURG-FW-IMPLEMENTATION.md
+   f8d6b54e9965f02ebbdacaff6cda0e3180bd237dc7d77a2670b48ff71b3cef27  DURG-FW-MENU-NAMES.md
+   09e3d782af0977da12c678238e5e3eb793cbf45ea81b351fc185f3a18f229064  DURG-FW-NESSUS-REMEDIATION.md
+   82b9a5e9825a509c4dd81f245f82c0bedb86ad8a8d9152de45e13871f08773c1  DURG-FW-OFFLINE.md
+   bf9778f523887dea6e2e322dc6f1ee1f81000ea85ed8a718d4f358a7e2c03200  DURG-FW-OWASP-Top10-Audit-Matrix.docx
+   e6b7ed7f69a7ac891754ea6219331df9c4686041e19da083df0436619995bebc  DURG-FW-PHASE1-SCAN-WINDOW.md
+   bfa9fae42e06a8a102bf6e8d0dfebb4ea1dad52bcff43022e01637cc600e22ff  DURG-FW-PHASE1B-WEB-INPUT.md
+   be384975c46cc63a0aaf7bd0316d30175eb55d88869645184b51327d58832f92  DURG-FW-PHASE2-THEME.md
+   c6e79e6b9f2942144ed3bcd41c5fd1790468722b7deb9cc2144582e223b5cef7  DURG-FW-PHASE3-LAYOUT.md
+   cf7b4db118b6de0c67cb447451118dc89e741da299eb0b86e86f9065dd6116a2  DURG-FW-PHASE4-5-ICONS-PATTERNS-QA.md
+   c6eed8277ce7d11cbdf19a45a20838b3b79625172e73e076b9e4cfc4f18f1053  DURG-FW-PLUGIN-SOURCE-REVIEW.md
+   6442ff36a7f5c4794708f66a239b8ffae5a45479cc3f0de3630ed003116eae43  DURG-FW-Secure-Access-Runbook.docx
+   489ff32a239ccb0fb90b84d71d970f32575443eb05ced688a5da22da0c425baa  DURG-FW-UPDATE-CHANNEL.md
+   db64761cdf5f207718fc6cf54410e0ea2884653b96fb89b2f37ac7e7656ce034  DURG-FW-Vulnerability-Validation-Brief.docx
+   b170bc91a2bb48fc61af0961d12f6a44f271c286074eea865e969586ce0cc507  README.md
+   1c6f79528695e972af5906d605ad22b03a74bc29a2ce560a15a7fce19c97be58  build-durg-fw.sh
+   7d081ed2fb18699470ead7d4d92cdeeac40cccc674708c6cde53741e568c674b  distinfo-overrides.txt
+   82e0e2bc3ce531d601c96959b26ff0af7e02689d4d78897e5f7c607f638d050c  dlp-integration-diffs/build-durg-fw.diff
+   0b3f930fe283f1381cd247facce9a34974a8d42449f04cbb726cfc36c585e620  dlp-integration-diffs/durg-fw.conf.sample.diff
+   d41618cbcea730ae063f293452e7ebf1e45ed93d38dd032d279021f648ab30b1  dlp-integration-diffs/durg-sigpack.diff
+   6d5ca16c1fc0b10430c126b6915f7af8c9e4135480598b0de73cded1056a224f  dlp-integration-diffs/durg-verify.diff
+   2ad6db6b53fb6fd232262c845c2479b82be81a4297ff1ecd7ef34ff1f554ba2e  durg-aslr-audit.sh
+   06b8dd0f70dff6f9f961ee16e5ef4b840cf136c2aa564ec23d012273829ee16f  durg-asset-versions.pl
+   442a104d9bb1c5c34e5898d9a39229734df257a8d2289b7a0eb8f91436634ef0  durg-assets-src/bootstrap-3.4.1-cve/0002-CVE-2024-6484.patch
+   6cee60253467d54aec90804d07eed9333244bd4fed6a3a5415c86ea7fe423abc  durg-assets-src/bootstrap-3.4.1-cve/0003-CVE-2024-6485.patch
+   38b097ec409ca28e8ef9b8cf965a89237610014c250d9fc18652a47f1ab7b780  durg-assets-src/bootstrap-3.4.1-cve/CVE-2025-1647.patch
+   e9e41fce82ad5217f145e58cc3bb6351ab7d25cd1989a5e19b3da6f1acec7ca3  durg-assets-src/bootstrap-3.4.1-cve/bootstrap-3.4.1-durg1.js
+   69ad644b0ab4b3c39486a909655430e53a3436ef05b207b127e74da669d97325  durg-assets-src/moment-2.30.1/moment-with-locales-2.30.1.min.js
+   8f38f320bbf5eb84c08e08676f7ee1d2204ebe5797f6a090d077329cf212fca3  durg-assets-src/moment-2.30.1/moment.LICENSE
+   73d2e6cc2e7c7105baa7a35c8c0669fa78793554cabd68ff4f7e55f19f864f6b  durg-assets/boot/durgfw-brand.png
+   266a0dc4eba1e70f6988a014354ff1b3b304983c2dc8b71aead8aaa53b0828ac  durg-assets/dpi/durg-appcontrol.rules
+   1076c916d2c2ae28cd3bf057a7481d9fbd2ecc9440c2057b3c7c0aebe4845b60  durg-assets/dpi/durg-ndpi.rules
+   d7b71929f016cb33c5cac17449736a4ef07a66d37be9a41044e9b147a03ad0d2  durg-assets/gui/durg-login.css
+   1053dc1c850be43bb9b6c726f4d20d99c58d51ebf38956d1baea85801a0c38db  durg-assets/gui/menu-names.map
+   722cd82f413484cb6dfdcf913df503463fe88cdde6450a60f971136a03790ef3  durg-assets/help/index.html
+   bcc4dba02dde9051af70191dcb44a9193706721e63d3c9840611b3f6efb8c4db  durg-assets/theme/LICENSE.MaterialDesignIcons.txt
+   086f3397e72bb06de42e3d70613a31147e6ae95bcbdaa3d86fff6d0270c17ca9  durg-assets/theme/dark-colors.scss
+   ea4f13c871db20013c093148250d4fcfb1c36f13c8061e6854cb62504047c1c7  durg-assets/theme/fonts/Inter-Bold.woff
+   8337f4ed93dbf54ee025c06516cc80a7d781fbc2a5eaf6d6e0ad475f27b823cc  durg-assets/theme/fonts/Inter-Regular.woff
+   a543c1639ef08c08c0591c000d9e12171b0c46e11cc5a95249468525d665e3c3  durg-assets/theme/fonts/Inter-SemiBold.woff
+   8b8682cae961be961b6a5954678dd96a4d5f266383d31876c4ea374099d631e5  durg-assets/theme/fonts/LICENSE.Inter.txt
+   469004d2d8bf9c9b2c05e4a829e4beab5a1322d2555afb836c70535493edd474  durg-assets/theme/icons.scss
+   ecc5b55ab445d6e3a36f438c023fd0b9b520a314833280b9ecddaf35f561aa72  durg-assets/theme/light-colors.scss
+   67682bc1d8b1ef2e5e366e9ad39d0a149271528b5cbf8ca440b0698e08e84cd4  durg-assets/theme/overlay-dark.scss
+   d21ee4bfcc9e58ee10e12994f6e9f3596d1f4dd23d8429130c3bb5bae8ff44ef  durg-assets/theme/overlay-font.scss
+   52a0664f64779effc79d5c3171f56fcd76ad1fed856ce3ce2bab4402877cb286  durg-assets/theme/overlay-layout-dark.scss
+   ac4c0d25ac9594e4f96568222eddda65f45f7c64b5c79dd095cf99bb753f0bc8  durg-assets/theme/overlay-layout.scss
+   385e4d2e551b1490935e236bebb1d3d4e7810a0667460a7ccf531076278e2b40  durg-assets/theme/overlay-patterns-dark.scss
+   dec01c2dabd1f0910483dfe9254cb1d29b0d15b43abd65ae0511f96e3e4d4628  durg-assets/theme/overlay-patterns.scss
+   5947baba869e99f57415b3e8db2b85c0e55298778766c2dcb8dadc2a0b335a02  durg-assets/theme/overlay.scss
+   210fd8ca48b21655ec0c58fd04b768d0f1dd878e300c8d38cdd109a0d060f18a  durg-audit.sh
+   7d97944d2eb2895be612c3e9da22c0532d725ed6cae397689ff1cf3be4d713de  durg-brand-audit.sh
+   94089352a5d5ab0a88359244392e0b245b3a5eab7cc5a445660235e5a39baa94  durg-captcha-inject.sh
+   f8895b0d583295cc6cafe61234e0a490b7fe6f64ceb3f042a2496c778c99cd95  durg-clockfloor.sh
+   bf52c789470dd19d396e2cda6a4bb7da22f0e2b77a277339ed5503f4fcc7cbc2  durg-cms-enroll.php
+   4a28aba56a2d1692386fd1cb9d8eea72fa7db4bdae2ff3cad6166add398f39ca  durg-cms-enroll.sh
+   530dde6cb3e7fb40e25aec2c1bae2dbc62dff6ae16b8f85f36989d81ae8dacbc  durg-cms-gui/actions_durgcms.conf
+   c308db5b73bf208e4fa093ede03562132def60e586a127952a835ad53fae5c3d  durg-cms-gui/cms-gui.php
+   c927908b60588fd9ff6c32b031291cbb8bdea70f42cb65d1f49f88390c7168dc  durg-cms-gui/durg-cms.cron
+   9fc8864abf68e7c4ab7b8624f90754fd3f08f7685e0e6cbf5ee867c32fa4e2ee  durg-cms-gui/fwupdate-apply.sh
+   fa907931fe3818e6d30cf4281d9e9ebe84ff54fe484f27173bbb6685af4e9fc8  durg-cms-gui/mvc/controllers/OPNsense/DurgCms/Api/EnrollController.php
+   49a1a906b204801d32cb288304cdeaf3b11c9c29ac75ad3e9f77158704bfb359  durg-cms-gui/mvc/controllers/OPNsense/DurgCms/Api/FwupdateController.php
+   c4c8c87e6adee23a7a6cca750989d872c4aeed23d5c1704aa1d321af83d5de1d  durg-cms-gui/mvc/controllers/OPNsense/DurgCms/Api/ReportController.php
+   d92d8f0e9380c50fa0a701242d1461155e82d24ce19404c41b98f9269afd6481  durg-cms-gui/mvc/controllers/OPNsense/DurgCms/Api/ScheduleController.php
+   e46ed4e5f6766505a21eca54b10db5dc217dc27d203b8fe40d994f39ce45ed04  durg-cms-gui/mvc/controllers/OPNsense/DurgCms/Api/SigpackController.php
+   83d9b8e911aaa633bf365757c6eb52d4cc7999938ada927ad01cc96a6969ee4f  durg-cms-gui/mvc/controllers/OPNsense/DurgCms/Api/StatusController.php
+   557c56df563b5eae3bbc057552fd1ef2834edae9674807e667c8407a4a6057c4  durg-cms-gui/mvc/controllers/OPNsense/DurgCms/IndexController.php
+   79a05d81e2bff22ebac9ac557dda06d25ccd924085216a6b19ca65c015f568f4  durg-cms-gui/mvc/controllers/OPNsense/DurgCms/ReportController.php
+   c29d0333d04467236912f6b3afd17655a6e82c67edea50e9d4d0b8a9511ff96d  durg-cms-gui/mvc/controllers/OPNsense/DurgCms/forms/reportSchedule.xml
+   82226473f0121b5fbd821da66e50ae8e724180fd0adbd2ff23bdc493ac3b0e56  durg-cms-gui/mvc/models/OPNsense/DurgCms/ACL/ACL.xml
+   95fc98f2d9688cf67cfad3a2e59f8bc6c6e288e3f7a5b84c54ce3d42c986310d  durg-cms-gui/mvc/models/OPNsense/DurgCms/Menu/Menu.xml
+   8ad22eea42b600dc49799ff6c72a6494afcd0d6a56812461539b82da8baf5423  durg-cms-gui/mvc/models/OPNsense/DurgCms/ReportSchedule.php
+   b3e102557db64a1fed780c2e07288aa0f447e012a6541c07cbfe0ece70e18e57  durg-cms-gui/mvc/models/OPNsense/DurgCms/ReportSchedule.xml
+   9a30d5272d3f7ed7dd8185b669ac4120857d0ab16e95505f824955c7f678a0b3  durg-cms-gui/mvc/views/OPNsense/DurgCms/index.volt
+   f93f8e71f05132400a449b32970bcbfffe1a4e70f4f6fa912a3f3309b515a1ed  durg-cms-gui/mvc/views/OPNsense/DurgCms/report.volt
+   d3642210f3f5bf46d8b2156d0c27ebeeb97e425334a1e7a98c8676319728d018  durg-cms-gui/report-run.php
+   d0604aaeed1b224f5035a2bc1b497e0d07254fa65f5627654388ad2879ab171d  durg-cms-gui/sigpack-apply.sh
+   35c2eb7835f21283c2ebee1d4f7ad41b17450207fae3ece48b68a509e7b04a13  durg-cms-gui/status-summary.php
+   1f7882e37c098da4a8cb80f3656ea8ba7db47f06aeb6945f683a20c865bb113f  durg-cms-peers.sh
+   42df5db147cb2c93f100bbe3d9fb344d3873e8175d99f0b90e45c7148482dc36  durg-cms-privileges.csv
+   878c7afc27768bbd45f52b4c43a97163605e883445f5cae8201b96a2b833f9b4  durg-dashboard/DurgApps.js
+   6a996df3a45821c3d0dc969e8af15c578e06f657bd921a017f8f8f70bcf19990  durg-dashboard/DurgAttackers.js
+   c8290122a1fa353cc966e2f9d830f2168a8f432e703729cfa90082099d71ce7c  durg-dashboard/DurgChanges.js
+   a9c1a2be5cb9b5347b6e7a8f53cd4847f68cd4b60e0b756f7ec9cf076511111c  durg-dashboard/DurgDash.js
+   4864b047845c27e220f9c0f19b4ecb4c9ff5b11c2ac892664c5d4c26652fe740  durg-dashboard/DurgDns.js
+   7a4b46d8ca3ce4dde8eb194c011a81d5dd77792f6fec08d367db1d26ae7da73a  durg-dashboard/DurgFirewall.js
+   5b86dea282107b9453e618e15364a153b4c1f9ec08fc6cdd809cf39d6b0f77f2  durg-dashboard/DurgSections.js
+   3dab7d5aa9eeb1c513c740e4d70e41625da27908c32ff9120a987648ce9a7cd3  durg-dashboard/DurgSecurity.js
+   1200720ab8d602b9bbe7d04ce26ed2b87770f7fe7f38ca9f88648c0a316e27d7  durg-dashboard/DurgStatus.js
+   5d52110bf8338cf7921147129e2c1fe6d90e74df1f8b42c2ea59c7009ec035f9  durg-dashboard/DurgThreats.js
+   193075ea99df14ff7610b43440ab6d7f1f3fc9381318cbc8a7170d076888c481  durg-dashboard/DurgVpn.js
+   43fb147c86ddbb1f2c4c4214998d10796920acc231bc105c3bd122f511d0c8c1  durg-dashboard/DurgWebFilter.js
+   a06325797e0e9dd9e5cfe41e00862cdd234c9bae4fcc74b226babd8d235fd31b  durg-dashboard/Metadata/DurgDashboard.xml
+   9a12ee0625787129d825854c4bf445c4d18f1df19c64028f26629d9b0f4767d8  durg-diag.sh
+   be3831478ee555f920d090f19f7f28e953ff6647450ee8bcfd0e83e8b31e6a96  durg-export-source.sh
+   2c53421f3d1bd2b583e3c0cc28ab9a847d71459ed5d58483dca7b342fd0111e0  durg-features.php
+   25e678f0f4c4c69caade3504e86c255923b585acc77a1e9c578237c16ee122b4  durg-features.sh
+   5d42b951fd8133338269fc0d198fae982e3528b7dc7103f7e05f6ed89408619f  durg-fw.conf.sample
+   3e116430a9a9a7fa99772c2638ffaa63228228a56aa48cbf9aee219ed9191411  durg-gui-names.py
+   a644e26fbf8cd9ba532a699010fe7f5007fb172f2cfe108000aed765be1decc0  durg-image-sanitizer.php
+   a24e8b25371b54a545074e85e4855bf01906d91f33fd6ccba55365333ce8aafc  durg-installer-time.sh
+   0eae20a931cc867a2a243779ab4dbc1953a4703f75d7c4a8904e8c8b3635e32e  durg-keywipe.sh
+   3af9d0b1b0d9d51bb0736842f4698c43e83c6300dbf71b2087e447bc6c70ae21  durg-login-captcha.php
+   9c2a03fd5f98e66b6c05067f0d1c17e3c49d279025d04c806292085fba0b8ab8  durg-ngfw-tests/README.md
+   97e00a41a8363137f6782ce1243f9836e640b6385138cf504dc10b36e8423493  durg-ngfw-tests/bf_login.py
+   bbdcbe9fcfeedfe1e50bf2f8e41604841a213dd2a068932e6cfcffb82b854a76  durg-ngfw-tests/cdpshot.py
+   6781e02cbfa349909c73205b675b6adc54d95ac2d70a48e5aa055a88c8411fe5  durg-ngfw-tests/cms_e2e.php
+   2160c31440110704b5671ff41cb3a9923e98b66e64ed69f7587e13d449fdb452  durg-ngfw-tests/lab.sh
+   45fce15846e72a26d8481074f17fd7e1a2ac98005e07978ef66c5885898426df  durg-ngfw-tests/ngfw-report/lab/coll.csr
+   b487019047c8517b6b55e30342151f2f5d370828258064c2df01f5150c7a1c66  durg-ngfw-tests/ngfw-report/lab/coll.ext
+   ba79a01881b406aa3da53ad4e6de16d90f44651d9b9ae4505749c6b5d4bb94c3  durg-ngfw-tests/ngfw-report/lab/coll.key
+   1c2fb36bf84a9c95f32b5b256ade2bebe8ef9fbe175988204819ead1c9be3605  durg-ngfw-tests/ngfw-report/lab/coll.pem
+   3ce40d33d2fba7022357e4b419847616088f8fa0ede28692e338723247908f68  durg-ngfw-tests/ngfw-report/lab/labca.key
+   2b8732e691fd02857c83feebd6edfd4aaabdaf71289b8376651d2ff99765b0ba  durg-ngfw-tests/ngfw-report/lab/labca.pem
+   67aa65542224bb05f97db14bb8e97fe67ee525425d86fc4c8cb7b622a82fcffd  durg-ngfw-tests/ngfw-report/lab/labca.srl
+   0a730377b0554243c1699cd63216a112f8466da2100379bc06d46cd9efbe5cde  durg-ngfw-tests/ngfw-report/lab/lanwww/index.html
+   0556a88c8e224fee53ab71b43950f6ac3d6c36e5fec3018a3bfc32f29c8fe844  durg-ngfw-tests/ngfw-report/lab/www/big.bin
+   275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f  durg-ngfw-tests/ngfw-report/lab/www/eicar.com
+   cc2a7f3ede5ac75d6198fca396c9aa2b88d97557decad8ee9dd91c816324c63e  durg-ngfw-tests/ngfw-report/lab/www/index.html
+   7a3a8806401556974b27fd938f43ca06920f24cdcb428df1ed25a9419fb7beb3  durg-ngfw-tests/ngfw.py
+   7ac3a38aa9370b68eae203c17df24be63e5b54ea910e72f5bbc1fd2f6ba04396  durg-ngfw-tests/run_block.py
+   64ddb5fa5633c16fdf3f4dc4abaf7aaf04150888b640c7abb9e9793634cb50aa  durg-ngfw-tests/sweep.py
+   7f4aeaa970caa79b16fecb138978a6d98a78e93fbbfd1c87498070817a450761  durg-ngfw-tests/t01_fw.py
+   8bd0e92b26a45a0da0f07047596fb312df33166e51aee3da485c196c03b12912  durg-ngfw-tests/t02_ids.py
+   55a09d65f181cd3bccf7c82054e2c941a422405220e8137e7c34f47be97938d1  durg-ngfw-tests/t03_web.py
+   e25a33509512e3931ddc0c4de89af6c15369f35f83862b84d2415efd1430b509  durg-ngfw-tests/t04_vpn.py
+   5081a60b1c2a4fc7ccb8880ff5773abe7c4c3c65dc2a48a546074869e091024b  durg-ngfw-tests/t05_dns.py
+   a7b22904510af9c4a627fff50065f756c07b738a995176e7358e7cbbce2eda4d  durg-ngfw-tests/t06_route.py
+   de69cbe1d41cc3f84561ec80d607d32905f1b84e52f88f41e92be0b4f58fe174  durg-ngfw-tests/t07_users.py
+   87941f6bc0ea80d56d05e4d053a96f2281bcf58a304d5eae22616da4727f6ab9  durg-ngfw-tests/t08_hard.py
+   b6c6ea45285a09dfd0c69bf92c2fa3ff0fcb06dc4d330bb684f44484109f3c6f  durg-ngfw-tests/t09_logbk.py
+   9ede4c594fbfc2811f0f2555de454762eb310bc1f79cea321837c7934f5f6601  durg-ngfw-tests/t12_ai.py
+   15e576d82aa53e011141c1c9a7e9ea2aed37449e2bf1b21cc06cd26bfaec16a4  durg-ngfw-tests/t13_perf.py
+   ee44d1224345e56a7c549c1fb0877caab98c0c2365c29a7939d5e0ecb0e2ac2a  durg-ngfw-tests/t14_net.py
+   5677ab63a22ee08590911cd1f81c5940bb632c019968e39a2c1fa43202d2c428  durg-ngfw-tests/t15_route2.py
+   f22747c354407073024d35600a556587e8328c8b17e4c8ae28a79e89608ae220  durg-ngfw-tests/t16_svc.py
+   dc1fbfe93a4b727815e9bc837b4012aab2cc2cd75e509cc0890037766b90a73f  durg-offline-bundle.sh
+   8608cbf4df796b81ddd5e375fbd67c8462280d152f6a253471992bf242d729c9  durg-packsign.sh
+   bdec975c3892c5889600b9f868115b1c71dee1a9812dba0a79e46fe5b9a7b40a  durg-release-advisory.txt
+   5ce29b85b8cc3a4ae0f53e83fd77ffb91b32e7e60c20c865fe0e755783c0cb83  durg-rename.sh
+   243b43863cf472ed63d9d0342fb2b15c3029890fc2842a3ccb5ebca6be2c4e70  durg-rootpass.sh
+   0823741a71540bfcc4eeb2ea51b12d23bc0b05e3f87e051e37031cc3e5f392c3  durg-rulepack.sh
+   2326d0d82ae8141406776bad487d049ce234dffaace2c35bd5470f2ed742a954  durg-sbom.sh
+   c374943631e86385e41aefc09cda27d76d1e795bb781b92a303a4db91e8c549c  durg-selftest.php
+   e0c859e6e52c33aa529f80dc064c57c13b5e948aec85a7537bfd4397832d9a54  durg-set-time.sh
+   b780d8d5787cfb2d23ac9274bdc8c8222e22aaf4f725af5cfbe93a3289146c3e  durg-sigpack.sh
+   9f10a34df71fd9bd1f1b390e11d939d17dabfbe6310d90d2f9d64e28abdcfdd9  durg-tpm.py
+   245404bccb767976b6778a99f24523db08cf4cf69c895b3a8c7c834ebf444a30  durg-unitcerts.sh
+   082a03d3893b90b4417b341fc9485718f88f0a20da5ce3eb15b97658b799da5b  durg-updatepack.sh
+   f5ba198bbe74219cf49c022fb9066a6d1a013b1cc9643db19586119da2c18397  durg-upload-guard.php
+   52e0dd45547eb0361b5acf6e138e0c8cd80a8ea01bce2a660a91d09f13147137  durg-verify.sh
+   c64f71880a5fb2434d98d375b0ce204763c38a6bd4d728ae6b068bc72b7baaf5  durg-websec-test.sh
+   91f72d13f14bf31c713b805762a929c785852c4baa1781a7521a8a5ce46383e4  sign-hashes.sh
+
+5. DURG AI assistant plugin os-durg-ai (02-build-source-export/kit/os-durg-ai) - sha256
+   a20a4d86fa75d54b5875fc6e10cc037f7d46f543d64d4d5a1afbe3a20fea3f41  README.md
+   0545a2572bf0966cf73dfda73bd1b34883a1b4cfaee9c1bddfd9c0ac7909787b  kit/ai-assist.sh
+   1f344239ab6777aaa1876a86838a43081bc52a3ccfe0e59529979dbf013972eb  kit/durg-fw.conf.ai-assist
+   29a4c4697998ff7adeb5871ab546958f0ef375a055f81374fad64787530ecc3b  security/durg-ai/Makefile
+   288fb5507089682dad2b8e20726a92eac15ea80d0760463d7935f7c3b26db213  security/durg-ai/pkg-descr
+   9a13d8ce4d8b9474e442f591dba4c47f97afbd530e2e348cae54e775c8bf9ec6  security/durg-ai/src/etc/inc/plugins.inc.d/durgai.inc
+   7e36e9fa7b9d3836ee535c7daa7e4815617f1a7153c9eec66a4f693cc873fd5b  security/durg-ai/src/etc/rc.d/durgai
+   286e38704a27d557013552275e4db3211c1de18a8d7bfbd2551ea00eccd3a56e  security/durg-ai/src/opnsense/mvc/app/controllers/OPNsense/DurgAI/Api/ServiceController.php
+   5f313d825cf20abfdb6119cd593d905875f65133e734e942efeb897eb1de31af  security/durg-ai/src/opnsense/mvc/app/controllers/OPNsense/DurgAI/Api/SettingsController.php
+   8dbb7aa5e378488530a2ab5367dbf685c9d5c7a3649f241ec94272529234a72f  security/durg-ai/src/opnsense/mvc/app/controllers/OPNsense/DurgAI/Api/SuggestionsController.php
+   084e4140100c4965213b08319e77c96bd1c3d6c576baa7df02f4f3cf4226b36c  security/durg-ai/src/opnsense/mvc/app/controllers/OPNsense/DurgAI/Api/ToolsController.php
+   f592c0aefaebe5d43670c3168295731974b0594ca0b8d86910bb5062d59a5dae  security/durg-ai/src/opnsense/mvc/app/controllers/OPNsense/DurgAI/IndexController.php
+   b72066b4ec5391f2ae6147ce68a777b6cf24e8061943a9b5c22c8fb7e9741aac  security/durg-ai/src/opnsense/mvc/app/controllers/OPNsense/DurgAI/forms/settings.xml
+   a1147b1a6c08145dace00b81b698fc769d25dc688e9c106397b9e0f3a3b5da9a  security/durg-ai/src/opnsense/mvc/app/models/OPNsense/DurgAI/ACL/ACL.xml
+   daabd7ae96db36278f19c323d7baef17ffa3ff0de30a29bc3c68cfc2b4f91aee  security/durg-ai/src/opnsense/mvc/app/models/OPNsense/DurgAI/DurgAI.php
+   1ad6a54645babfa97afe2541712914c3f86772860772dbe9fb93f09742817643  security/durg-ai/src/opnsense/mvc/app/models/OPNsense/DurgAI/DurgAI.xml
+   0cebafbcbda7389074a602652387031815025adbbac30f2c19d08d012028fee7  security/durg-ai/src/opnsense/mvc/app/models/OPNsense/DurgAI/Menu/Menu.xml
+   6f5d2feeda7f8e3cdf22148ad1f2970e1fae0f2bfbc3e561883bdde6f9abc707  security/durg-ai/src/opnsense/mvc/app/views/OPNsense/DurgAI/assistant.volt
+   c9eba0f104134523849f2e94a5a4e7a20b1301ef69530f633579e04ce8fdc537  security/durg-ai/src/opnsense/mvc/app/views/OPNsense/DurgAI/index.volt
+   8ca21d9e003fa994ce14c8bc66e2a3e218d794a86379f6cf3f5bfd13d16015ef  security/durg-ai/src/opnsense/mvc/app/views/OPNsense/DurgAI/overview.volt
+   511decb6f841d5575851772c468a50cb9aedf774b1b492faa6a90d7aec9f4fb2  security/durg-ai/src/opnsense/mvc/app/views/OPNsense/DurgAI/suggestions.volt
+   939f05cfa975745991082514f966a39d68ad3cbb166d876119d05592ef494766  security/durg-ai/src/opnsense/scripts/durgai/anomaly.py
+   95747ec0fec9006afd7add9af251fb8ea5fd47b1ae82da93fc887fdabb49ac86  security/durg-ai/src/opnsense/scripts/durgai/audit.py
+   bc9a1bcec590070e1d6b9f8d8d03a940c317059b75d4a0da4545c6d66b06529c  security/durg-ai/src/opnsense/scripts/durgai/baseline.py
+   c088f7114dfeb503e43b2c858c71d85aa8524108df3b5783a79e0074debeeca5  security/durg-ai/src/opnsense/scripts/durgai/durgai_common.py
+   765ce3ccd223ce27eadf77ab144b900ce8de505876a19447927a3dc86ec6871e  security/durg-ai/src/opnsense/scripts/durgai/eval_rules.json
+   6b7de0dfdc3d9756a207f7a4a321f0d795057192bba55ca5ed8596aa9183a930  security/durg-ai/src/opnsense/scripts/durgai/eval_rules.py
+   99acea716163f06e1277012902bd7dec7ce3501dfcebf86095e8eb1225431bf7  security/durg-ai/src/opnsense/scripts/durgai/explain.py
+   db003ab717bcfa70b366033851d25ecd41abf4671fe77242b4d81f5db599a8c9  security/durg-ai/src/opnsense/scripts/durgai/features.py
+   a09828a247e6cd432d451f180ab650c1a4a9cd6d0621414ae721c0b36af96145  security/durg-ai/src/opnsense/scripts/durgai/fetch_remote.py
+   2eb7212a91050035792961e61e2254b22bf3b227b0deb71a28e268391c48e468  security/durg-ai/src/opnsense/scripts/durgai/iforest.py
+   79a86e9e17812e68be9e762f5052a64c3503696c5923b79e8e18d19487914799  security/durg-ai/src/opnsense/scripts/durgai/llm.py
+   4d02e8f35b030f1fad0f3ceec6e03781f35dc15a3f59d6714a7b6862294fbfbd  security/durg-ai/src/opnsense/scripts/durgai/model_pack.sh
+   6ae7428a84f1147a2424370c80311c6d75c7f1c16951aee5b0d2939c78ba72a6  security/durg-ai/src/opnsense/scripts/durgai/pwcheck.php
+   18f4e23157ee6af89db7b69a4d03fa877d0ac3603b322c9f011df4647a932800  security/durg-ai/src/opnsense/scripts/durgai/rule_assistant.py
+   4c75a6addd6cb3736686150d321b985227dced59c811a5e09206a61412c329fb  security/durg-ai/src/opnsense/scripts/durgai/rule_create.php
+   3fd23d0223947fe23903c9351a71b6b31ca47cf65106bb31bf98ec4fc4ec3c96  security/durg-ai/src/opnsense/scripts/durgai/rules.py
+   40dc86bbae3521142f0c9fec67fcce9094c1c1cbe4389695849830ee4988f969  security/durg-ai/src/opnsense/scripts/durgai/service.sh
+   8ff8c23e88f4601e9940c54742012a3901b79920db2d270654588a1745865c41  security/durg-ai/src/opnsense/scripts/durgai/suggestions.py
+   5fc565267eb2d6ab7d78e56a8e5413e5e2d33858ea6deb29a62e6a0fb396a81a  security/durg-ai/src/opnsense/scripts/durgai/triage.py
+   5cf3f401666b5ba1824a30dfd556d4970ff2bc05d0f1787cdafbe10c4219c594  security/durg-ai/src/opnsense/service/conf/actions.d/actions_durgai.conf
+   54ebc4f070a3fbb68828279e59310cd1c1ac82517130ea8737b82f7f3fbffa25  security/durg-ai/src/opnsense/service/templates/OPNsense/DurgAI/+TARGETS
+   959543400e7d42e38c23cdd515acce6814bcfdf3417896402a58fb18c84f716a  security/durg-ai/src/opnsense/service/templates/OPNsense/DurgAI/durgai.env
+   41fe06191e35052a22ce73903ce6d42c8259226bf988908e294f3282cf35716d  security/durg-ai/src/opnsense/service/templates/OPNsense/DurgAI/durgai.json
+   643bb4cf9515fd2274737ec92865b41000a1c2112d94066d7a09132cf5e223dc  security/durg-ai/src/opnsense/service/templates/OPNsense/DurgAI/jail.conf
+   d4c35e1c174e89c61fd21aea707e3c3a9c940e85943c16f665eb71234751d32e  security/durg-ai/src/opnsense/service/templates/OPNsense/DurgAI/rc.conf.d
+   4422173ec1984d3b62645de3cd9ca188a72822fbcd9b76006dfdde40c418824a  security/durg-ai/src/opnsense/www/js/durgai_hooks.js
+   928a6d4d73eae7be5b4da7e22845c402d1815259861ee303c25ce097601469bc  security/durg-ai/src/opnsense/www/js/widgets/DurgAI.js
+   4de2a0ecd06c70dbca97db62900c7e6fa9203bd395e7b906d73f90d42c5398c2  security/durg-ai/src/opnsense/www/js/widgets/Metadata/DurgAI.xml
+   d11e0dad41807549b478c4bf1d0df355544aa5b601de82eb6a0b356053278569  tests/test_baseline.py
+   21cd38b6048324de38b0b394b5603b9ac136c9c5ea2974dfcf4d2dd47dd3477c  tests/test_durgai.py
+   841f645dc04373b59f558d70490f2cd8902a8ecf5b1295b394ee3941fbc21f89  tests/test_intent.py
+   ca160b29f4d6e1c59ba0a663a117fc80fb28de17fb6f91a61f51bebe9ea8c379  tests/test_phases.py
+   5cc8f715e25fa81867be8dd427da15930fdd26cf48c02d0ab39ff75577effe6a  tools/make-model-pack.sh
+   6ab76c903f6589eaa8129205b693cea0bf9127de55781f04c3ddb00a8fd7c97f  tools/sign-bundle.sh
+   d00745ea595764fcda9c90bf040e7d034605b37189e0f8f1e87633564b5d08ee  tools/train-anomaly.py
+
+6. Bundled data (not source code)
+   AI language model pack  phi-3.5-mini-instruct-q4_k_m.tar  sha256 5d97ecd80ddbdaf53cd10cf1119da3d7756e34ffafb42bbe4e092c4fab5670a5
+        Phi-3.5-mini-instruct (GGUF q4_k_m), MIT, signed with the DURG model-signing key (public key only in the image)
+   DURG application-control rules  durg-appcontrol.rules  sha256 266a0dc4eba1e70f6988a014354ff1b3b304983c2dc8b71aead8aaa53b0828ac
+   Signature bundle (Suricata rules, ClamAV databases): see 03-build-evidence/images/DURG-FW-26.7.4_143-sigbundle-info.txt and -sigbundle-SHA256SUMS
+        kit=2026-11-16.46
+        created=2026-12-12T17:00:35Z
+        suricata_version=11355
+        suricata_files=54
+        suricata_rules=53220
+        suricata_source=https://rules.emergingthreats.net/open/suricata-8.0/
+        abuse_urlhaus_fallback=2026-12-11T20:04:57Z
+        abuse_threatfox_fallback=2026-12-11T20:06:57Z
+        abuse_ch_sets=sslbl feodo urlhaus threatfox
+        suricata_extra_files=4
+        suricata_extra_rules=334403
+        suricata_extra_source=upstream
+        extra_sets=ptopen antiphishing agentic
+        suricata_extra_sets_rules=52389
+        suricata_local=1
+        clamav_main_version=63
+        clamav_main_signatures=3287027
+        clamav_daily_version=28209
+        clamav_daily_signatures=355836
+        clamav_bytecode_version=339
+        clamav_bytecode_signatures=80
+        clamav_source=https://database.clamav.net/
+
+7. Third-party packages in the image (729): 04-configuration-items/packages.csv
+   (name, version, port origin, licence, flat size, package sha256; from the packages set the images were made from)

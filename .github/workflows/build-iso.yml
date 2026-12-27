@@ -1,0 +1,83 @@
+name: Build DURG-FW ISO & Images
+
+# FreeBSD 15.1 amd64 ISO builds require a self-hosted FreeBSD 15.1 runner
+# with the DURG offline store (/usr/durg-offline) or upstream mirrors,
+# signing keys supplied via secrets/host paths, and ~40 GB free disk.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'DURG-FW version label (e.g. 26.7.4_143)'
+        required: false
+        type: string
+      preflight_only:
+        description: 'Run pre-flight checks only (build-durg-fw.sh -p)'
+        required: false
+        default: true
+        type: boolean
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-freebsd-iso:
+    name: Build DURG-FW Images (FreeBSD 15.1 amd64)
+    runs-on: [self-hosted, freebsd, amd64]
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: meta
+        shell: sh
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$(tr -d '[:space:]' < VERSION)"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare build configuration
+        shell: sh
+        env:
+          DURG_DEFAULT_PASSWORD: ${{ secrets.DURG_DEFAULT_PASSWORD }}
+        run: |
+          cp durg-fw.conf /root/durg-fw.conf
+          if [ -n "${DURG_DEFAULT_PASSWORD:-}" ]; then
+            sed -i '' "s|^DURG_DEFAULT_PASSWORD=.*|DURG_DEFAULT_PASSWORD=\"${DURG_DEFAULT_PASSWORD}\"|" /root/durg-fw.conf
+          else
+            echo "::warning::DURG_DEFAULT_PASSWORD secret is not set; using existing host config if present."
+          fi
+
+      - name: Run build-durg-fw.sh pre-flight
+        shell: sh
+        working-directory: kit
+        run: sh build-durg-fw.sh -p
+
+      - name: Build DURG-FW ISO / Serial / VGA images
+        if: ${{ inputs.preflight_only != true }}
+        shell: sh
+        working-directory: kit
+        run: |
+          sh build-durg-fw.sh
+          mkdir -p ../release-out
+          for f in /usr/obj/usr/tools/images/DURG-FW-*.iso /usr/obj/usr/tools/images/DURG-FW-*.img; do
+            [ -f "$f" ] && sha256sum "$f" > "../release-out/$(basename "$f").sha256"
+          done
+          cp -f /usr/obj/usr/tools/images/SHA256SUMS* ../release-out/ 2>/dev/null || true
+
+      - name: Upload checksums and build manifest
+        if: ${{ inputs.preflight_only != true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: durg-fw-${{ steps.meta.outputs.version }}-evidence
+          path: release-out/*

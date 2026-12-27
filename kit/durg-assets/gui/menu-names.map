@@ -1,0 +1,13 @@
+# DURG-FW menu names (kit .42). One pair per line: <upstream name>|<new name>
+# The left side must be a top-level menu tag in Menu.xml. The right side is
+# letters, digits, spaces, parentheses and hyphens only (no & : it would be
+# HTML-escaped in some places), 2 to 32 characters. Used by build-durg-fw.sh
+# (GUI_MENU_NAMES=1) to make the en_US gettext catalog.
+Lobby|Command Center
+Reporting|Telemetry and Reports
+System|Appliance Management
+Interfaces|Network Interfaces
+Firewall|Security Policies
+Services|Infrastructure Services
+VPN|Secure Tunnels (VPN)
+Power|Power Control

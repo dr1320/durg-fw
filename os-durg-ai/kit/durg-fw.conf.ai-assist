@@ -1,0 +1,28 @@
+# ---------------------------------------------------------------------
+# AI assistant (os-durg-ai) - append to /root/durg-fw.conf
+# ---------------------------------------------------------------------
+# 1 = put the DURG AI plugin into the image, INSTALLED BUT DISABLED:
+#   phase 1  IDS alert triage with plain-language explanations
+#   phase 2  anomaly detection (beaconing, uploads, DNS tunnelling, scans,
+#            new JA4) - needs eve flow + dns logging - and a behaviour model
+#            each unit LEARNS ITSELF from 30 days of normal traffic and keeps
+#            current against concept drift (shadow-tested, canary-checked)
+#   phase 3  rule assistant: plain language -> validated, DISABLED rule
+#   phase 4  nightly configuration audit against this baseline
+# Every action (IP block, rule creation) needs an administrator's approval.
+#   * Local backend: llama.cpp, CPU only (FreeBSD has no CUDA), in a jail
+#     with no network, pinned to dedicated cores, memory-capped by rctl.
+#   * Remote backend: signed bundles pulled from your internal AI server
+#     over mutual TLS; the server gets no API key and no SSH.
+# The model only writes explanations: actions come from deterministic
+# scoring or a signed bundle and always need an approval (audit-logged).
+# The model is NOT in the image: load a signed model pack on each unit
+# (tools/make-model-pack.sh, then configctl durgai model load <pack>).
+AI_ASSIST=0
+# The unpacked plugin directory (os-durg-ai/security/durg-ai).
+#AI_PLUGIN_SRC=/root/durg-assets/ai/durg-ai
+# Public half of the OFFLINE model-signing key. Required with AI_ASSIST=1.
+#AI_MODEL_SIGNING_PUBKEY=/root/durg-keys/model-signing.pub
+# 1 = kern.racct.enable=1 at boot. The jail's memory cap needs it; without
+# it the local model refuses to start. Small accounting overhead.
+AI_RACCT=1

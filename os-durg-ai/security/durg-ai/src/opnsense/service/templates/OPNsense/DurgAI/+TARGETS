@@ -1,0 +1,4 @@
+durgai.json:/usr/local/etc/durgai/durgai.json
+durgai.env:/usr/local/etc/durgai/durgai.env
+jail.conf:/usr/local/etc/durgai/jail.conf
+rc.conf.d:/etc/rc.conf.d/durgai

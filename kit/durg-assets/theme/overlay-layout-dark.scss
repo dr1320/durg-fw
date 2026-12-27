@@ -1,0 +1,24 @@
+// DURG-FW theme overlay, layout part, dark theme colours (appended after overlay-layout.scss).
+#navigation:not(.col-sidebar-left).page-side {
+  background: #07101D;
+  border-right: 1px solid #16263F;
+}
+
+#navigation:not(.col-sidebar-left) a.list-group-item {
+  color: #C9D4E6;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+#navigation:not(.col-sidebar-left) .collapse a.list-group-item {
+  background: #050B14;
+  color: #B4C2DA;
+}
+
+.page-head {
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+.form-control:focus {
+  border-color: #5B9BFF;
+  box-shadow: 0 0 0 3px rgba(91, 155, 255, 0.28);
+}

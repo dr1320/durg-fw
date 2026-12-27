@@ -1,0 +1,216 @@
+<model>
+    <mount>//OPNsense/durgai</mount>
+    <version>0.3.0</version>
+    <description>DURG-FW AI assistant</description>
+    <items>
+        <general>
+            <enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </enabled>
+            <mode type="OptionField">
+                <Default>view</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <view>View only (explanations, no actions)</view>
+                    <suggest>Suggest (an administrator approves each action)</suggest>
+                </OptionValues>
+            </mode>
+            <backend type="OptionField">
+                <Default>local</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <local>Local (model in a jail on this unit)</local>
+                    <remote>Remote (internal DURG AI server)</remote>
+                    <none>None (scoring only, no language model)</none>
+                </OptionValues>
+            </backend>
+            <language type="OptionField">
+                <Default>en</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <en>English</en>
+                    <hi>Hindi</hi>
+                </OptionValues>
+            </language>
+            <triage_interval type="IntegerField">
+                <Default>5</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>60</MaximumValue>
+            </triage_interval>
+            <max_alerts type="IntegerField">
+                <Default>5000</Default>
+                <Required>Y</Required>
+                <MinimumValue>100</MinimumValue>
+                <MaximumValue>100000</MaximumValue>
+            </max_alerts>
+            <max_explain type="IntegerField">
+                <Default>10</Default>
+                <Required>Y</Required>
+                <MinimumValue>0</MinimumValue>
+                <MaximumValue>50</MaximumValue>
+            </max_explain>
+        </general>
+        <local>
+            <cores type="TextField">
+                <Mask>/^[0-9]{1,3}(-[0-9]{1,3})?(,[0-9]{1,3}(-[0-9]{1,3})?)*$/</Mask>
+                <ValidationMessage>Use a core list such as 8-15 or 8,9,10,11.</ValidationMessage>
+            </cores>
+            <threads type="IntegerField">
+                <Default>4</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>128</MaximumValue>
+            </threads>
+            <memory_gb type="IntegerField">
+                <Default>8</Default>
+                <Required>Y</Required>
+                <MinimumValue>2</MinimumValue>
+                <MaximumValue>512</MaximumValue>
+            </memory_gb>
+            <ctx_size type="IntegerField">
+                <Default>4096</Default>
+                <Required>Y</Required>
+                <MinimumValue>512</MinimumValue>
+                <MaximumValue>32768</MaximumValue>
+            </ctx_size>
+            <max_tokens type="IntegerField">
+                <Default>200</Default>
+                <Required>Y</Required>
+                <MinimumValue>32</MinimumValue>
+                <MaximumValue>1024</MaximumValue>
+            </max_tokens>
+        </local>
+        <remote>
+            <url type="TextField">
+                <Mask>/^https:\/\/[A-Za-z0-9.\-]+(:[0-9]{1,5})?(\/[A-Za-z0-9._\-\/]*)?$/</Mask>
+                <ValidationMessage>Use an https:// URL such as https://ai.example.mil:8443/durgai</ValidationMessage>
+            </url>
+            <ca type="CertificateField">
+                <Type>ca</Type>
+            </ca>
+            <client_cert type="CertificateField"/>
+            <signing_pubkey type="TextField">
+                <Mask>/^-----BEGIN PUBLIC KEY-----[A-Za-z0-9+\/=\r\n]+-----END PUBLIC KEY-----\s*$/</Mask>
+                <ValidationMessage>Paste the PEM public key of the bundle-signing key.</ValidationMessage>
+            </signing_pubkey>
+            <poll_interval type="IntegerField">
+                <Default>5</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>60</MaximumValue>
+            </poll_interval>
+        </remote>
+        <anomaly>
+            <enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </enabled>
+            <interval type="IntegerField">
+                <Default>5</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>60</MaximumValue>
+            </interval>
+            <learning_days type="IntegerField">
+                <Default>7</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>60</MaximumValue>
+            </learning_days>
+            <max_events type="IntegerField">
+                <Default>200000</Default>
+                <Required>Y</Required>
+                <MinimumValue>1000</MinimumValue>
+                <MaximumValue>5000000</MaximumValue>
+            </max_events>
+            <scorer_source type="OptionField">
+                <Default>self</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <self>Self-learned on this unit</self>
+                    <pack>Signed scorer pack (trained offline)</pack>
+                </OptionValues>
+            </scorer_source>
+            <baseline_days type="IntegerField">
+                <Default>30</Default>
+                <Required>Y</Required>
+                <MinimumValue>7</MinimumValue>
+                <MaximumValue>120</MaximumValue>
+            </baseline_days>
+            <retrain_days type="IntegerField">
+                <Default>7</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>60</MaximumValue>
+            </retrain_days>
+            <shadow_days type="IntegerField">
+                <Default>3</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>30</MaximumValue>
+            </shadow_days>
+            <promote type="OptionField">
+                <Default>auto</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <auto>Automatically, when the checks pass</auto>
+                    <approve>After an administrator approves</approve>
+                </OptionValues>
+            </promote>
+            <sensitivity type="OptionField">
+                <Default>normal</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <low>Low (about 1 in 1000 host-intervals flagged)</low>
+                    <normal>Normal (about 1 in 200)</normal>
+                    <high>High (about 1 in 100)</high>
+                </OptionValues>
+            </sensitivity>
+            <collect_features type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </collect_features>
+            <allow_nets type="NetworkField">
+                <AsList>Y</AsList>
+                <FieldSeparator>,</FieldSeparator>
+            </allow_nets>
+            <allow_domains type="TextField">
+                <Mask>/^([A-Za-z0-9.\-]{1,253})?(,[A-Za-z0-9.\-]{1,253})*$/</Mask>
+                <ValidationMessage>Comma-separated domain names.</ValidationMessage>
+            </allow_domains>
+        </anomaly>
+        <audit>
+            <enabled type="BooleanField">
+                <Default>1</Default>
+                <Required>Y</Required>
+            </enabled>
+        </audit>
+        <actions>
+            <block_alias type="TextField">
+                <Default>durg_ai_block</Default>
+                <Required>Y</Required>
+                <Mask>/^[A-Za-z_][A-Za-z0-9_]{0,31}$/</Mask>
+                <ValidationMessage>Alias names use letters, digits and _ (at most 32).</ValidationMessage>
+            </block_alias>
+            <block_ttl_hours type="IntegerField">
+                <Default>24</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>720</MaximumValue>
+            </block_ttl_hours>
+            <max_blocks type="IntegerField">
+                <Default>500</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>100000</MaximumValue>
+            </max_blocks>
+            <protected_nets type="NetworkField">
+                <AsList>Y</AsList>
+                <FieldSeparator>,</FieldSeparator>
+                <Default>10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7</Default>
+            </protected_nets>
+        </actions>
+    </items>
+</model>

@@ -1,0 +1,44 @@
+DURG-FW @@RELEASE@@ (product version @@PRODUCT_VERSION@@) - security advisory and known issues
+=========================================================================================
+Date of the build: @@DATE@@ (UTC). This file is listed in DURG-FW-@@RELEASE@@-SHA256SUMS, which is signed with
+the image-signing key of the release. The software components of the image are listed in @@SBOM_NAME@@
+(CycloneDX 1.5: every package with version, origin and licence, plus the FreeBSD base system and kernel).
+
+1  Fixes with a security or availability effect in this release (compared with 4.0.42)
+   - F7 (DURG-CMS read privilege "Security reports"): the privilege did not match the report download with its
+     query string, so DURG-CMS was refused (HTTP 403). The function failed closed; nothing was exposed. Fixed: the
+     privilege covers api/durgcms/report/download* (CMS-10 of TR-142-01).
+   - K13 (high availability, availability only): after a long power failure a unit of an HA pair could stay
+     standby because the pfsync bulk update from its partner never completed (CARP demotion 240). The unit now asks
+     its partner again 2 minutes after boot (up to 3 times, logged as "durg-pfsync"). HA-13 of TR-142-01.
+   - Image verifier: "IDS enabled: no switched-off rule set is installed" now checks rule sets by name; the old
+     count failed on units that had received more than five signature packs from DURG-CMS.
+   - Security report e-mail: TLS only (STARTTLS or implicit TLS), the mail server's certificate is verified against
+     the firewall's trust store, AUTH PLAIN/LOGIN only inside TLS; the SMTP password is write-only in the API.
+
+2  Known-vulnerable packages at build time (pkg audit of the image against the VuXML database of the build host)
+@@PKG_AUDIT@@
+
+   Assessment (VEX):
+   - python313 3.13.15, "poplib module, when passed a user-controlled command, can have additional commands
+     injected using newlines": NOT AFFECTED - vulnerable code not in execute path. The firewall does not fetch mail
+     over POP3; no Python code of DURG-FW or of a shipped package imports poplib (build-time check below; Python's
+     own test suite is excluded). Fixed in a later release when the package is updated.
+     Build-time check:
+@@PY_MODULE_USE@@
+
+3  Known issues (not vulnerabilities)
+   - K5 (HA): a connection whose receive window is almost closed can stall when the primary fails hard or takes
+     its role back (pfsync state hand-over). HA is outside the EAL4 evaluated configuration. Manual 13.3.4.
+   - K12: the traffic graphs use d3 3.5.17, which is end of life. It is served only to signed-in administrators
+     and handles only data of the firewall itself; no exploitable issue is known.
+   - K9: file-level key destruction works on ZFS only; wipe the disk to decommission (manual 13.6).
+   - K11: the Security report's DNS-blocklist figures cover the resolver's statistics period, not the report period.
+
+4  Signature updates
+   Rule sets (Emerging Threats, abuse.ch, ThreatDefence agentic-attack detections, DURG application control and
+   anti-phishing) and antivirus databases are not part of firmware updates. Units get them with DURG-CMS signature
+   packs, also units on older releases (SEC-17 of TR-142-01).
+
+5  Reporting a vulnerability
+   Write to @@CONTACT@@ (@@WEBSITE@@). Please include the release (Help > About) and how to reproduce the issue.

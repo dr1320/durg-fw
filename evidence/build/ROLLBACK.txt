@@ -1,0 +1,15 @@
+DURG-FW 26.7.4_143 - build archive, Sun Dec 13 00:05:07 IST 2026
+Upstream OPNsense 26.7.4; core commit 6d0631fe9
+
+Rebuild exactly this release:
+  set OPN_RELEASE="26.7.4", CORE_TAG="", DURG_REVISION="43"
+  and run build-durg-fw.sh again. core-patches/ and src-patches/ hold every
+  DURG-FW source change of this build.
+
+Roll a firewall back:
+  - kernel: opnsense-update keeps the previous kernel in /boot/kernel.old
+    (select it in the boot menu), or: opnsense-update -kr <previous release>
+  - packages: opnsense-revert -r <previous release> durg-fw
+  - ZFS installations: restore the snapshot taken before the update
+Roll the update mirror back:
+  publish the sets of the previous release again (kept with ARCHIVE_SETS=1).

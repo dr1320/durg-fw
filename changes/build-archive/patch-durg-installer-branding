@@ -1,0 +1,602 @@
+--- src/Makefile.orig
++++ src/Makefile
+@@ -1,6 +1,6 @@
+ SCRIPTS=	opnsense.sh opnsense-import.sh opnsense-install.sh \
+ 		opnsense-reset.sh opnsense-rootpass.sh opnsense-ufs.sh \
+-		opnsense-zfs.sh opnsense.subr.sh
++		opnsense-zfs.sh opnsense.subr.sh durg-time.sh durg-features.sh
+ 
+ MAN=		# not needed
+ 
+--- /dev/null
++++ src/durg-features.sh
+@@ -0,0 +1,208 @@
++#!/bin/sh
++# durg-features - choose which DURG-FW components run (kit .51)
++#
++#   durg-features installer      installer step: ask, write /tmp/durg-features.conf (no change yet)
++#   durg-features menu           console menu "Change components": ask, then apply now
++#   durg-features apply [FILE]   apply a choice file (default /conf/durg-features.conf); --boot: first boot,
++#                                before the services start (no restarts)
++#   durg-features set ids=... apps=... av=... ai=...   apply on the command line
++#   durg-features show           current choice
++#
++# Components (all stay INSTALLED; switching one off only stops it, switching it on needs no download):
++#   ids   off | standard | full   Suricata IDS/IPS and its signature profile
++#                                 standard: about 23 rule sets (about 3-4 GB of memory)
++#                                 full:     every shipped rule set (16 GB or more)
++#   apps  0 | 1                   Layer 7 application detection rules (needs the IDS)
++#   av    0 | 1                   ClamAV antivirus and c-icap (used by the web proxy when it is enabled)
++#   ai    off | detect | llm      AI assistant: detectors and configuration audit, or also the local language model
++#
++# Defaults offered by the installer follow the installed memory, so the hardware is never overloaded.
++KIT_VERSION="2026-11-16.46"
++PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
++DIALOG="${DURG_BSDDIALOG:-bsddialog}"
++PHP=/usr/local/bin/php
++HELPER=/usr/local/opnsense/scripts/durg/features.php
++CONF=/conf/durg-features.conf
++AIPACK_DIR=/usr/local/share/durgai/packs
++TITLE="${OSNAME:-DURG-FW}"
++
++# called by bsdinstall as "bsdinstall durg-features" (no argument): the installer step
++[ $# -eq 0 ] && [ -n "${BSDINSTALL_CHROOT:-}" ] && set -- installer
++
++say() { echo "durg-features: $*"; logger -t durg-features -p daemon.notice -- "$*" 2>/dev/null; return 0; }
++
++ram_gb() { echo $(( $(sysctl -n hw.physmem 2>/dev/null || echo 0) / 1073741824 )); }
++
++# defaults from the installed memory (GB as the kernel reports it, a little under the module size)
++defaults() {
++	g=$(ram_gb)
++	if [ "${g}" -lt 6 ]; then
++		D_IDS=off; D_APPS=0; D_AV=0; D_AI=off
++	elif [ "${g}" -lt 14 ]; then
++		D_IDS=standard; D_APPS=1; D_AV=1; D_AI=detect
++	else
++		D_IDS=standard; D_APPS=1; D_AV=1; D_AI=llm
++	fi
++}
++
++# rough memory need in MB of a choice (measured on DURG-FW 4.0.21: standard IDS about 3.6 GB)
++need_mb() {
++	m=1500                                   # system, web GUI, Unbound, firewall
++	case "$1" in standard) m=$((m + 3700)) ;; full) m=$((m + 12000)) ;; esac
++	[ "$2" = 1 ] && m=$((m + 300))
++	[ "$3" = 1 ] && m=$((m + 1300))
++	case "$4" in detect) m=$((m + 300)) ;; llm) m=$((m + 2600)) ;; esac
++	echo "${m}"
++}
++
++ask() {
++	# $1 = current ids, $2 apps, $3 av, $4 ai ; result in C_IDS C_APPS C_AV C_AI ; 1 = cancelled
++	g=$(ram_gb)
++	on() { [ "$1" = "$2" ] && echo on || echo off; }
++	exec 5>&1
++	C_IDS="$(${DIALOG} --backtitle "${TITLE} Installer" --title "Components: intrusion detection (${g} GB memory)" \
++		--ok-label "Next" --cancel-label "Skip" \
++		--radiolist "Intrusion prevention (IDS/IPS) signature profile. Everything stays installed; you can change this later in the web GUI or with console option 15." 0 0 3 \
++		off "Off - no intrusion detection" "$(on "$1" off)" \
++		standard "Standard - 23 rule sets, about 4 GB memory" "$(on "$1" standard)" \
++		full "Full - every shipped rule set, 16 GB or more" "$(on "$1" full)" \
++		2>&1 1>&5)" || { exec 5>&-; return 1; }
++	sel="$(${DIALOG} --backtitle "${TITLE} Installer" --title "Components (${g} GB memory)" \
++		--ok-label "Next" --cancel-label "Skip" --separate-output \
++		--checklist "Switch components on or off. Off means installed but stopped: no memory, no CPU." 0 0 4 \
++		apps "Layer 7 application detection (needs intrusion detection)" "$([ "$2" = 1 ] && echo on || echo off)" \
++		av "Antivirus for files and the web proxy, about 1.3 GB memory" "$([ "$3" = 1 ] && echo on || echo off)" \
++		ai "AI assistant: anomaly detection and configuration audit" "$([ "$4" != off ] && echo on || echo off)" \
++		llm "AI language model (explanations, rule assistant), about 2.5 GB" "$([ "$4" = llm ] && echo on || echo off)" \
++		2>&1 1>&5)" || { exec 5>&-; return 1; }
++	exec 5>&-
++	C_APPS=0; C_AV=0; C_AI=off
++	for s in ${sel}; do
++		case "${s}" in apps) C_APPS=1 ;; av) C_AV=1 ;; ai) [ "${C_AI}" = off ] && C_AI=detect ;; llm) C_AI=llm ;; esac
++	done
++	if [ "${C_APPS}" = 1 ] && [ "${C_IDS}" = off ]; then
++		C_IDS=standard
++		${DIALOG} --backtitle "${TITLE} Installer" --title "Components" --msgbox "Application detection runs inside the IDS: the IDS profile is set to Standard." 0 0
++	fi
++	n=$(need_mb "${C_IDS}" "${C_APPS}" "${C_AV}" "${C_AI}")
++	have=$(( $(sysctl -n hw.physmem) / 1048576 ))
++	if [ "${n}" -gt "${have}" ]; then
++		${DIALOG} --backtitle "${TITLE} Installer" --title "Not enough memory" --yes-label "Choose again" --no-label "Keep it" \
++			--yesno "This choice needs about $((n / 1024)) GB of memory; the unit has $((have / 1024)) GB.\nServices would be killed when memory runs out (on test units also DNS).\n\nChoose again?" 0 0 \
++			&& { ask "${C_IDS}" "${C_APPS}" "${C_AV}" "${C_AI}"; return $?; }
++	fi
++	return 0
++}
++
++write_conf() {
++	umask 022
++	printf 'ids=%s\napps=%s\nav=%s\nai=%s\nchosen=%s\n' "${C_IDS}" "${C_APPS}" "${C_AV}" "${C_AI}" "$2" > "$1"
++}
++
++# parse_kv: read key=value lines (ids, apps, av, ai) from stdin into C_IDS C_APPS C_AV C_AI (valid values only)
++parse_kv() {
++	while IFS='=' read -r k v; do
++		case "${k}=${v}" in
++		ids=off|ids=standard|ids=full) C_IDS="${v}" ;;
++		apps=0|apps=1) C_APPS="${v}" ;;
++		av=0|av=1) C_AV="${v}" ;;
++		ai=off|ai=detect|ai=llm) C_AI="${v}" ;;
++		ai=missing) C_AI=off ;;
++		esac
++	done
++}
++
++read_conf() {
++	[ -f "$1" ] || return 1
++	C_IDS=; C_APPS=; C_AV=; C_AI=
++	parse_kv < "$1"
++	[ -n "${C_IDS}" ] && [ -n "${C_APPS}" ] && [ -n "${C_AV}" ] && [ -n "${C_AI}" ]
++}
++
++current() {
++	C_IDS=off; C_APPS=0; C_AV=0; C_AI=off
++	${PHP} "${HELPER}" get > /tmp/durg-features.get 2>/dev/null && parse_kv < /tmp/durg-features.get
++	rm -f /tmp/durg-features.get
++}
++
++load_model() {
++	# the language model ships in the image as a signed pack; loading copies and verifies it once
++	[ "${C_AI}" = llm ] || return 0
++	configctl durgai model status 2>/dev/null | grep -q '^language model: none' || return 0
++	p="$(ls "${AIPACK_DIR}"/*.tar 2>/dev/null | head -n 1)"
++	[ -n "${p}" ] || { say "no language model pack in ${AIPACK_DIR} - AI runs without explanations"; return 0; }
++	/usr/local/opnsense/scripts/durgai/model_pack.sh load "${p}" | tail -n 1
++}
++
++apply() {
++	# $1 = boot | now
++	out="$(${PHP} "${HELPER}" set "ids=${C_IDS}" "apps=${C_APPS}" "av=${C_AV}" "ai=${C_AI}")" || return 1
++	printf '%s\n' "${out}"
++	load_model
++	if [ "$1" = boot ]; then
++		# the services start after this hook with the new configuration. The early hook 15-templates has
++		# already written their rc.conf.d files (enable=NO) and the rule-updater.config from the old
++		# configuration: write these templates again (configd runs since 10-configd), then install the rules.
++		for t in OPNsense/IDS OPNsense/ClamAV OPNsense/CICAP OPNsense/DurgAI; do
++			configctl template reload "${t}" >/dev/null 2>&1 || say "template ${t} not written"
++		done
++		/usr/local/opnsense/scripts/suricata/installRules.py >/dev/null 2>&1 || true
++	else
++		configctl template reload OPNsense/IDS >/dev/null
++		if [ "${C_IDS}" = off ]; then configctl ids stop >/dev/null 2>&1; else configctl ids install rules >/dev/null && configctl ids restart >/dev/null; fi
++		configctl template reload OPNsense/ClamAV >/dev/null 2>&1
++		configctl template reload OPNsense/CICAP >/dev/null 2>&1
++		if [ "${C_AV}" = 1 ]; then configctl clamav restart >/dev/null 2>&1; configctl cicap restart >/dev/null 2>&1
++		else configctl cicap stop >/dev/null 2>&1; configctl clamav stop >/dev/null 2>&1; fi
++		configctl template reload OPNsense/DurgAI >/dev/null 2>&1
++		if [ "${C_AI}" = off ]; then configctl durgai stop >/dev/null 2>&1; else configctl durgai restart >/dev/null 2>&1; fi
++	fi
++	say "components: ids=${C_IDS} apps=${C_APPS} av=${C_AV} ai=${C_AI}"
++}
++
++case "${1:-}" in
++installer)
++	[ -t 0 ] || exit 0
++	defaults
++	ask "${D_IDS}" "${D_APPS}" "${D_AV}" "${D_AI}" || { C_IDS=${D_IDS}; C_APPS=${D_APPS}; C_AV=${D_AV}; C_AI=${D_AI}; }
++	write_conf /tmp/durg-features.conf installer
++	exit 0
++	;;
++menu)
++	current
++	TITLE="${TITLE} console"
++	ask "${C_IDS}" "${C_APPS}" "${C_AV}" "${C_AI}" || { echo "No change."; exit 0; }
++	echo "Applying: ids=${C_IDS} apps=${C_APPS} av=${C_AV} ai=${C_AI} (this can take a few minutes)"
++	apply now && write_conf "${CONF%.conf}.applied" console
++	;;
++apply)
++	mode=now; f="${CONF}"
++	[ "${2:-}" = --boot ] && { mode=boot; f="${3:-${CONF}}"; }
++	[ "${2:-}" != --boot ] && [ -n "${2:-}" ] && f="$2"
++	read_conf "${f}" || { [ "${mode}" = boot ] && exit 0; echo "no valid choice file ${f}" >&2; exit 1; }
++	apply "${mode}" || exit 1
++	[ "${f}" = "${CONF}" ] && mv -f "${CONF}" "${CONF%.conf}.applied"
++	;;
++set)
++	shift
++	current
++	for a in "$@"; do
++		case "${a}" in
++		ids=off|ids=standard|ids=full) C_IDS="${a#ids=}" ;;
++		apps=0|apps=1) C_APPS="${a#apps=}" ;;
++		av=0|av=1) C_AV="${a#av=}" ;;
++		ai=off|ai=detect|ai=llm) C_AI="${a#ai=}" ;;
++		*) echo "usage: durg-features set [ids=off|standard|full] [apps=0|1] [av=0|1] [ai=off|detect|llm]" >&2; exit 2 ;;
++		esac
++	done
++	apply now && write_conf "${CONF%.conf}.applied" command
++	;;
++show)
++	${PHP} "${HELPER}" get
++	echo "memory_gb=$(ram_gb)"
++	;;
++*)
++	echo "usage: durg-features installer | menu | apply [--boot] [FILE] | set ... | show" >&2
++	exit 2
++	;;
++esac
+--- /dev/null
++++ src/durg-time.sh
+@@ -0,0 +1,69 @@
++#!/bin/sh
++# Installer step "durg-time": ask for the date and time  before anything
++# is installed, so the installed unit starts with a sane clock. Placed in the
++# installer package by the DURG-FW build as /usr/libexec/bsdinstall/durg-time.
++# Skipped when not interactive. Cancel keeps the clock as it is.
++KIT_VERSION="2026-11-16.46"
++FLOOR_EPOCH=1797094826
++ENTRY_OFFSET=19800	# seconds east of UTC (IST = 19800)
++ENTRY_LABEL=IST
++
++DATE="${DURG_DATE:-/bin/date}"
++DIALOG="${DURG_BSDDIALOG:-bsddialog}"
++
++[ -t 0 ] || [ -n "${DURG_FORCE_INTERACTIVE:-}" ] || exit 0
++
++parse_ts() {
++	awk -v s="$1" 'BEGIN {
++		if (!match(s, /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][ T][0-9][0-9]:[0-9][0-9](:[0-9][0-9])?$/)) { print "ERR use the form YYYY-MM-DD HH:MM"; exit }
++		y = substr(s,1,4)+0; m = substr(s,6,2)+0; d = substr(s,9,2)+0
++		H = substr(s,12,2)+0; M = substr(s,15,2)+0; S = (length(s) >= 19) ? substr(s,18,2)+0 : 0
++		if (m < 1 || m > 12 || H > 23 || M > 59 || S > 59) { print "ERR a value is out of range"; exit }
++		dm = 31
++		if (m == 4 || m == 6 || m == 9 || m == 11) dm = 30
++		else if (m == 2) dm = ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0) ? 29 : 28
++		if (d < 1 || d > dm) { print "ERR that day does not exist in that month"; exit }
++		yy = y - (m <= 2); era = int(yy / 400); yoe = yy - era * 400
++		mp = (m + 9) % 12; doy = int((153 * mp + 2) / 5) + d - 1
++		doe = yoe * 365 + int(yoe / 4) - int(yoe / 100) + doy
++		days = era * 146097 + doe - 719468
++		printf "%d %04d%02d%02d%02d%02d.%02d\n", days * 86400 + H * 3600 + M * 60 + S, y, m, d, H, M, S
++	}'
++}
++
++fmt_local() { ${DATE} -u -r "$(($1 + ENTRY_OFFSET))" "$2"; }
++
++now="$(${DATE} -u +%s)"
++if [ "${now}" -lt "${FLOOR_EPOCH}" ]; then
++	suggest="$(fmt_local "${FLOOR_EPOCH}" '+%Y-%m-%d %H:%M')"
++	note="The clock reads $(fmt_local "${now}" '+%Y-%m-%d %H:%M') ${ENTRY_LABEL}, which is before this firmware was built. Please enter the correct date."
++else
++	suggest="$(fmt_local "${now}" '+%Y-%m-%d %H:%M')"
++	note="The clock reads ${suggest} ${ENTRY_LABEL}. Correct it if it is wrong."
++fi
++
++err=""
++while :; do
++	exec 5>&1
++	ans="$(${DIALOG} --backtitle "${OSNAME:-DURG-FW} Installer" --title "Date and time (${ENTRY_LABEL})" \
++		--ok-label "Set" --cancel-label "Keep" \
++		--inputbox "${err:+${err}\n\n}${note}\n\nUse the form YYYY-MM-DD HH:MM in ${ENTRY_LABEL}.\nThe unit has no network time in an air-gapped site." \
++		0 0 "${suggest}" 2>&1 1>&5)" || { exec 5>&-; exit 0; }
++	exec 5>&-
++	r="$(parse_ts "${ans}")"
++	case "${r}" in
++	ERR*) err="${r#ERR }"; suggest="${ans}"; continue ;;
++	esac
++	ep=$(( ${r%% *} - ENTRY_OFFSET ))
++	st="$(${DATE} -u -r "${ep}" '+%Y%m%d%H%M.%S')"
++	if [ "${ep}" -lt "${FLOOR_EPOCH}" ]; then
++		err="That is earlier than this firmware's build date."; suggest="${ans}"; continue
++	fi
++	if [ "${ep}" -ge 4102444800 ]; then
++		err="The year must be before 2100."; suggest="${ans}"; continue
++	fi
++	if ${DATE} -u "${st}" >/dev/null 2>&1; then
++		exit 0
++	fi
++	err="The system refused the new time."; suggest="${ans}"
++done
+--- src/opnsense-import.sh.orig
++++ src/opnsense-import.sh
+@@ -31,7 +31,7 @@
+ [ -z "${OPNSENSE_SDISKS}${OPNSENSE_SPOOLS}" ] && opnsense_fatal "Import Configuration" "No suitable disks found in the system"
+ 
+ exec 5>&1
+-DISK=`echo ${OPNSENSE_SDISKS} ${OPNSENSE_SPOOLS} | xargs -o bsddialog --backtitle "OPNsense Installer" \
++DISK=`echo ${OPNSENSE_SDISKS} ${OPNSENSE_SPOOLS} | xargs -o bsddialog --backtitle "DURG-FW Installer" \
+ 	--title "Import Configuration" --cancel-label "Cancel" \
+ 	--menu "Please select a disk to continue." \
+ 	0 0 0 2>&1 1>&5` || exit 1
+--- src/opnsense-install.sh.orig
++++ src/opnsense-install.sh
+@@ -38,10 +38,10 @@
+ 	# reverse log to show abort reason on top
+ 	tail -r ${LOGFILE} > ${LOGTEMP}
+ 
+-	bsddialog --clear --backtitle "OPNsense Installer" \
++	bsddialog --clear --backtitle "DURG-FW Installer" \
+ 	    --title "Installation Error" --textbox ${LOGTEMP} 22 77
+ 
+-	bsddialog --backtitle "OPNsense Installer" --title "Installation Abort" \
++	bsddialog --backtitle "DURG-FW Installer" --title "Installation Abort" \
+ 	    --no-label "Abort" --yes-label "Continue" --yesno \
+ 	    "An installation error occurred. Would you like to attempt to continue the installation anyway?" 0 0
+ 
+@@ -52,7 +52,7 @@
+ 
+ progress()
+ {
+-	bsddialog --backtitle "OPNsense Installer" \
++	bsddialog --backtitle "DURG-FW Installer" \
+ 	    --title "Installation Progress" \
+ 	    --mixedgauge "" 0 0 ${ALL} -- \
+ 	    "Cloning current system"    "${CPDUP}" \
+--- src/opnsense-reset.sh.orig
++++ src/opnsense-reset.sh
+@@ -36,7 +36,7 @@
+ [ -z "${OPNSENSE_SDISKS}${OPNSENSE_SPOOLS}" ] && opnsense_fatal "Reset Password" "No suitable disks found in the system"
+ 
+ exec 5>&1
+-DISK=`echo ${OPNSENSE_SDISKS} ${OPNSENSE_SPOOLS} | xargs -o bsddialog --backtitle "OPNsense Installer" \
++DISK=`echo ${OPNSENSE_SDISKS} ${OPNSENSE_SPOOLS} | xargs -o bsddialog --backtitle "DURG-FW Installer" \
+ 	--title "Reset Password" --cancel-label "Cancel" \
+ 	--menu "Please select a disk to continue." \
+ 	0 0 0 2>&1 1>&5` || exit 1
+@@ -45,7 +45,7 @@
+ [ -z "${DISK}" ] && opnsense_fatal "Reset Password" "No valid disk was selected"
+ 
+ while [ -z "${PASSIN}" ]; do
+-	if ! bsddialog --backtitle "OPNsense Installer" --title "Reset Password" --clear --insecure "${@}" \
++	if ! bsddialog --backtitle "DURG-FW Installer" --title "Reset Password" --clear --insecure "${@}" \
+ 	    --passwordbox "Please select a password for the\nsystem management account (root):" 9 40 2> ${PASS1}; then
+ 	    exit 0
+ 	fi
+@@ -53,7 +53,7 @@
+ done
+ 
+ while [ -z "${PASSOK}" ]; do
+-	if ! bsddialog --backtitle "OPNsense Installer" --title "Reset Password" --clear --insecure "${@}" \
++	if ! bsddialog --backtitle "DURG-FW Installer" --title "Reset Password" --clear --insecure "${@}" \
+ 	    --passwordbox "Please confirm the password for the\nsystem management account (root):" 9 40 2> ${PASS2}; then
+ 	    exit 0
+ 	fi
+@@ -67,7 +67,7 @@
+ 		opnsense_fatal "Reset Password" "Password reset failed"
+ 	fi
+ else
+-	bsddialog --backtitle "OPNsense Installer" --title "Reset Password" "${@}" \
++	bsddialog --backtitle "DURG-FW Installer" --title "Reset Password" "${@}" \
+ 	    --ok-label "Back" --msgbox "The entered passwords did not match." 5 40
+ fi
+ 
+--- src/opnsense-rootpass.sh.orig
++++ src/opnsense-rootpass.sh
+@@ -1,55 +1,46 @@
+ #!/bin/sh
+-#-
+-# Copyright (c) 2021 Franco Fichtner <franco@opnsense.org>
+-# All rights reserved.
+-#
+-# Redistribution and use in source and binary forms, with or without
+-# modification, are permitted provided that the following conditions
+-# are met:
+-# 1. Redistributions of source code must retain the above copyright
+-#    notice, this list of conditions and the following disclaimer.
+-# 2. Redistributions in binary form must reproduce the above copyright
+-#    notice, this list of conditions and the following disclaimer in the
+-#    documentation and/or other materials provided with the distribution.
+-#
+-# THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+-# ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+-# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+-# ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+-# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+-# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+-# OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+-# HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+-# LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+-# OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+-# SUCH DAMAGE.
++# Installer step "rootpass" (DURG-FW, kit .53): set the root password - REQUIRED.
++# Replaces the upstream opnsense-rootpass script in the installer package. The
++# password is checked by the new installation itself (opnsense-shell password
++# root -h 0, which applies the password policy of the shipped configuration),
++# so the rules are exactly those of the web login: a password accepted here is
++# not forced to change again at the first login. The step repeats until a
++# password is accepted; Cancel does not keep the factory default password.
++# At least 12 characters, and 3 of: lower case, upper case, digit, other character; must not contain the word root. is filled in by build-durg-fw.sh from GUI_PW_MIN_LENGTH/GUI_PW_COMPLEXITY.
+ 
+-PASS1=$(mktemp /tmp/passwd.XXXXXX)
+-PASS2=$(mktemp /tmp/passwd.XXXXXX)
+-PASSIN=
+-PASSOK=
++BT="DURG-FW Installer"
++TITLE="Set root password (required)"
++RULES="At least 12 characters, and 3 of: lower case, upper case, digit, other character; must not contain the word root."
++PASS1=$(mktemp /tmp/passwd.XXXXXX) || exit 1
++PASS2=$(mktemp /tmp/passwd.XXXXXX) || exit 1
++trap 'rm -f "${PASS1}" "${PASS2}"' EXIT
+ 
+-while [ -z "${PASSIN}" ]; do
+-	if ! bsddialog --backtitle "OPNsense Installer" --title "Set Password" --clear --insecure "${@}" \
+-	    --passwordbox "Please select a password for the\nsystem management account (root):" 9 40 2> ${PASS1}; then
+-	    exit 0
+-	fi
+-	PASSIN=$(cat ${PASS1})
+-done
++note() {
++	bsddialog --backtitle "${BT}" --title "${TITLE}" --ok-label "Back" --msgbox "$1" 0 0
++}
+ 
+-while [ -z "${PASSOK}" ]; do
+-	if ! bsddialog --backtitle "OPNsense Installer" --title "Set Password" --clear --insecure "${@}" \
+-	    --passwordbox "Please confirm the password for the\nsystem management account (root):" 9 40 2> ${PASS2}; then
+-	    exit 0
++while :; do
++	: > "${PASS1}"; : > "${PASS2}"
++	if ! bsddialog --backtitle "${BT}" --title "${TITLE}" --clear --insecure "${@}" \
++	    --passwordbox "Choose the password of the system management account (root).\n\n${RULES}" 13 64 2> "${PASS1}"; then
++		note "A root password is required to complete the installation.\nThe factory default password is not kept."
++		continue
+ 	fi
+-	PASSOK=$(cat ${PASS2})
++	[ -s "${PASS1}" ] || { note "The password cannot be empty."; continue; }
++	if ! bsddialog --backtitle "${BT}" --title "${TITLE}" --clear --insecure "${@}" \
++	    --passwordbox "Confirm the password of the system management account (root):" 9 64 2> "${PASS2}"; then
++		continue
++	fi
++	if ! cmp -s "${PASS1}" "${PASS2}"; then
++		note "The entered passwords did not match."
++		continue
++	fi
++	_out=$( (cat "${PASS1}"; echo) | chroot "${BSDINSTALL_CHROOT}" /usr/local/sbin/opnsense-shell password root -h 0 2>&1)
++	_rc=$?
++	if [ ${_rc} -eq 0 ]; then
++		exit 0
++	fi
++	# kit 128: one reason per line - bsddialog joins real newlines, so pass them as "\n" (125-127 finding)
++	_why=$(printf '%s\n' "${_out}" | sed -n 's/^ - /- /p' | awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }')
++	note "Password not accepted:\n${_why:-the password could not be set}\n\n${RULES}"
+ done
+-
+-if diff -q ${PASS1} ${PASS2}; then
+-	((cat ${PASS1}; echo) | chroot ${BSDINSTALL_CHROOT} /usr/local/sbin/opnsense-shell password root -h 0 > /dev/null)
+-else
+-	bsddialog --backtitle "OPNsense Installer" --title "Set Password" "${@}" \
+-	    --ok-label "Back" --msgbox "The entered passwords did not match." 5 40
+-fi
+-
+-rm -f /tmp/passwd.*
+--- src/opnsense-ufs.sh.orig
++++ src/opnsense-ufs.sh
+@@ -28,7 +28,7 @@
+ 
+ fatal()
+ {
+-	bsddialog --backtitle "OPNsense Installer" --title "UFS Configuration" \
++	bsddialog --backtitle "DURG-FW Installer" --title "UFS Configuration" \
+ 	    --ok-label "Cancel" --msgbox "${1}" 0 0
+ 	exit 1
+ }
+@@ -40,7 +40,7 @@
+ [ -z "${OPNSENSE_SDISKS}" ] && fatal "No suitable disks found in the system"
+ 
+ exec 5>&1
+-DISK=`echo ${OPNSENSE_SDISKS} | xargs -o bsddialog --backtitle "OPNsense Installer" \
++DISK=`echo ${OPNSENSE_SDISKS} | xargs -o bsddialog --backtitle "DURG-FW Installer" \
+ 	--title "UFS Configuration" --cancel-label "Cancel" \
+ 	--menu "Please select a disk to continue." \
+ 	0 0 0 2>&1 1>&5` || exit 1
+@@ -56,7 +56,7 @@
+ 
+ if [ ${SIZE} -lt ${SIZE_SWAPMIN} ]; then
+ 	SIZE_SWAP=0
+-elif ! bsddialog --backtitle "OPNsense Installer" --title "UFS Configuration" --yesno \
++elif ! bsddialog --backtitle "DURG-FW Installer" --title "UFS Configuration" --yesno \
+     "Continue with a recommended swap partition of size $((SIZE_SWAP / 1024 / 1024 / 1024))GB?" 6 40; then
+ 	SIZE_SWAP=0
+ fi
+@@ -68,7 +68,7 @@
+ 
+ SIZE_ROOT=$((SIZE - SIZE_EFI - SIZE_BOOT - SIZE_SWAP))
+ 
+-if ! bsddialog --backtitle "OPNsense Installer" --title "UFS Configuration" \
++if ! bsddialog --backtitle "DURG-FW Installer" --title "UFS Configuration" \
+     --yes-label YES --no-label NO --default-button no --yesno \
+     "Last Chance! Are you sure you want to destroy the current contents of the following disks:\n\n    ${DISK}\n\n" 0 0; then
+ 	exit 1
+--- src/opnsense.sh.orig
++++ src/opnsense.sh
+@@ -29,6 +29,7 @@
+ #
+ ############################################################ INCLUDES
+ 
++export OSNAME="DURG-FW"
+ BSDCFG_SHARE="/usr/share/bsdconfig"
+ . $BSDCFG_SHARE/common.subr || exit 1
+ f_include $BSDCFG_SHARE/dialog.subr
+@@ -197,7 +198,7 @@
+ 
+ trap true SIGINT	# This section is optional
+ [ -z "${BSDINSTALL_KEYMAP_DONE}" ] && bsdinstall keymap
+-export BSDINSTALL_KEYMAP_DONE=1
++export BSDINSTALL_KEYMAP_DONE=1; [ -n "${BSDINSTALL_TIME_DONE}" ] || bsdinstall durg-time; export BSDINSTALL_TIME_DONE=1; [ -n "${BSDINSTALL_FEATURES_DONE}" ] || bsdinstall durg-features; export BSDINSTALL_FEATURES_DONE=1
+ 
+ trap error SIGINT	# Catch cntrl-C here
+ 
+@@ -326,7 +327,7 @@
+ while :; do
+ 
+ exec 5>&1
+-CHOICE=`echo ${CHOICES} | xargs -o bsddialog --backtitle "OPNsense Installer" \
++CHOICE=`echo ${CHOICES} | xargs -o bsddialog --backtitle "DURG-FW Installer" \
+ 	--title "${PRODUCT_NAME} ${PRODUCT_VERSION}" --cancel-label "Exit" \
+ 	--menu "Choose one of the following tasks to perform." \
+ 	0 0 0 2>&1 1>&5` || exit 1
+@@ -347,7 +348,7 @@
+ 	;;
+ "Other Modes >>")
+ 	exec 5>&1
+-	PARTMODE=`echo ${PMODES} | xargs -o bsddialog --backtitle "OPNsense Installer" \
++	PARTMODE=`echo ${PMODES} | xargs -o bsddialog --backtitle "DURG-FW Installer" \
+ 	--title "Select Task" --cancel-label "Back" \
+ 	--menu "Choose one of the following tasks to perform." \
+ 	0 0 0 2>&1 1>&5` || PARTMODE=Exit
+@@ -402,7 +403,7 @@
+ 
+ [ -f /usr/libexec/bsdinstall/local.pre-fetch ] && f_dprintf "Running local.pre-fetch" && sh /usr/libexec/bsdinstall/local.pre-fetch "$BSDINSTALL_CHROOT"
+ 
+-bsdinstall opnsense-install || error "Failed to install"
++bsdinstall opnsense-install || error "Failed to install"; [ -f /tmp/durg-features.conf ] && cp /tmp/durg-features.conf "${BSDINSTALL_CHROOT}/conf/durg-features.conf"
+ 
+ # Set up boot loader
+ bsdinstall bootconfig || error "Failed to configure bootloader"
+@@ -413,7 +414,7 @@
+ 
+ finalconfig() {
+ 	exec 5>&1
+-	REVISIT=$(bsddialog --backtitle "OPNsense Installer" \
++	REVISIT=$(bsddialog --backtitle "DURG-FW Installer" \
+ 	    --title "Final Configuration" --no-cancel --menu \
+ 	    "Setup of your ${PRODUCT_NAME} system is nearly complete." 0 0 0 \
+ 		"Root Password" "Change root password" \
+@@ -428,6 +429,8 @@
+ 	esac
+ }
+ 
++# DURG-FW: the root password is required - the factory default is never kept
++bsdinstall opnsense-rootpass || error "The root password was not set"
+ # Allow user to change his mind
+ finalconfig
+ 
+@@ -448,7 +451,7 @@
+ 
+ powerconfig() {
+ 	exec 5>&1
+-	REVISIT=$(bsddialog --backtitle "OPNsense Installer" \
++	REVISIT=$(bsddialog --backtitle "DURG-FW Installer" \
+ 	    --title "Installation Complete" --no-cancel --menu \
+ 	    "The system may boot back into the installation media when not ejected properly." 0 0 0 \
+ 		"Reboot now" "Reboot system" \
+--- src/opnsense.subr.sh.orig
++++ src/opnsense.subr.sh
+@@ -41,7 +41,7 @@
+ 	MEM_MIN=$((3 * 1000)) # a little lower to account for missing pages
+ 
+ 	if [ ${MEM} -lt ${MEM_MIN} ]; then
+-		if ! bsddialog --backtitle "OPNsense Installer" --title "${TYPE} Configuration" \
++		if ! bsddialog --backtitle "DURG-FW Installer" --title "${TYPE} Configuration" \
+ 		    --yes-label "Proceed anyway" --no-label "Cancel" --yesno \
+ 		    "The installer detected only ${MEM}MB of RAM. Since\n
+ this is a live image, copying the full file system\n
+@@ -109,13 +109,13 @@
+ 
+ opnsense_info()
+ {
+-	bsddialog --backtitle "OPNsense Installer" --title "${1}" \
++	bsddialog --backtitle "DURG-FW Installer" --title "${1}" \
+ 	    --msgbox "${2}" 0 0
+ }
+ 
+ opnsense_fatal()
+ {
+-	bsddialog --backtitle "OPNsense Installer" --title "${1}" \
++	bsddialog --backtitle "DURG-FW Installer" --title "${1}" \
+ 	    --ok-label "Cancel" --msgbox "${2}" 0 0
+ 	exit 1
+ }

@@ -1,0 +1,9 @@
+pkg audit of the 26.7.4_143 image (pkg -r <image tree> audit) with the FreeBSD VuXML of 10 December 2026
+vuln.xml sha256 518e814489e52d30fc986f4cced079034a56534c0f7212f64001c0760f384dcd
+
+python313-3.13.15 is vulnerable:
+  Python -- poplib module, when passed a user-controlled command, can have additional commands injected using newlines
+  CVE: CVE-2025-15367
+  WWW: https://vuxml.FreeBSD.org/freebsd/6d3488ae-2e0f-11f1-88c7-00a098b42aeb.html
+
+1 problem(s) in 1 package(s) found.

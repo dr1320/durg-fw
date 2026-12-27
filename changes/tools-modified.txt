@@ -1,0 +1,15 @@
+/usr/tools/config/26.7/base.plist.amd64
+/usr/tools/config/26.7/ports.conf
+/usr/tools/build/base.sh
+/usr/tools/build/common.sh
+/usr/tools/build/rebase.sh
+/usr/tools/build/rename.sh
+/usr/tools/build/sign.sh
+/usr/tools/config/26.7/make.conf
+/usr/tools/config/26.7/src.conf
+/usr/tools/config/26.7/make.conf
+/usr/tools/build/common.sh
+/usr/tools/build/common.sh
+/usr/tools/build/common.sh
+/usr/tools/build/common.sh
+/usr/tools/build/dvd.sh

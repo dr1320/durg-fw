@@ -1,0 +1,8 @@
+<menu>
+    <System>
+        <DurgCms VisibleName="DURG-CMS" cssClass="fa fa-sitemap fa-fw" order="95" url="/ui/durgcms/"/>
+    </System>
+    <Reporting>
+        <DurgSecurityReport VisibleName="Security report" cssClass="fa fa-shield fa-fw" order="5" url="/ui/durgcms/report"/>
+    </Reporting>
+</menu>

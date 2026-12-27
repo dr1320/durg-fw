@@ -1,0 +1,217 @@
+DURG-FW source trace - 26.7.4_143, upstream core 26.7.4, Sat Dec 12 22:30:10 IST 2026
+
+== Boot line 'Writing firmware settings' (upstream code, before DURG-FW changes) ==
+src/etc/inc/system.inc:859:    service_log('Writing firmware settings:', $verbose);
+src/opnsense/service/conf/actions.d/actions_firmware.conf:229:message:update firmware settings
+src/opnsense/mvc/app/models/OPNsense/Core/Firmware.xml:4:    <description>Firmware settings</description>
+--- src/etc/inc/system.inc: system_firmware_configure()
+function system_firmware_configure($verbose = false)
+{
+    service_log('Writing firmware settings:', $verbose);
+
+    $scripts = glob('/usr/local/opnsense/scripts/firmware/repos/*');
+    natsort($scripts);
+
+    foreach ($scripts as $script) {
+        $basename = basename($script);
+        if ($basename == 'README' || strpos($basename, '.pgksave') !== false) {
+            continue;
+        } elseif (!is_executable($script)) {
+            continue;
+        }
+
+         /* offer visibility of errors only */
+         pass_safe($script . '> /dev/null');
+
+        /* make a note about repo being handled */
+        service_log(' ' . preg_replace('/\..*?$/', '', $basename));
+    }
+
+    service_log("\n");
+}
+
+
+== pkg repository files shipped by core ==
+total 10
+-rw-r--r--  1 root wheel  98 Sep 26 01:05 FreeBSD.conf.shadow
+-rw-r--r--  1 root wheel 197 Dec 12 22:27 OPNsense-aux.conf.shadow.in
+-rw-r--r--  1 root wheel 197 Dec 12 22:27 OPNsense.conf.shadow.in
+OPNsense
+
+== References to the repository name in core ==
+src/etc/pkg/repos/OPNsense-aux.conf.shadow.in:2:  fingerprints: "/usr/local/etc/pkg/fingerprints/OPNsense",
+src/etc/pkg/repos/OPNsense.conf.shadow.in:2:  fingerprints: "/usr/local/etc/pkg/fingerprints/OPNsense",
+Time sources: 127.127.1.0 (airgap)
+DURG-FW theme: DURGFW and DURGFW-dark, font 1
+Cryptographic self-tests at boot (early/02-durg-selftest)
+Revocation check of the TLS log channel (syslog-ng per-destination trust directory)
+Key destruction on factory reset (sbin/durg-keywipe, system.inc reset_factory_defaults)
+Per-unit FreeRADIUS certificates (early/28-durg-unitcerts)
+NIST SP 800-90B health tests of the kernel entropy sources (kern.random.nist_healthtest_enabled=1)
+
+== Repository rename skipped: no src/etc/pkg/repos/OPNsense.conf.sample* ==
+opnsense.xml
+Web GUI hardening: server.tag empty, security headers, PHP session settings
+Web GUI transport hardening: force HTTPS=1, TLS>=1.2=1, WPAD deny=1
+Web GUI input: upload limit 25 MB, fixed HTTP redirect=1, captive template upload=0
+Menu names: 8 en_US entries from /root/durg-assets/gui/menu-names.map
+Login CAPTCHA injected into src/www/authgui.inc
+Picture pipeline hardened in src/www/system_general.php
+Upload guard class: src/opnsense/mvc/app/library/OPNsense/Durg/UploadGuard.php
+Config restore upload hardened in src/www/diag_backup.php
+NTP leap file + shared grid import dialog hardened
+Upload guards: CSV 2048 kB / 5000 rows, logo 512 kB / 1000 px
+Request guard: ApiControllerBase (API key + session) and api.php (uniform 401)
+Version enumeration: Unbound hide-version/identity, dnsmasq no-ident, ntpd noquery, per-unit asset tags
+Strict API bodies: user, group, privilege, HA sync
+Cron parameters validation tightened
+Base DescriptionField validator tightened
+pw savemsg format-string pinned
+LiveLog.js .html(entry.line) -> .text(entry.line)
+GUI JavaScript libraries: Bootstrap CVE backports, moment 2.30.1 (G-FW-8)
+Firmware/IDS/dashboard: repository DURG-FW, App-detect prefix DURG-FW, feed none
+
+== Remaining strings: files changed in core ==
+src/etc/inc/system.inc
+src/etc/lighttpd_webgui/conf.d/README
+src/etc/ssl/opnsense.cnf
+src/etc/strongswan.opnsense.d/README
+src/etc/suricata/conf.d/README
+src/etc/unbound.opnsense.d/README
+src/man/man8/opnsense-beep.8
+src/man/man8/opnsense-crypt.8
+src/man/man8/opnsense-importer.8
+src/man/man8/opnsense-installer.8
+src/man/man8/opnsense-log.8
+src/man/man8/opnsense-shell.8
+src/man/man8/opnsense-version.8
+src/opnsense/data/firmware/upgrade.html.in
+src/opnsense/mvc/app/controllers/OPNsense/Core/forms/hasyncSettings.xml
+src/opnsense/mvc/app/controllers/OPNsense/Firewall/forms/geoIPSettings.xml
+src/opnsense/mvc/app/views/OPNsense/Core/license.volt
+src/opnsense/scripts/firmware/bogons.sh
+src/opnsense/scripts/firmware/update.sh
+src/www/diag_backup.php
+src/www/interfaces.php
+src/www/system_advanced_admin.php
+src/www/system_authservers.php
+src/opnsense/mvc/app/models/OPNsense/Core/Hasync.xml
+src/opnsense/mvc/app/views/layouts/default.volt
+src/opnsense/service/templates/OPNsense/Captiveportal/lighttpd-zone.conf
+== Upstream web addresses still referenced in core (review) ==
+   1 https://rulesets.opnsense.org/suricata/
+   1 https://rulesets.opnsense.org/alias/asn.gz
+   1 https://forum.opnsense.org/
+   1 https://docs.opnsense.org/development/backend/configd.html
+
+== DPI: ruleset durg/app-control, 196 rules, https://pkg.durg-fw.in/rules/durg-appcontrol.rules ==
+
+== SIGNATURE BUNDLE ==
+kit=2026-11-16.46
+created=2026-12-12T17:00:35Z
+suricata_version=11355
+suricata_files=54
+suricata_rules=53220
+suricata_source=https://rules.emergingthreats.net/open/suricata-8.0/
+abuse_urlhaus_fallback=2026-12-11T20:04:57Z
+abuse_threatfox_fallback=2026-12-11T20:06:57Z
+abuse_ch_sets=sslbl feodo urlhaus threatfox
+suricata_extra_files=4
+suricata_extra_rules=334403
+suricata_extra_source=upstream
+extra_sets=ptopen antiphishing agentic
+suricata_extra_sets_rules=52389
+suricata_local=1
+clamav_main_version=63
+clamav_main_signatures=3287027
+clamav_daily_version=28209
+clamav_daily_signatures=355836
+clamav_bytecode_version=339
+clamav_bytecode_signatures=80
+clamav_source=https://database.clamav.net/
+
+== opnsense-update (defines the pkg repository name) ==
+package: opnsense-update-26.7.4.pkg, origin: opnsense/update
+44:PRODUCT="OPNsense"
+
+== Build tools naming the repository (image assembly) ==
+
+== Installer packages: lines naming OPNsense (for a later rebrand) ==
+--- opnsense-installer-26.7.pkg (origin opnsense/installer)
+/usr/libexec/bsdinstall/opnsense-zfs:1504:# OPNsense memory check
+/usr/libexec/bsdinstall/opnsense-ufs:31:	bsddialog --backtitle "OPNsense Installer" --title "UFS Configuration" \
+/usr/libexec/bsdinstall/opnsense-ufs:43:DISK=`echo ${OPNSENSE_SDISKS} | xargs -o bsddialog --backtitle "OPNsense Installer" \
+/usr/libexec/bsdinstall/opnsense-ufs:59:elif ! bsddialog --backtitle "OPNsense Installer" --title "UFS Configuration" --yesno \
+/usr/libexec/bsdinstall/opnsense-ufs:71:if ! bsddialog --backtitle "OPNsense Installer" --title "UFS Configuration" \
+/usr/libexec/bsdinstall/opnsense:329:CHOICE=`echo ${CHOICES} | xargs -o bsddialog --backtitle "OPNsense Installer" \
+/usr/libexec/bsdinstall/opnsense:350:	PARTMODE=`echo ${PMODES} | xargs -o bsddialog --backtitle "OPNsense Installer" \
+/usr/libexec/bsdinstall/opnsense:416:	REVISIT=$(bsddialog --backtitle "OPNsense Installer" \
+/usr/libexec/bsdinstall/opnsense:451:	REVISIT=$(bsddialog --backtitle "OPNsense Installer" \
+/usr/libexec/bsdinstall/opnsense.subr:44:		if ! bsddialog --backtitle "OPNsense Installer" --title "${TYPE} Configuration" \
+/usr/libexec/bsdinstall/opnsense.subr:112:	bsddialog --backtitle "OPNsense Installer" --title "${1}" \
+/usr/libexec/bsdinstall/opnsense.subr:118:	bsddialog --backtitle "OPNsense Installer" --title "${1}" \
+/usr/libexec/bsdinstall/opnsense-install:41:	bsddialog --clear --backtitle "OPNsense Installer" \
+/usr/libexec/bsdinstall/opnsense-install:44:	bsddialog --backtitle "OPNsense Installer" --title "Installation Abort" \
+/usr/libexec/bsdinstall/opnsense-install:55:	bsddialog --backtitle "OPNsense Installer" \
+/usr/libexec/bsdinstall/opnsense-reset:39:DISK=`echo ${OPNSENSE_SDISKS} ${OPNSENSE_SPOOLS} | xargs -o bsddialog --backtitle "OPNsense Installer" \
+/usr/libexec/bsdinstall/opnsense-reset:48:	if ! bsddialog --backtitle "OPNsense Installer" --title "Reset Password" --clear --insecure "${@}" \
+/usr/libexec/bsdinstall/opnsense-reset:56:	if ! bsddialog --backtitle "OPNsense Installer" --title "Reset Password" --clear --insecure "${@}" \
+/usr/libexec/bsdinstall/opnsense-reset:70:	bsddialog --backtitle "OPNsense Installer" --title "Reset Password" "${@}" \
+/usr/libexec/bsdinstall/opnsense-import:34:DISK=`echo ${OPNSENSE_SDISKS} ${OPNSENSE_SPOOLS} | xargs -o bsddialog --backtitle "OPNsense Installer" \
+/usr/libexec/bsdinstall/opnsense-rootpass:33:	if ! bsddialog --backtitle "OPNsense Installer" --title "Set Password" --clear --insecure "${@}" \
+/usr/libexec/bsdinstall/opnsense-rootpass:41:	if ! bsddialog --backtitle "OPNsense Installer" --title "Set Password" --clear --insecure "${@}" \
+/usr/libexec/bsdinstall/opnsense-rootpass:51:	bsddialog --backtitle "OPNsense Installer" --title "Set Password" "${@}" \
+/+MANIFEST:1:{"name":"opnsense-installer","origin":"opnsense/installer","version":"26.7","comment":"OPNsense installer scripts","maintainer":"franco@opnsense.org","www":"https://github.com/opnsense/installer","abi":"FreeBSD:15:*","arch":"freebsd:15:*","prefix":"/usr","flatsize":91251,"licenselogic":"single","licenses":["BSD2CLAUSE"],"desc":"The OPNsense installer scripts provide a bsdinstall-based\ninstaller using cpdup utility to clone a running system.","deps":{"cpdup":{"origin":"sysutils/cpdup","version":"1.22_1"}},"categories":["opnsense","sysutils"],"files":{"/usr/libexec/bsdinstall/opnsense":"1$e0622d69dc0998abb6f67559b0050eabae0e3b7fc84d15f082d77fe0cf2996e5","/usr/libexec/bsdinstall/opnsense-import":"1$2b5ab6eeeafe60d2fe2db8828d8b5e0cdc665df774349d75d99398f0b81a1609","/usr/libexec/bsdinstall/opnsense-install":"1$b6ca5ebc0e4677ee492534bb893beeea086809d04848a91a833597074f196678","/usr/libexec/bsdinstall/opnsense-reset":"1$32dfd35d441f77faed99b7ac6512e3d968fd0d81af74376506e98d2af3d7fdcb","/usr/libexec/bsdinstall/opnsense-rootpass":"1$af7273054e85726746d1a75c09ae2e2119970951d80c8e844c262b40aeba0075","/usr/libexec/bsdinstall/opnsense-ufs":"1$21d48444b19e3cabfd346cb03d7a69ba22b4e88bac3f8ec7964b92cf3d8b58c9","/usr/libexec/bsdinstall/opnsense-zfs":"1$c5dbb0662c51251871575d51768ce97422142a04de7c50945db34976e8f452f2","/usr/libexec/bsdinstall/opnsense.subr":"1$619dca1c9773b69509d483c123b99ed95975db9e03becceb1ca9283c67cda8e4","/usr/share/licenses/opnsense-installer-26.7/BSD2CLAUSE":"1$639c0a83b2ef7180cc36be29b650d9bca60ef4af58e1c867542941fc4743aaa6","/usr/share/licenses/opnsense-installer-26.7/LICENSE":"1$5a0d3730c307e5043500dfa15cbf67dbd44c48215a7cacc445347d55b8c6bf77","/usr/share/licenses/opnsense-installer-26.7/catalog.mk":"1$4a336797f23ef9dffe5a8662978468b23389f8c272481214506f79a80a820c4b"}}
+/+COMPACT_MANIFEST:1:{"name":"opnsense-installer","origin":"opnsense/installer","version":"26.7","comment":"OPNsense installer scripts","maintainer":"franco@opnsense.org","www":"https://github.com/opnsense/installer","abi":"FreeBSD:15:*","arch":"freebsd:15:*","prefix":"/usr","flatsize":91251,"licenselogic":"single","licenses":["BSD2CLAUSE"],"desc":"The OPNsense installer scripts provide a bsdinstall-based\ninstaller using cpdup utility to clone a running system.","deps":{"cpdup":{"origin":"sysutils/cpdup","version":"1.22_1"}},"categories":["opnsense","sysutils"]}
+
+== PHP from 510643c8dd150ef020ccfdf2440385d87e595e46: php85-8.5.13_1.pkg (18 ports, from the cache 2cd337d4b6a81fe2) ==
+== AI: llama-cpp-10900.pkg (llama-server, no web UI), ggml-0.23.0.38_1.pkg (no Vulkan) ==
+== Security updates (SECURITY_PORTS_REFS): textproc/expat2=1d075c842771b130880edc5196394c618cba95aa archivers/zstd=533f5049e9796c6c11d736a63f3d7e96d8bcd1bf databases/sqlite3=1d075c842771b130880edc5196394c618cba95aa security/ca_root_nss=1d075c842771b130880edc5196394c618cba95aa archivers/brotli=1d075c842771b130880edc5196394c618cba95aa ftp/curl=1d075c842771b130880edc5196394c618cba95aa security/krb5-122=1d075c842771b130880edc5196394c618cba95aa security/krb5=1d075c842771b130880edc5196394c618cba95aa dns/unbound=9a7981975593d9df6b991a52e5e772d170f3029b databases/mysql84-server=1d075c842771b130880edc5196394c618cba95aa databases/mysql84-client=1d075c842771b130880edc5196394c618cba95aa security/clamav=1d075c842771b130880edc5196394c618cba95aa security/strongswan=92b424f4e2652367d87bd68ee5b3fdb6329ffc57 ==
+== Hardened package from cache: c-icap-0.6.5,2.pkg (www/c-icap, key e827faef54f85fa1eba12210b2073b75c522467dd6d9c9c579925cb26f57558d, SHA256 f6b3482dd6a1fe3c017bc2dd4bbee6acfefb573d23beb29d4af010e38555c45a) ==
+== Hardened package from cache: clamav-1.5.5_1,1.pkg (security/clamav, key 2cd517801aae6b4f5f8c2fa4a30e9688448de8f58a8362b370989fadcca83e8e, SHA256 5700ce141cb365b373ab4c07134cc486153d8fd2e4c13b65b9b958ed49716836) ==
+== Hardened package from cache: strongswan-6.2.0.pkg (security/strongswan, key e80bf523275e82c96a57d9ed5df93c3ee1023da82bdb76b0cce8f9f09a55f8c3, SHA256 68a78ed978365caa8994d00aa5dfc1e88fc83a1787264cacf92d28c73fc0bbb2) ==
+== Hardened package from cache: frr10-10.7.1.pkg (net/frr10, key 56240598bb93bf1c0be0a219af01b55433f9d8d1e2c6cf6fb3bdf8636bf0fee3, SHA256 e6e29b647923e75a21421114fe4a99a8145c6e226350309306dcecc20a728743) ==
+== Hardened package from cache: chrony-4.9.pkg (net/chrony, key 61aa8bb2363a1365d4513a05f1c9aa75d3ede6e69f684c35d202ca752cb4e815, SHA256 4660bce8829073bd63476848a298eef7d91612b97aa4d276457f7d001063bb77) ==
+== Hardened package from cache: dnsmasq-2.93,1.pkg (durgfw/dnsmasq, key 9107eaec8eaf6389a6164f2464dd2b23b7b25e85c9203282587d6bf975d46c3d, SHA256 b9ccbad01b2ab454355877bcc991b6c0c7fcefc2392472b17a90e417ab4dc9e7) ==
+== Hardened package from cache: lighttpd-1.4.85.pkg (www/lighttpd, key f3f5a649d6bf71841b0228301f44cd4a56856cc8aa932b60308f373a6bd6b42c, SHA256 563089df2e1e9c6e3e46504870efe404380fbd5c08fef4938b05db85db90ea09) ==
+== Hardened package from cache: ntp-4.2.8p18_6.pkg (net/ntp, key 3d0372488ca1f150f2fdd8f73073cafce5a0ae278bde75ecddfbf33c9c099216, SHA256 3c33dba9dbfc9e5181305f39f644cbc034d07715969a6db986d5eaa09a45297f) ==
+== Hardened package from cache: openvpn-2.7.7.pkg (security/openvpn, key 7a2a63402877bdf1e2c412996b4c11f1ee6a9710274a7e505c20a5e201319df5, SHA256 14cc982ad3ee54bc9eff9693428e60ccdb6f7117ee13d8a1cb95098514b76a2c) ==
+== Hardened package from cache: freeradius3-3.2.10.pkg (net/freeradius3, key 6f7e58a43b38e89e2e4a23ea56690902759ca5eafaeef2c666276d16c49f842a, SHA256 fe0880c49cb8862db39364545c88a1f48f67e238d386caf546174a38d99d07e3) ==
+== Hardened package from cache: net-snmp-5.9.5.2,1.pkg (net-mgmt/net-snmp, key a50e698fc7ffee2d0c90bf0f124dc16d0e95c70edbdd078c6539cd4767ee8953, SHA256 cfd28f013ea00658d76100c695a1b362f48066bcb18d01bfd19b139af135e578) ==
+== Hardened package from cache: squid-6.14_1.pkg (www/squid, key cf0cac5ce24da6d64a9a76d294b675e2fed4a6cf8f38cb325104d3408d6ed791, SHA256 2fb7985d1f24adba5cb75075d78a0d73ed2d161715f0ad0ad027171cc285bf13) ==
+== Hardened package from cache: syslog-ng-4.12.0_5.pkg (sysutils/syslog-ng, key 84564dc93ec2ae12189a17b838516374f9aaa90f2da4ccae46ed2a113159f578, SHA256 ad2381791db11cc9b4771072ce9293190350da50e67f8603b248cd292e8a271c) ==
+== Hardened package from cache: unbound-1.26.3.pkg (dns/unbound, key d969733a3c74328951169a415a12bc500421de8b1382abbdf56838abf01a3858, SHA256 b82a89f54f2fa6f6a5a352f600f4fc4589668ddc0a3165d723a53566e8527bca) ==
+== Hardened package from cache: suricata-8.0.7.pkg (durgfw/suricata, key ffbb72a21c53e29da9bab71962dbdade996d0ca6404688289fa47947b5ef0af5, SHA256 c137e19124c5c89e367a208a419e9708d54e2f6d528658584f385304d34148be) ==
+== Hardened package from cache: lldpd-1.0.21.pkg (net-mgmt/lldpd, key 6376d9808327583814645719372eca529eb9df44210c17383ca27dc982745b4f, SHA256 7561897ccf335efb0c25faf87ab197cc46d884dd28c3d5dfc6c348a4f99ed02f) ==
+== Hardened package from cache: openssh-portable-10.6.p2,1.pkg (security/openssh-portable, key 24c825e1a7ba1041ee8e4482c9af59b6b29f0314d382472880b48f180aae575d, SHA256 6ceaaee2c8ea1dd59ec95f26d00b7bc6d0e3444b8a421ea1f48635a51ccf4c7e) ==
+== Hardened package from cache: kea-3.0.4.pkg (durgfw/kea, key f7be0eeb702387e0fbb6a5587b57c8219bb94e4147986f368c31d35e891ad34f, SHA256 daa66f44a5c897f5c75bfa88d378a2c91a9e1361c6d3451e407968e59b7325e0) ==
+== Hardened package from cache: cpustats-0.1.pkg (durgfw/cpustats, key 09aedf1eccb9cbdc3450b4f34c6dedefc3f0a3115703af98f7b1affab6f96d05, SHA256 7a4a58f8d850058487763682731b5875085ae0b9a948ec153e1b764d5db0de2d) ==
+== Hardened package from cache: dhcp6c-20260122_1.pkg (durgfw/dhcp6c, key 3b8a4f8b031f6d12d2a2c661cfcb75008afe1e35c4c8cf07c0f6cfd01760e45f, SHA256 392274cd501951aac13b73504398779099d0b4f87bddd30bc58a43d4e52132f6) ==
+== Hardened package from cache: dhcrelay-1.0.pkg (durgfw/dhcrelay, key ac40669b82507cb1b1f3ec632b7b2ff5a379981860c4943d6be333b0074db1da, SHA256 25b6366332995e2d4a931bc644bfd8aa8d957c9f6d4515c5fe9bd7e7418829c9) ==
+== Hardened package from cache: filterlog-0.9.pkg (durgfw/filterlog, key 76d631c27451c384ba7acfb89196b2ff170d9a0e597529a915654140946b4579, SHA256 90f48cc910842606083e6d502d8aad0013c978940e954b3be7e89793beb7ea15) ==
+== Hardened package from cache: flock-2.37.2_1.pkg (sysutils/flock, key fdf9336f16ec5e4a72c4f1c4aacfa7cdf0c7de15b2061e8014d0e7ac3e96a59d, SHA256 1968b9328d4fc3578a0b3f3010feb1ec7b890e55968875d49b8f7bc50c935788) ==
+== Hardened package from cache: hostwatch-1.0.13.pkg (durgfw/hostwatch, key 53ddd2e4b3b4a408d1caeb35f75dde48df2435abdd280c430a61dcdd52d5861e, SHA256 728df5ce640db05f78d54b6643558b6be0b73f21ba12e4c59085fe0c7bf4683c) ==
+== Hardened package from cache: ifinfo-13.0_1.pkg (durgfw/ifinfo, key a35521ba659c6d10bee21b376e68c7d62427286be1090c968d10035a20367ece, SHA256 47025f9f8bd28bea7366c6e5f1f485e1cf031e4753bf1c98f85cb7a91d713b73) ==
+== Hardened package from cache: openldap26-client-2.6.15.pkg (net/openldap26-client, key a56615f5031321161402d303aaabc3abc1126fc11af1ee6514568bec344ac229, SHA256 e1834fb679f3350b32fb8884c41d0fc92a217710e82e2a9e029689370a5b6520) ==
+== Hardened package from cache: durgfw-lang-26.1.7.pkg (durgfw/lang, key b442ecf2a40f911164692c3450bf006923a9676cad7422af9b3e247ee1481b82, SHA256 7233496f520f6d3a40082b259c4c8fcc05f33df85aef92d7fd859878b36e1999) ==
+== Hardened package from cache: durgfw-update-26.7.4.pkg (durgfw/update, key 0ea52d0fc124675862f3d5c446626faf64ddacd2b40c8c0b66cda01539851513, SHA256 55bc9f76f117e6fe3505c6df8039d418a8a6bc86b920a05a13986a4477cb9e15) ==
+== Hardened package from cache: pam_durgfw-24.1.pkg (durgfw/pam, key ecaa8421c8d66ea961ff8875058e669bcc328805be047a27cdf903f334335441, SHA256 35f52a3d3c6fed741095f1735d3aee1bd03b6518681177c449f41692dd679dcf) ==
+== Hardened package from cache: perl5-5.42.3.pkg (lang/perl5.42, key 8121191c9b876de8db68b871be2fffdfad7d6b9e7d362de4da744b1563965806, SHA256 ec073f2c9e3677ed9590905ca6e9798ce147ad3390cd769faab9ff6529c183ed) ==
+== Hardened package from cache: expat-2.11.0_1.pkg (textproc/expat2, key 6a057f9978831789a0807d2777a507553037bdb943eee432272d49be701ecdef, SHA256 e9cb1c6d2dbc439a6c203c2c470ed752d3c3a2785e16a033f9a35976bfce6397) ==
+== Hardened package from cache: zstd-1.6.0.pkg (archivers/zstd, key cb5933b68be9514cb5e91160f2cfe3dc91120ddd72d162549854f659f204677e, SHA256 74a68e1a83d80d4ba6a3d3c43db108fa481cfabd523f6b02d22a4651987cf692) ==
+== Hardened package from cache: sqlite3-3.54.1_1,1.pkg (databases/sqlite3, key b1d20fbc4e1ac3533ef22ad92b1c146d46689c80683dc35354301ed6d9a1c327, SHA256 a1f06b5bd2c679922491a9b58fe4b6168fcc0bbb642344891103c6121f30b03c) ==
+== Hardened package from cache: ca_root_nss-3.134.pkg (security/ca_root_nss, key a11d23a23e6fc5e3eb318c96744ef0f4d0ac3ab86b70876304e1424998efbfb9, SHA256 0ffc08d7d44d3adac9b2b339d14a73c31aea7449aa0b15308fe8c502ee6e6275) ==
+== Hardened package from cache: brotli-1.2.1_2,1.pkg (archivers/brotli, key be97a02868e6e4551829d2b7441a5bcb7acf5088eca57976326fe309333fcc56, SHA256 a87796f144dddcff1a1a14f2d481a1b350a7825cc303400f62a948c181d75dbc) ==
+== Hardened package from cache: curl-8.23.0_1.pkg (ftp/curl, key 1198c0373b58019b542aae96390dc19edaa59c0fa727516161cbb80c2bed8c93, SHA256 bf96f2c7209764074c0ede09f2f277551b2d980544117684246988fa0255b0db) ==
+== Hardened package from cache: krb5-1.22.3_1.pkg (security/krb5, key 2ca9da6039ffa60404d769197fc088b0c767afe51cbbd3bd12cd527cfc3cfb3c, SHA256 3e6499ee0d9e2f2a529352c567b95d0225086904de29aa5c5cb0c30c1f5697fc) ==
+== Hardened package from cache: mysql84-client-8.4.13.1.pkg (databases/mysql84-client, key dc842e1e5ce20a71d3ff9a98fd3c7fd8d685ff76c9480919e4c8c4f8e7f3adde, SHA256 32e65c8ccd610f881abfe575b6b843d8b1aae4a156afd0814ba492e8513f6009) ==
+== Build dependency from the cache: cmake-core-3.31.12_3.pkg (SHA256 ee51ab57876ca0e02ad071dac81b3b248172b04bfbd480b9a06ba1c048d16af5) ==
+== Build dependency from the cache: rust-1.98.1.pkg (SHA256 930b41b7ef81ddbdf8bf0dbb78532a76500fce6d4e5d5b09981e367304ad561a) ==
+
+== Hardened rebuild (PIE/RELRO/BIND_NOW): php85-phpseclib ==
+== SSH banner: no version (openssh-portable-10.6.p2,1.pkg) ==
+== Repacked without non-English catalogs: avahi-app-0.8_6.pkg (175 -> 136 files, SHA256 22e0aded7f8ad42f606b180dcae8cafb51d90e2d797861b117b071b789a78b72) ==
+== Repacked without non-English catalogs: durgfw-lang-26.1.7.pkg (22 -> 3 files, SHA256 7fcdf985034f857155a5d7260bc76d3f95dfca7b619a973e1306c3b577390dbb) ==
+== Repacked without non-English catalogs: gettext-runtime-1.0_1.pkg (76 -> 36 files, SHA256 d96fed6aeea6793096ad560d98f2460f7ca41f8a5a2b7441cfb367fb40efdd26) ==
+== Repacked without non-English catalogs: gettext-tools-1.0.pkg (162 -> 125 files, SHA256 d69282982ec0d4d3f133c8a41616ada8802e789b5c1e2374b7e4f987d7989720) ==
+== Repacked without non-English catalogs: gnokii-0.6.31_16,1.pkg (41 -> 34 files, SHA256 5265c80ab057109cc4280c67dd6c0124481a33d44526173ac57374a1af1ab5bd) ==

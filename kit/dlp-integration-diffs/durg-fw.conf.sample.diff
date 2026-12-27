@@ -1,0 +1,74 @@
+--- durg-fw.conf.sample.30
++++ durg-fw.conf.sample.31
+@@ -708,3 +708,71 @@
+ # 1 = the build FAILS when the signatures cannot be fetched or do not verify. 0 =
+ # warn and build an image without them (the summary says so).
+ SIGNATURES_REQUIRED=1
++
++# =============================================================================
++# Data loss prevention (kit 2026-10-27.31): the DURG-FW DLP kit
++# =============================================================================
++# DLP_RULES=1 puts the DURG-FW DLP ruleset into the image: 58 Suricata rules
++# (sids 1900001-1900158, all "alert") for classification markings (DRDO-CLASS
++# markers; TOP SECRET / SECRET / CONFIDENTIAL / RESTRICTED in English and Hindi),
++# encrypted containers, PAN and Aadhaar numbers, registered documents (SHA-256),
++# CAD files and large files. It reads clear-text traffic only (HTTP, mail without
++# STARTTLS, FTP, SMB, NFS).
++#
++# What the build does with it:
++#   * registers the downloadable ruleset durg/dlp (durg-dlp.xml) and stages the rules
++#     in $CACHE_DIR/publish/rules/dlp/ - publish them at DLP_RULES_URL;
++#   * puts the rules, and an EMPTY list of registered documents, into the signature
++#     bundle (BUNDLE_SIGNATURES=1), so a new unit carries them and "durgsig load" /
++#     durg-sigpack.sh --push can update them offline;
++#   * defines SECRET_NET, RESTRICTED_NET and UNCLASS_NET in the IDS suricata.yaml
++#     template (Suricata refuses the whole ruleset when one is undefined) and raises
++#     the inspection limits (HTTP request body, SMTP content, stream depth);
++#   * forces eve alert payload, printable payload and packet logging OFF whatever the
++#     GUI option "log package payload" says: alerts must never copy classified text;
++#   * ships the rules selectable but NOT enabled: the rule file is ticked in the
++#     rule-set list and a policy "DURG-FW DLP (shipped disabled)" switches all its rules
++#     off. Intrusion detection itself stays OFF until an operator enables it. To
++#     start monitoring: Services: Intrusion Detection: Policy, switch that policy off.
++# Run in alert mode for 2-4 weeks, review every hit, add exclusions, and only then
++# change chosen rules to drop on boundary links (IPS mode).
++DLP_RULES=0
++
++# 1 = also ship clamav/durg-dlp-markings.yar: markings inside Office and PDF files,
++# applied by c-icap (web uploads) and Rspamd (mail) through ClamAV. Needs os-clamav in
++# EXTRA_PLUGINS and BUNDLE_SIGNATURES=1. The file goes into /var/db/clamav (freshclam
++# leaves it alone) and "durgsig load" replaces it with a newer one.
++DLP_CLAMAV=0
++
++# The unpacked DLP kit (rules/, clamav/, tools/, tests/, run-tests.sh, run-clamav-tests.sh).
++# Absolute path, no spaces. Default: LOGO_SOURCE_DIR/dlp
++#DLP_KIT_DIR=/root/durg-assets/dlp
++
++# https:// directory (ending in /) the units download durg-dlp.rules from. Empty =
++# DPI_RULES_URL followed by dlp/ (so it sits beside the application-control rules).
++#DLP_RULES_URL=https://mirror.example.mil/rules/dlp/
++
++# The three classification zones, as CIDR lists (comma or space separated, IPv4 and
++# IPv6). ALL THREE ARE REQUIRED with DLP_RULES=1; the build stops when one is empty or
++# not a list of CIDRs. Keep the lists apart, and keep Services: Intrusion Detection:
++# Settings: Home networks set to all your internal networks (15 of the rules read from HOME_NET).
++#   SECRET_NET      networks cleared to SECRET
++#   RESTRICTED_NET  networks cleared to RESTRICTED / CONFIDENTIAL
++#   UNCLASS_NET     unclassified networks
++#DLP_SECRET_NET="10.10.0.0/16"
++#DLP_RESTRICTED_NET="10.20.0.0/16"
++#DLP_UNCLASS_NET="10.30.0.0/16"
++
++# Inspection depth the rules need. Upstream inspects only the first 100 KB of an HTTP
++# request body and 1 MB of a stream, so large uploads would pass unchecked. An upstream
++# value that is already larger is kept. Raising them costs memory (stream.memcap is
++# 256 MB upstream): size them on the target hardware.
++DLP_HTTP_BODY_LIMIT=32mb
++DLP_STREAM_DEPTH=32mb
++
++# The kit's tests at build time. The rule lint always runs. 1 = the build FAILS when a
++# test fails; warn = it builds and reports (summary and trace); 0 = skip the tests.
++# run-tests.sh runs only when a Suricata 8.0.x binary is on the build host, and
++# run-clamav-tests.sh (with DLP_CLAMAV=1) only when clamscan is; otherwise the build warns
++# and goes on, and the summary says the tests were not run.
++DLP_TEST=1

@@ -1,0 +1,1032 @@
+/usr/core/src/www/system_advanced_misc.php
+  - The powerd utility monitors the system state and sets various power control 
+  + The power management service monitors the system state and sets various power control 
+/usr/core/src/www/system_advanced_misc.php
+  - If the powerd utility can not determine the power state it uses \"normal\" for control.
+  + If the power management service can not determine the power state it uses \"normal\" for control.
+/usr/core/src/www/services_ntpd_gps.php
+  - This may be used to change the GPS Clock stratum (default: 0). This may be useful if, for some reason, you want ntpd to prefer a different clock
+  + This may be used to change the GPS Clock stratum (default: 0). This may be useful if, for some reason, you want the time synchronisation service to prefer a different clock
+/usr/core/src/www/services_ntpd_gps.php
+  - For the best results, NTP should have at least three sources of time. So it is best to configure at least 2 servers under %sServices: Network Time%s to minimize clock drift if the GPS data is not valid over time. Otherwise ntpd may only use values from the unsynchronized local clock when providing t
+  + For the best results, NTP should have at least three sources of time. So it is best to configure at least 2 servers under %sServices: Network Time%s to minimize clock drift if the GPS data is not valid over time. Otherwise the time synchronisation service may only use values from the unsynchronized 
+/usr/core/src/www/system_general.php
+  - By default localhost (127.0.0.1) will be used as the first nameserver when e.g. Dnsmasq or Unbound is enabled, so system can use the local DNS service to perform lookups. 
+  + By default localhost (127.0.0.1) will be used as the first nameserver when e.g. the DNS forwarder or the DNS resolver is enabled, so system can use the local DNS service to perform lookups. 
+/usr/core/src/www/services_ntpd_pps.php
+  - This may be useful if, for some reason, you want ntpd to prefer a different clock and just monitor this source.
+  + This may be useful if, for some reason, you want the time synchronisation service to prefer a different clock and just monitor this source.
+/usr/core/src/www/interfaces.php
+  - This statement specifies dhcp6c to only exchange informational configuration parameters with servers. 
+  + This statement specifies the DHCPv6 client to only exchange informational configuration parameters with servers. 
+/usr/core/src/etc/inc/plugins.inc.d/dnsmasq.inc
+  - Dnsmasq DNS/DHCP
+  + DNS Forwarder & DHCP
+/usr/core/src/etc/inc/plugins.inc.d/dnsmasq.inc
+  - Dnsmasq DNS/DHCP
+  + DNS Forwarder & DHCP
+/usr/core/src/etc/inc/plugins.inc.d/core.inc
+  - Configd
+  + Configuration Service
+/usr/core/src/etc/inc/plugins.inc.d/core.inc
+  - Syslog-ng
+  + System Logging
+/usr/core/src/etc/inc/plugins.inc.d/core.inc
+  - Powerd
+  + Power Management
+/usr/core/src/etc/inc/plugins.inc.d/openssh.inc
+  - OpenSSH
+  + Secure Shell
+/usr/core/src/etc/inc/plugins.inc.d/radvd.inc
+  - Radvd
+  + Router Advertisements
+/usr/core/src/etc/inc/plugins.inc.d/monit.inc
+  - Monit System Monitoring
+  + Service Monitor
+/usr/core/src/etc/inc/plugins.inc.d/monit.inc
+  - Monit System Monitoring
+  + Service Monitor
+/usr/core/src/etc/inc/plugins.inc.d/unbound.inc
+  - Unbound
+  + DNS Resolver
+/usr/core/src/etc/inc/plugins.inc.d/unbound.inc
+  - Unbound DNS
+  + DNS Resolver
+/usr/core/src/etc/inc/plugins.inc.d/ntpd.inc
+  - Ntpd
+  + Time Synchronisation
+/usr/core/src/etc/inc/plugins.inc.d/kea.inc
+  - KEA DHCPv4 server
+  + DHCP Server DHCPv4 server
+/usr/core/src/etc/inc/plugins.inc.d/kea.inc
+  - KEA DHCPv6 server
+  + DHCP Server DHCPv6 server
+/usr/core/src/etc/inc/plugins.inc.d/kea.inc
+  - KEA control agent
+  + DHCP Server control agent
+/usr/core/src/etc/inc/plugins.inc.d/kea.inc
+  - KEA DDNS agent
+  + DHCP Server DDNS agent
+/usr/core/src/etc/inc/plugins.inc.d/kea.inc
+  - Kea DHCP
+  + DHCP Server
+/usr/core/src/etc/inc/plugins.inc.d/hostwatch.inc
+  - Hostwatch
+  + Host Discovery
+/usr/core/src/opnsense/www/js/widgets/Metadata/Core.xml
+  - Monit Status
+  + Service Monitor Status
+/usr/core/src/opnsense/www/js/widgets/Metadata/Core.xml
+  - Dnsmasq DHCP
+  + DHCP (DNS Forwarder)
+/usr/core/src/opnsense/www/js/widgets/Metadata/Core.xml
+  - Kea DHCP
+  + DHCP Server
+/usr/core/src/opnsense/www/js/widgets/Metadata/Core.xml
+  - Monit is disabled or not configured.
+  + The service monitor is disabled or not configured.
+/usr/core/src/opnsense/www/js/widgets/Metadata/Core.xml
+  - Dnsmasq is currently disabled.
+  + The DNS forwarder is currently disabled.
+/usr/core/src/opnsense/www/js/widgets/Metadata/Core.xml
+  - Kea is currently disabled.
+  + The DHCP server is currently disabled.
+/usr/core/src/opnsense/mvc/app/views/OPNsense/Unbound/dot.volt
+  - Please note that entries without a specific domain (and thus all domains) specified in both Query Forwarding and DNS over TLS         are considered duplicates, DNS over TLS will be preferred. If "Use System Nameservers" is checked, Unbound will use the DNS servers entered         in System->Setting
+  + Please note that entries without a specific domain (and thus all domains) specified in both Query Forwarding and DNS over TLS         are considered duplicates, DNS over TLS will be preferred. If "Use System Nameservers" is checked, the DNS resolver will use the DNS servers entered         in System
+/usr/core/src/opnsense/mvc/app/views/OPNsense/Unbound/overview.volt
+  - Do you really want to reset the Unbound statistics data?
+  + Do you really want to reset the DNS resolver statistics data?
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/general.xml
+  - Enable Dnsmasq.
+  + Enable the DNS forwarder.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/general.xml
+  - Interface IPs used to respond to queries from clients. If no interfaces are selected, Dnsmasq will listen on all available IPv4 and IPv6 addresses by default. However, DHCP related firewall rules will only be added for explicitly selected interfaces, never for all interfaces.
+  + Interface IPs used to respond to queries from clients. If no interfaces are selected, the DNS forwarder will listen on all available IPv4 and IPv6 addresses by default. However, DHCP related firewall rules will only be added for explicitly selected interfaces, never for all interfaces.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/general.xml
+  - Strip the subnet received by a downstream DNS server. If "Add subnet" is used and the downstream DNS server already added a subnet, Dnsmasq will not replace it without setting "Strip subnet".
+  + Strip the subnet received by a downstream DNS server. If "Add subnet" is used and the downstream DNS server already added a subnet, the DNS forwarder will not replace it without setting "Strip subnet".
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/general.xml
+  - Do not provide DHCP, TFTP or router advertisement on the specified interfaces, but do provide DNS service. Please note that Dnsmasq continues to listen on the default DHCP ports as long as any DHCP ranges are configured; setting this option only ignores these packets on the selected interfaces.
+  + Do not provide DHCP, TFTP or router advertisement on the specified interfaces, but do provide DNS service. Please note that the DNS forwarder continues to listen on the default DHCP ports as long as any DHCP ranges are configured; setting this option only ignores these packets on the selected interf
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/general.xml
+  - If disabled, registers the unqualified names of DHCP clients into the DNS (e.g. 'smartphone'), in which case they should be unique. If enabled, the qualified name (e.g. 'smartphone.lan.internal') is registered. This option must be enabled if you are forwarding from Unbound to Dnsmasq for specific lo
+  + If disabled, registers the unqualified names of DHCP clients into the DNS (e.g. 'smartphone'), in which case they should be unique. If enabled, the qualified name (e.g. 'smartphone.lan.internal') is registered. This option must be enabled if you are forwarding from the DNS resolver to the DNS forwar
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/general.xml
+  - Limits Dnsmasq to the specified maximum number of DHCP leases. This limit is to prevent DoS attacks from hosts which create thousands of leases and use lots of memory in the Dnsmasq process.
+  + Limits the DNS forwarder to the specified maximum number of DHCP leases. This limit is to prevent DoS attacks from hosts which create thousands of leases and use lots of memory in the DNS forwarder process.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/general.xml
+  - Should be set when Dnsmasq is definitely the only DHCP server on a network. For DHCPv4, it changes the behaviour from strict RFC compliance so that DHCP requests on unknown leases from unknown hosts are not ignored.
+  + Should be set when the DNS forwarder is definitely the only DHCP server on a network. For DHCPv4, it changes the behaviour from strict RFC compliance so that DHCP requests on unknown leases from unknown hosts are not ignored.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/general.xml
+  - ISC / KEA DHCP (legacy)
+  + DHCP (legacy)
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/general.xml
+  - Register ISC DHCP4 leases
+  + Register DHCPv4 leases
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/dialogHostOverride.xml
+  - Match the hardware address of the client. Can be multiple addresses, e.g., if the client has multiple network cards. Though keep in mind that Dnsmasq cannot assume which address is the correct one when multiple send DHCP Discover at the same time.
+  + Match the hardware address of the client. Can be multiple addresses, e.g., if the client has multiple network cards. Though keep in mind that the DNS forwarder cannot assume which address is the correct one when multiple send DHCP Discover at the same time.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/dialogDHCPrange.xml
+  - Leave empty to auto-calculate the subnet mask from the interface or the network class of the start address. If a DHCP relay forwards IPv4 DHCP Discovers to Dnsmasq, setting a subnet mask is required in most cases.
+  + Leave empty to auto-calculate the subnet mask from the interface or the network class of the start address. If a DHCP relay forwards IPv4 DHCP Discovers to the DNS forwarder, setting a subnet mask is required in most cases.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Dnsmasq/forms/dialogDHCPoption.xml
+  - Value (or values) to send to the client. The special address 0.0.0.0 or [::] is taken to mean "the address of the machine running Dnsmasq". When using "Match", leave empty to match on the option only.
+  + Value (or values) to send to the client. The special address 0.0.0.0 or [::] is taken to mean "the address of the machine running the DNS forwarder". When using "Match", leave empty to match on the option only.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/IPsec/forms/dialogConnection.xml
+  -              Time to schedule IKE reauthentication.             IKE reauthentication recreates the IKE/ISAKMP SA from scratch and re-evaluates the credentials.             In asymmetric configurations (with EAP or configuration payloads) it might not be possible to actively reauthenticate as respond
+  +              Time to schedule IKE reauthentication.             IKE reauthentication recreates the IKE/ISAKMP SA from scratch and re-evaluates the credentials.             In asymmetric configurations (with EAP or configuration payloads) it might not be possible to actively reauthenticate as respond
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/forms/dialogWireless.xml
+  - Enter the IP address of the 802.1X Authentication Server. This is commonly a Radius server (FreeRadius, Internet Authentication Services, etc.
+  + Enter the IP address of the 802.1X Authentication Server. This is commonly a Radius server (the RADIUS server, Internet Authentication Services, etc.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Core/forms/wizard_general_info.xml
+  - DNS [Unbound]
+  + DNS [DNS Resolver]
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Core/forms/wizard_deployment_type.xml
+  - Use this option to automatically forward local dns requests for our domain               (as configured in the general information domain) to Dnsmasq which is               used as our default dhcp service. In order for this to work, we will               configure Dnsmasq to listen on port 53053 an
+  + Use this option to automatically forward local dns requests for our domain               (as configured in the general information domain) to the DNS forwarder which is               used as our default dhcp service. In order for this to work, we will               configure the DNS forwarder to lis
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/general.xml
+  - Enable Unbound
+  + Enable DNS Resolver
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/general.xml
+  - If this option is set, Unbound will synthesize AAAA records from A records if no actual AAAA records are present.
+  + If this option is set, the DNS resolver will synthesize AAAA records from A records if no actual AAAA records are present.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/general.xml
+  - If this option is set, Unbound will remove all A records from the answer section of all responses.
+  + If this option is set, the DNS resolver will remove all A records from the answer section of all responses.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/general.xml
+  - Register ISC DHCP4 Leases
+  + Register DHCPv4 Leases
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/general.xml
+  - If this option is set, then machines that specify their hostname when requesting a DHCP lease will be registered in Unbound, so that their name can be resolved.
+  + If this option is set, then machines that specify their hostname when requesting a DHCP lease will be registered in the DNS resolver, so that their name can be resolved.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/general.xml
+  -              If this option is set, then IPv6 link-local addresses will not be registered in Unbound,             preventing return of unreachable address when more than one listen interface is configured.         
+  +              If this option is set, then IPv6 link-local addresses will not be registered in the DNS resolver,             preventing return of unreachable address when more than one listen interface is configured.         
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/general.xml
+  -              If this option is set, the DNS cache will be flushed during each daemon reload.             This is the default behavior for Unbound, but may be undesired when multiple dynamic interfaces require frequent reloading.         
+  +              If this option is set, the DNS cache will be flushed during each daemon reload.             This is the default behavior for the DNS resolver, but may be undesired when multiple dynamic interfaces require frequent reloading.         
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/general.xml
+  -              Utilize different network interfaces that Unbound will use to send queries to authoritative servers and receive their replies.             By default all interfaces are used. Note that setting explicit outgoing interfaces only works when they are statically configured.         
+  +              Utilize different network interfaces that the DNS resolver will use to send queries to authoritative servers and receive their replies.             By default all interfaces are used. Note that setting explicit outgoing interfaces only works when they are statically configured.         
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/advanced.xml
+  -              Have the validator print validation failures to  the  log.             Regardless  of  the  verbosity setting.  Default is 0, off.  At 1,             for every user query that fails a line is printed to  the  logs.             This  way  you  can monitor what happens with validation.  U
+  +              Have the validator print validation failures to  the  log.             Regardless  of  the  verbosity setting.  Default is 0, off.  At 1,             for every user query that fails a line is printed to  the  logs.             This  way  you  can monitor what happens with validation.  U
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/acl.xml
+  -              By default, Unbound will allow queries from all networks. Use this setting             to change this behaviour. Since the most specific net block is used, the ACLs as             defined in the grid below have preference and will therefore override the behaviour of this setting        
+  +              By default, the DNS resolver will allow queries from all networks. Use this setting             to change this behaviour. Since the most specific net block is used, the ACLs as             defined in the grid below have preference and will therefore override the behaviour of this settin
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/dialogDot.xml
+  -              If a forwarded query is met with a SERVFAIL error, and this option is enabled, Unbound will fall back to normal recursive resolution for this query as if no query forwarding had been specified. The fallback will only occur after a delay, so consider refining any server timeouts as neede
+  +              If a forwarded query is met with a SERVFAIL error, and this option is enabled, the DNS resolver will fall back to normal recursive resolution for this query as if no query forwarding had been specified. The fallback will only occur after a delay, so consider refining any server timeouts
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/forms/dnsreporting.xml
+  - Enable Unbound statistics.
+  + Enable the DNS resolver statistics.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Unbound/Api/SettingsController.php
+  - The action was successfully applied, but could not be loaded into Unbound 
+  + The action was successfully applied, but could not be loaded into the DNS resolver 
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Hostdiscovery/forms/general.xml
+  - Enable the "hostwatch" service to discover network hosts.
+  + Enable the "host discovery" service to discover network hosts.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Monit/forms/general.xml
+  - Enable Monit
+  + Enable Service Monitor
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Monit/forms/general.xml
+  - Monit HTTPD Username
+  + Service Monitor HTTPD Username
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Monit/forms/general.xml
+  - Monit HTTPD Password
+  + Service Monitor HTTPD Password
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Monit/forms/general.xml
+  - Monit HTTPD Port
+  + Service Monitor HTTPD Port
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Monit/forms/general.xml
+  - Monit HTTPD Access List
+  + Service Monitor HTTPD Access List
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/DurgCms/Api/EnrollController.php
+  - No answer from the backend (configd).
+  + No answer from the backend (the configuration service).
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/IDS/forms/generalSettings.xml
+  -            Send alerts in eve format to syslog, using log level info.           This will not change the alert logging used by the product itself.           Drop logs will only be send to the internal logger, due to restrictions in suricata.         
+  +            Send alerts in eve format to syslog, using log level info.           This will not change the alert logging used by the product itself.           Drop logs will only be send to the internal logger, due to restrictions in the IDS/IPS engine.         
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/IDS/forms/generalSettings.xml
+  - Increase the verbosity of the Suricata application logging by increasing the log level from the default.
+  + Increase the verbosity of the IDS/IPS engine application logging by increasing the log level from the default.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/IDS/forms/dialogUserDefined.xml
+  - Set bypass keyword. Increases traffic throughput. Suricata reads a packet, decodes it, checks it in the flow table. If the corresponding flow is local bypassed then it simply skips all streaming, detection and output and the packet goes directly out in IDS mode and to verdict in IPS mode.
+  + Set bypass keyword. Increases traffic throughput. The IDS/IPS engine reads a packet, decodes it, checks it in the flow table. If the corresponding flow is local bypassed then it simply skips all streaming, detection and output and the packet goes directly out in IDS mode and to verdict in IPS mode.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/dialogSubnet4.xml
+  - By default, KEA uses client-identifiers instead of MAC addresses to locate clients, disabling this option changes back to matching on MAC address which is used by most dhcp implementations.
+  + By default, the DHCP server uses client-identifiers instead of MAC addresses to locate clients, disabling this option changes back to matching on MAC address which is used by most dhcp implementations.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/dialogSubnet4.xml
+  - DNR (Discovery of Network-designated Resolvers) Option, only single backslashes required! See Kea documentation for option "v4-dnr" to understand the syntax.
+  + DNR (Discovery of Network-designated Resolvers) Option, only single backslashes required! See the DHCP server documentation for option "v4-dnr" to understand the syntax.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/dialogSubnet4.xml
+  - Ignores the client's delegation requests. Causes Kea to perform Dynamic DNS updates even though the client indicated its intention to perform the updates itself.
+  + Ignores the client's delegation requests. Causes the DHCP server to perform Dynamic DNS updates even though the client indicated its intention to perform the updates itself.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/dialogSubnet4.xml
+  - Instructs the server to always update the DNS information when a lease is renewed, even if its DNS information has not changed. This allows Kea to self-heal if it was previously unable to add DNS entries or they were somehow lost by the DNS server. May impact performance, especially for servers with
+  + Instructs the server to always update the DNS information when a lease is renewed, even if its DNS information has not changed. This allows the DHCP server to self-heal if it was previously unable to add DNS entries or they were somehow lost by the DNS server. May impact performance, especially for 
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/generalSettings6.xml
+  - Sometimes interfaces can be slow to come up or be unavailable temporarily. This option defines how many times KEA should retry the socket binding.
+  + Sometimes interfaces can be slow to come up or be unavailable temporarily. This option defines how many times the DHCP server should retry the socket binding.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/generalSettings4.xml
+  - Sometimes interfaces can be slow to come up or be unavailable temporarily. This option defines how many times KEA should retry the socket binding.
+  + Sometimes interfaces can be slow to come up or be unavailable temporarily. This option defines how many times the DHCP server should retry the socket binding.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/generalSettings4.xml
+  - Enable optional Kea DHCPv4 compatibility flags for non-standard client environments. See Kea ARM § DHCPv4 Compatibility.
+  + Enable optional DHCPv4 server compatibility flags for non-standard client environments. See the DHCP server ARM § DHCPv4 Compatibility.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/dialogSubnet6.xml
+  - DNR (Discovery of Network-designated Resolvers) Option, only single backslashes required! See Kea documentation for option "v6-dnr" to understand the syntax.
+  + DNR (Discovery of Network-designated Resolvers) Option, only single backslashes required! See the DHCP server documentation for option "v6-dnr" to understand the syntax.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/dialogSubnet6.xml
+  - Ignores the client's delegation requests. Causes Kea to perform Dynamic DNS updates even though the client indicated its intention to perform the updates itself.
+  + Ignores the client's delegation requests. Causes the DHCP server to perform Dynamic DNS updates even though the client indicated its intention to perform the updates itself.
+/usr/core/src/opnsense/mvc/app/controllers/OPNsense/Kea/forms/dialogSubnet6.xml
+  - Instructs the server to always update the DNS information when a lease is renewed, even if its DNS information has not changed. This allows Kea to self-heal if it was previously unable to add DNS entries or they were somehow lost by the DNS server. May impact performance, especially for servers with
+  + Instructs the server to always update the DNS information when a lease is renewed, even if its DNS information has not changed. This allows the DHCP server to self-heal if it was previously unable to add DNS entries or they were somehow lost by the DNS server. May impact performance, especially for 
+/usr/core/src/opnsense/mvc/app/library/OPNsense/Core/ConfigMaintenance.php
+  - Services: ISC DHCPv4 [legacy]
+  + Services: DHCPv4 [legacy]
+/usr/core/src/opnsense/mvc/app/library/OPNsense/Core/ConfigMaintenance.php
+  - Services: ISC DHCPv6 [legacy]
+  + Services: DHCPv6 [legacy]
+/usr/core/src/opnsense/mvc/app/library/OPNsense/System/Status/OpensshOverrideStatus.php
+  - OpenSSH config override
+  + Secure Shell config override
+/usr/core/src/opnsense/mvc/app/library/OPNsense/System/Status/OpensshOverrideStatus.php
+  - The OpenSSH GUI configuration may be overridden by currently provided files on the disk.
+  + The SSH server GUI configuration may be overridden by currently provided files on the disk.
+/usr/core/src/opnsense/mvc/app/library/OPNsense/System/Status/UnboundBlocklistStatus.php
+  - The Unbound blocklist has an incompatible format. Please manually re-apply the blocklist settings.
+  + The DNS resolver blocklist has an incompatible format. Please manually re-apply the blocklist settings.
+/usr/core/src/opnsense/mvc/app/library/OPNsense/System/Status/ConfigdProxyOverrideStatus.php
+  - Configd proxy configured
+  + Configuration Service proxy configured
+/usr/core/src/opnsense/mvc/app/library/OPNsense/System/Status/ConfigdProxyOverrideStatus.php
+  - The configd environment contains custom proxy settings, these may interfere with the settings configured here.
+  + The configuration service environment contains custom proxy settings, these may interfere with the settings configured here.
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Core/Menu/Menu.xml
+  - Unbound DNS
+  + DNS Resolver
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Core/Menu/Menu.xml
+  - <OpenDNS> (menu entry)
+  + DNS Filtering (OpenDNS)
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml
+  - Unbound configuration
+  + DNS Resolver configuration
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Unbound/ACL/ACL.xml
+  - Services: Unbound DNS: General
+  + Services: DNS Resolver: General
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Unbound/ACL/ACL.xml
+  - Services: Unbound DNS: Access Lists
+  + Services: DNS Resolver: Access Lists
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Unbound/ACL/ACL.xml
+  - Services: Unbound DNS: Advanced
+  + Services: DNS Resolver: Advanced
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Unbound/ACL/ACL.xml
+  - Services: Unbound DNS: Edit Host and Domain Override
+  + Services: DNS Resolver: Edit Host and Domain Override
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Unbound/ACL/ACL.xml
+  - Services: Unbound DNS: Log File
+  + Services: DNS Resolver: Log File
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Unbound/ACL/ACL.xml
+  - Services: Unbound
+  + Services: DNS Resolver
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Unbound/Menu/Menu.xml
+  - Unbound DNS
+  + DNS Resolver
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv6.xml
+  - Kea DHCPv6 configuration
+  + DHCPv6 configuration
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/KeaCtrlAgent.xml
+  - Kea Control Agent configuration
+  + DHCP Server Control Agent configuration
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/KeaDdns.xml
+  - Kea Dynamic DNS configuration
+  + DHCP Server Dynamic DNS configuration
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml
+  - Kea DHCPv4 configuration
+  + DHCPv4 configuration
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/Menu/Menu.xml
+  - Kea DHCP
+  + DHCP Server
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/Menu/Menu.xml
+  - Kea DHCPv4
+  + DHCPv4
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/Menu/Menu.xml
+  - Kea DHCPv6
+  + DHCPv6
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Allow access to the KEA dhcp4 server
+  + Allow access to the DHCP server dhcp4 server
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Allow access to the KEA dhcp6 server
+  + Allow access to the DHCP server dhcp6 server
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Allow access to the KEA Ctrl Agent
+  + Allow access to the DHCP server Ctrl Agent
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Allow access to the KEA DDNS Agent
+  + Allow access to the DHCP server DDNS Agent
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Allow access to the KEA Log File
+  + Allow access to the DHCP server Log File
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Services: DHCP: Kea(v4)
+  + Services: DHCP: DHCPv4
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Services: DHCP: Kea(v6)
+  + Services: DHCP: DHCPv6
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Services: DHCP: Kea Ctrl Agent
+  + Services: DHCP: DHCP Server Ctrl Agent
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Services: DHCP: Kea DDNS Agent
+  + Services: DHCP: DHCP Server DDNS Agent
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml
+  - Services: DHCP: Kea Log File
+  + Services: DHCP: DHCP Server Log File
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml
+  - Dnsmasq DNS and DHCP
+  + DNS Forwarder &amp; DHCP
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/ACL/ACL.xml
+  - Services: Dnsmasq DNS/DHCP: Settings
+  + Services: DNS Forwarder &amp; DHCP: Settings
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/ACL/ACL.xml
+  - Services: Dnsmasq DNS/DHCP: Log File
+  + Services: DNS Forwarder &amp; DHCP: Log File
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Menu/Menu.xml
+  - Dnsmasq DNS &amp; DHCP
+  + DNS Forwarder &amp; DHCP
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Monit/Monit.xml
+  - Monit settings
+  + Service Monitor settings
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Monit/Menu/Menu.xml
+  - <Monit> (menu entry)
+  + Service Monitor
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Monit/ACL/ACL.xml
+  - Allow access to the 'Services: Monit System Monitoring' page.
+  + Allow access to the 'Services: Service Monitor' page.
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Monit/ACL/ACL.xml
+  - Services: Monit
+  + Services: Service Monitor
+/usr/core/src/opnsense/mvc/app/models/OPNsense/Radvd/Radvd.xml
+  - Radvd configuration
+  + Router Advertisements configuration
+/usr/core/src/opnsense/mvc/app/models/OPNsense/DHCRelay/Menu/Menu.xml
+  - <DHCRelay> (menu entry)
+  + DHCP Relay
+/usr/plugins/sysutils/smart/src/opnsense/mvc/app/models/OPNsense/Smart/Menu/Menu.xml
+  - <SMART> (menu entry)
+  + Disk Health
+/usr/plugins/net-mgmt/net-snmp/src/etc/inc/plugins.inc.d/netsnmp.inc
+  - Net-SNMP Daemon
+  + SNMP Agent
+/usr/plugins/net-mgmt/net-snmp/src/opnsense/mvc/app/controllers/OPNsense/Netsnmp/forms/general.xml
+  - This will activate the snmpd service.
+  + This will activate the SNMP agent service.
+/usr/plugins/net-mgmt/net-snmp/src/opnsense/mvc/app/controllers/OPNsense/Netsnmp/forms/general.xml
+  - Enable support for AgentX Application (FRR, others).
+  + Enable support for AgentX Application (the routing engine, others).
+/usr/plugins/net-mgmt/net-snmp/src/opnsense/mvc/app/models/OPNsense/Netsnmp/ACL/ACL.xml
+  - Services: Net-SNMP
+  + Services: SNMP Agent
+/usr/plugins/net-mgmt/net-snmp/src/opnsense/mvc/app/models/OPNsense/Netsnmp/Menu/Menu.xml
+  - <Net-SNMP> (menu entry)
+  + SNMP Agent
+/usr/plugins/net-mgmt/telegraf/src/opnsense/mvc/app/controllers/OPNsense/Telegraf/forms/general.xml
+  - This will start the process with wheel group and root user permission. Please use this with care, currently only needed for Unbound and Suricata.
+  + This will start the process with wheel group and root user permission. Please use this with care, currently only needed for the DNS resolver and the IDS/IPS engine.
+/usr/plugins/net-mgmt/telegraf/src/opnsense/mvc/app/controllers/OPNsense/Telegraf/forms/input.xml
+  - HAProxy
+  + Load Balancer
+/usr/plugins/net-mgmt/telegraf/src/opnsense/mvc/app/controllers/OPNsense/Telegraf/forms/input.xml
+  - Enable the collection of HAProxy statistics.
+  + Enable the collection of the load balancer statistics.
+/usr/plugins/net-mgmt/telegraf/src/opnsense/mvc/app/controllers/OPNsense/Telegraf/forms/input.xml
+  - Unbound
+  + DNS Resolver
+/usr/plugins/net-mgmt/telegraf/src/opnsense/mvc/app/controllers/OPNsense/Telegraf/forms/input.xml
+  - Enable the collection of Unbound metrics.
+  + Enable the collection of the DNS resolver metrics.
+/usr/plugins/net-mgmt/lldpd/src/opnsense/mvc/app/controllers/OPNsense/Lldpd/forms/general.xml
+  - Select the interfaces you want or you do not want LLDPd send and receive packets. Be sure to set the physical names and not the interface name set via the UI. Default is to use every interface. You can set very complex rules here, but be sure to use correct syntax or LLDPd will not start. For exampl
+  + Select the interfaces you want or you do not want the neighbour discovery (LLDP) service send and receive packets. Be sure to set the physical names and not the interface name set via the UI. Default is to use every interface. You can set very complex rules here, but be sure to use correct syntax or
+/usr/plugins/net-mgmt/lldpd/src/opnsense/mvc/app/models/OPNsense/Lldpd/General.xml
+  - Lldpd configuration
+  + Neighbour Discovery (LLDP) configuration
+/usr/plugins/net-mgmt/lldpd/src/opnsense/mvc/app/models/OPNsense/Lldpd/Menu/Menu.xml
+  - <LLDPd> (menu entry)
+  + Neighbour Discovery (LLDP)
+/usr/plugins/net-mgmt/lldpd/src/opnsense/mvc/app/models/OPNsense/Lldpd/ACL/ACL.xml
+  - Services: Lldpd
+  + Services: Neighbour Discovery (LLDP)
+/usr/plugins/net-mgmt/lldpd/src/etc/inc/plugins.inc.d/lldpd.inc
+  - lldpd daemon
+  + Neighbour Discovery (LLDP)
+/usr/plugins/mail/rspamd/src/opnsense/mvc/app/views/OPNsense/Rspamd/index.volt
+  - No ClamAV plugin found, please install via %sSystem > Firmware > Plugins%s. If the plugin is not installed and enabled, mails cannot be scanned for malware.
+  + No antivirus plugin found, please install via %sSystem > Firmware > Plugins%s. If the plugin is not installed and enabled, mails cannot be scanned for malware.
+/usr/plugins/net/chrony/src/opnsense/mvc/app/controllers/OPNsense/Chrony/forms/general.xml
+  - Enable Chrony time daemon.
+  + Enable the time synchronisation service.
+/usr/plugins/net/chrony/src/opnsense/mvc/app/models/OPNsense/Chrony/General.xml
+  - Chrony configuration
+  + Time Synchronisation configuration
+/usr/plugins/net/chrony/src/opnsense/mvc/app/models/OPNsense/Chrony/Menu/Menu.xml
+  - <Chrony> (menu entry)
+  + Time Synchronisation
+/usr/plugins/net/chrony/src/opnsense/mvc/app/models/OPNsense/Chrony/ACL/ACL.xml
+  - Services: Chrony
+  + Services: Time Synchronisation
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/models/OPNsense/HAProxy/HAProxy.xml
+  - the HAProxy load balancer
+  + the Load Balancer
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/models/OPNsense/HAProxy/Menu/Menu.xml
+  - HAProxy
+  + Load Balancer
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/models/OPNsense/HAProxy/ACL/ACL.xml
+  - Services: HAProxy
+  + Services: Load Balancer
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/controllers/OPNsense/HAProxy/forms/generalTuning.xml
+  - HAProxy threads
+  + Load Balancer threads
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/controllers/OPNsense/HAProxy/forms/generalSettings.xml
+  - Enable HAProxy
+  + Enable Load Balancer
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/controllers/OPNsense/HAProxy/forms/generalSettings.xml
+  - Enable or disable the HAProxy service.
+  + Enable or disable the load balancer service.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/controllers/OPNsense/HAProxy/forms/dialogLua.xml
+  - Whether HAProxy should load and execute this Lua script on startup. This is the default behaviour. However, if this Lua script is included by other Lua scripts using the "require" function, then preloading should be disabled to avoid HAProxy errors.
+  + Whether the load balancer should load and execute this Lua script on startup. This is the default behaviour. However, if this Lua script is included by other Lua scripts using the "require" function, then preloading should be disabled to avoid the load balancer errors.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/controllers/OPNsense/HAProxy/forms/maintenanceCronjobs.xml
+  - Reload HAProxy service
+  + Reload Load Balancer service
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/controllers/OPNsense/HAProxy/forms/maintenanceCronjobs.xml
+  - Restart HAProxy service
+  + Restart Load Balancer service
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - Apply SSL certificates to HAProxy?
+  + Apply SSL certificates to the load balancer?
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - Error applying SSL certificates to HAProxy
+  + Error applying SSL certificates to Load Balancer
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - Error applying SSL certificates to HAProxy
+  + Error applying SSL certificates to Load Balancer
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - Error setting HAProxy server administrative state
+  + Error setting Load Balancer server administrative state
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - Error setting HAProxy server weight
+  + Error setting Load Balancer server weight
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - Error setting HAProxy server administrative state
+  + Error setting Load Balancer server administrative state
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - Error setting HAProxy server weight
+  + Error setting Load Balancer server weight
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - %sNOTE:%s These changes will not be persisted across restarts of HAProxy.
+  + %sNOTE:%s These changes will not be persisted across restarts of the load balancer.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - %sShow diff:%s Show difference between configured SSL certificates and SSL certificates from the running HAProxy service.
+  + %sShow diff:%s Show difference between configured SSL certificates and SSL certificates from the running load balancer service.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - %sApply changes:%s Apply all changes by syncing all shown SSL certificates into running HAProxy service.
+  + %sApply changes:%s Apply all changes by syncing all shown SSL certificates into running load balancer service.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/maintenance.volt
+  - %sNOTE:%s Changes can only be applied for Public Services that already exist in the running HAProxy service. When adding or removing Public Services HAProxy must be reloaded or restarted.
+  + %sNOTE:%s Changes can only be applied for Public Services that already exist in the running load balancer service. When adding or removing Public Services the load balancer must be reloaded or restarted.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/statistics.volt
+  - The statistics could not be fetched. Is HAProxy running?
+  + The statistics could not be fetched. Is the load balancer running?
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy configtest found critical errors
+  + Load Balancer configtest found critical errors
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - The HAProxy service may not be able to start due to critical errors. Run syntax check for further details or review the changes in the %sConfiguration Diff%s.
+  + The load balancer service may not be able to start due to critical errors. Run syntax check for further details or review the changes in the %sConfiguration Diff%s.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Error reconfiguring HAProxy
+  + Error reconfiguring Load Balancer
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy configtest found critical errors
+  + Load Balancer configtest found critical errors
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy configtest found minor errors
+  + Load Balancer configtest found minor errors
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy configtest result
+  + Load Balancer configtest result
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Your HAProxy config contains no errors.
+  + Your load balancer config contains no errors.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy configtest found critical errors
+  + Load Balancer configtest found critical errors
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy configtest found minor errors
+  + Load Balancer configtest found minor errors
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy configtest result
+  + Load Balancer configtest result
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Your HAProxy config contains no errors.
+  + Your load balancer config contains no errors.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy config contains critical errors
+  + Load Balancer config contains critical errors
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - The HAProxy service may not be able to start due to critical errors. Try anyway?
+  + The load balancer service may not be able to start due to critical errors. Try anyway?
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Error reconfiguring HAProxy
+  + Error reconfiguring Load Balancer
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Error reconfiguring HAProxy
+  + Error reconfiguring Load Balancer
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Welcome to the HAProxy plugin! This plugin is designed to offer all the features and flexibility HAProxy is famous for. If you are using HAProxy for the first time, please take some time to get familiar with it. The following information should help you to get started.
+  + Welcome to the load balancer plugin! This plugin is designed to offer all the features and flexibility the load balancer is famous for. If you are using the load balancer for the first time, please take some time to get familiar with it. The following information should help you to get started.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Note that you should configure HAProxy in the following order:
+  + Note that you should configure the load balancer in the following order:
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Add %sReal Servers:%s All physical or virtual servers that HAProxy should use to load balance between or proxy to.
+  + Add %sReal Servers:%s All physical or virtual servers that the load balancer should use to load balance between or proxy to.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Lastly, enable HAProxy using the %sService%s settings page.
+  + Lastly, enable the load balancer using the %sService%s settings page.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Further information is available in the %sofficial HAProxy documentation%s. Be sure to report bugs and request features on our %sGitHub issue page%s. Code contributions are also very welcome!
+  + Further information is available in the %sofficial the load balancer documentation%s. Be sure to report bugs and request features on our %sGitHub issue page%s. Code contributions are also very welcome!
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy needs to know which servers should be used to serve content. Either add a static server configuration or use a template to initialize multiple servers at once. The latter one can also be used to discover the available services via DNS SRV records. The following minimum information must be pr
+  + The load balancer needs to know which servers should be used to serve content. Either add a static server configuration or use a template to initialize multiple servers at once. The latter one can also be used to discover the available services via DNS SRV records. The following minimum information 
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Note that it is possible to directly add options to the HAProxy configuration by using the "option pass-through", a setting that is available for several configuration items. It allows you to implement configurations that are currently not officially supported by this plugin. It is strongly discoura
+  + Note that it is possible to directly add options to the load balancer configuration by using the "option pass-through", a setting that is available for several configuration items. It allows you to implement configurations that are currently not officially supported by this plugin. It is strongly di
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - HAProxy requires two virtual services for its load balancing and proxying features. The following virtual services must be configured for everything that should be served by HAProxy:
+  + The load balancer requires two virtual services for its load balancing and proxying features. The following virtual services must be configured for everything that should be served by the load balancer:
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sBackend Pools:%s The HAProxy backend. Group the %spreviously added servers%s to build a server farm. All servers in a group usually deliver the same content. The Backend Pool cares for health monitoring and load distribution. A Backend Pool must also be configured if you only have a single server.
+  + %sBackend Pools:%s The load balancer backend. Group the %spreviously added servers%s to build a server farm. All servers in a group usually deliver the same content. The Backend Pool cares for health monitoring and load distribution. A Backend Pool must also be configured if you only have a single s
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sPublic Services:%s The HAProxy frontend. The Public Service listens for client connections, optionally applies rules and forwards client request data to the selected Backend Pool for load balancing or proxying. Every Public Service needs to be connected to a %spreviously created Backend Pool%s.
+  + %sPublic Services:%s The load balancer frontend. The Public Service listens for client connections, optionally applies rules and forwards client request data to the selected Backend Pool for load balancing or proxying. Every Public Service needs to be connected to a %spreviously created Backend Pool
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Note that it is possible to directly add options to the HAProxy configuration by using the "option pass-through", a setting that is available for several configuration items. It allows you to implement configurations that are currently not officially supported by this plugin. It is strongly discoura
+  + Note that it is possible to directly add options to the load balancer configuration by using the "option pass-through", a setting that is available for several configuration items. It allows you to implement configurations that are currently not officially supported by this plugin. It is strongly di
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - After getting acquainted with HAProxy the following optional features may prove useful:
+  + After getting acquainted with the load balancer the following optional features may prove useful:
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sHealth Monitors:%s The HAProxy "health checks". Health Monitors are used by %sBackend Pools%s to determine if a server is still able to respond to client requests. If a server fails a health check it will automatically be removed from a Backend Pool and healthy servers are automatically re-added.
+  + %sHealth Monitors:%s The load balancer "health checks". Health Monitors are used by %sBackend Pools%s to determine if a server is still able to respond to client requests. If a server fails a health check it will automatically be removed from a Backend Pool and healthy servers are automatically re-a
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sConditions:%s HAProxy is capable of extracting data from requests, responses and other connection data and match it against predefined patterns. Use these powerful patterns to compose a condition that may be used in multiple Rules.
+  + %sConditions:%s the load balancer is capable of extracting data from requests, responses and other connection data and match it against predefined patterns. Use these powerful patterns to compose a condition that may be used in multiple Rules.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - For more information on HAProxy's %sACL feature%s see the %sofficial documentation%s.
+  + For more information on the load balancer's %sACL feature%s see the %sofficial documentation%s.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Note that it is possible to directly add options to the HAProxy configuration by using the "option pass-through", a setting that is available for several configuration items. It allows you to implement configurations that are currently not officially supported by this plugin. It is strongly discoura
+  + Note that it is possible to directly add options to the load balancer configuration by using the "option pass-through", a setting that is available for several configuration items. It allows you to implement configurations that are currently not officially supported by this plugin. It is strongly di
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Optionally HAProxy manages an internal list of users and groups, which can be used for HTTP Basic Authentication as well as access to HAProxy's internal statistic pages.
+  + Optionally the load balancer manages an internal list of users and groups, which can be used for HTTP Basic Authentication as well as access to the load balancer's internal statistic pages.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - For more information on HAProxy's %suser/group management%s see the %sofficial documentation%s.
+  + For more information on the load balancer's %suser/group management%s see the %sofficial documentation%s.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - Manage HAProxy core configuration:
+  + Manage Load Balancer core configuration:
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sService:%s Basic service management and options to control HAProxy's restart behaviour.
+  + %sService:%s Basic service management and options to control the load balancer's restart behaviour.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sLogging:%s Configure HAProxy's logging behaviour and enable remote logging.
+  + %sLogging:%s Configure the load balancer's logging behaviour and enable remote logging.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sStatistics:%s This manages HAProxy's internal statistics reporting.
+  + %sStatistics:%s This manages the load balancer's internal statistics reporting.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sCache:%s HAProxy's cache which was designed to perform cache on small objects (favicon, css, etc.). This is a minimalist low-maintenance cache which runs in RAM.
+  + %sCache:%s the load balancer's cache which was designed to perform cache on small objects (favicon, css, etc.). This is a minimalist low-maintenance cache which runs in RAM.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sPeers:%s Configure a communication channel between two HAProxy instances. This will propagate entries of any data-types in stick-tables between these HAProxy instances over TCP connections in a multi-master fashion. Useful when aiming for a seamless failover in a HA setup.
+  + %sPeers:%s Configure a communication channel between two the load balancer instances. This will propagate entries of any data-types in stick-tables between these the load balancer instances over TCP connections in a multi-master fashion. Useful when aiming for a seamless failover in a HA setup.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - For more details visit HAProxy's official documentation regarding the %sStatistics%s, %sCache%s and %sPeers%s features.
+  + For more details visit the load balancer's official documentation regarding the %sStatistics%s, %sCache%s and %sPeers%s features.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sError Messages:%s Return a custom message instead of errors generated by HAProxy. Useful to overwrite HAProxy's internal error messages. The message must represent the full HTTP response and include required HTTP headers.
+  + %sError Messages:%s Return a custom message instead of errors generated by the load balancer. Useful to overwrite the load balancer's internal error messages. The message must represent the full HTTP response and include required HTTP headers.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sFastCGI Applications:%s HAProxy can be configured to send requests to FastCGI applications. After configuring a FastCGI application, it needs to be enabled in a %sBackend Pool%s.
+  + %sFastCGI Applications:%s the load balancer can be configured to send requests to FastCGI applications. After configuring a FastCGI application, it needs to be enabled in a %sBackend Pool%s.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sLua scripts:%s Include your own Lua code/scripts to extend HAProxy's functionality. The Lua code can be used in certain %sRules%s, for example.
+  + %sLua scripts:%s Include your own Lua code/scripts to extend the load balancer's functionality. The Lua code can be used in certain %sRules%s, for example.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sCPU Affinity Rules:%s This feature makes it possible to bind HAProxy's processes/threads to a specific CPU (or a CPU set). Furthermore it is possible to select CPU Affinity Rules in %sPublic Services%s to restrict them to a certain set of processes/threads/CPUs.
+  + %sCPU Affinity Rules:%s This feature makes it possible to bind the load balancer's processes/threads to a specific CPU (or a CPU set). Furthermore it is possible to select CPU Affinity Rules in %sPublic Services%s to restrict them to a certain set of processes/threads/CPUs.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - %sResolvers:%s This feature allows in-depth configuration of how HAProxy handles name resolution and interacts with name resolvers (DNS). Each resolver configuration can be used in %sBackend Pools%s to apply individual name resolution configurations.
+  + %sResolvers:%s This feature allows in-depth configuration of how the load balancer handles name resolution and interacts with name resolvers (DNS). Each resolver configuration can be used in %sBackend Pools%s to apply individual name resolution configurations.
+/usr/plugins/net/haproxy/src/opnsense/mvc/app/views/OPNsense/HAProxy/index.volt
+  - For more details visit HAProxy's official documentation regarding the %sError Messages%s, %sLua Script%s and the %sMap Files%s features. More information on HAProxy's CPU Affinity is also available %shere%s, %shere%s and %shere%s. A detailed explanation of the resolvers feature can be found %shere%s
+  + For more details visit the load balancer's official documentation regarding the %sError Messages%s, %sLua Script%s and the %sMap Files%s features. More information on the load balancer's CPU Affinity is also available %shere%s, %shere%s and %shere%s. A detailed explanation of the resolvers feature c
+/usr/plugins/net/haproxy/src/etc/inc/plugins.inc.d/haproxy.inc
+  - HAProxy load balancer
+  + Load Balancer
+/usr/plugins/net/haproxy/src/etc/inc/plugins.inc.d/haproxy.inc
+  - HAProxy Load Balancer
+  + Load Balancer
+/usr/plugins/net/isc-dhcp/src/etc/inc/plugins.inc.d/dhcpd.inc
+  - ISC DHCPv4
+  + DHCPv4
+/usr/plugins/net/isc-dhcp/src/etc/inc/plugins.inc.d/dhcpd.inc
+  - ISC DHCPv6
+  + DHCPv6
+/usr/plugins/net/isc-dhcp/src/etc/inc/plugins.inc.d/dhcpd.inc
+  - ISC DHCPv4
+  + DHCPv4
+/usr/plugins/net/isc-dhcp/src/etc/inc/plugins.inc.d/dhcpd.inc
+  - ISC DHCPv6
+  + DHCPv6
+/usr/plugins/net/isc-dhcp/src/opnsense/mvc/app/models/OPNsense/DHCPv4/ACL/ACL.xml
+  - Services: ISC DHCPv4: Log File
+  + Services: DHCPv4: Log File
+/usr/plugins/net/isc-dhcp/src/opnsense/mvc/app/models/OPNsense/DHCPv4/ACL/ACL.xml
+  - Services: ISC DHCPv4: Leases
+  + Services: DHCPv4: Leases
+/usr/plugins/net/isc-dhcp/src/opnsense/mvc/app/models/OPNsense/DHCPv4/ACL/ACL.xml
+  - Services: ISC DHCPv4: Edit
+  + Services: DHCPv4: Edit
+/usr/plugins/net/isc-dhcp/src/opnsense/mvc/app/models/OPNsense/DHCPv4/ACL/ACL.xml
+  - Services: ISC DHCPv4
+  + Services: DHCPv4
+/usr/plugins/net/isc-dhcp/src/opnsense/mvc/app/models/OPNsense/DHCPv4/Menu/Menu.xml
+  - ISC DHCPv4 [legacy]
+  + DHCPv4 [legacy]
+/usr/plugins/net/isc-dhcp/src/opnsense/mvc/app/models/OPNsense/DHCPv6/Menu/Menu.xml
+  - ISC DHCPv6 [legacy]
+  + DHCPv6 [legacy]
+/usr/plugins/net/isc-dhcp/src/opnsense/mvc/app/models/OPNsense/DHCPv6/ACL/ACL.xml
+  - Services: ISC DHCPv6: Edit
+  + Services: DHCPv6: Edit
+/usr/plugins/net/isc-dhcp/src/opnsense/mvc/app/models/OPNsense/DHCPv6/ACL/ACL.xml
+  - Services: ISC DHCPv6
+  + Services: DHCPv6
+/usr/plugins/net/isc-dhcp/src/opnsense/mvc/app/models/OPNsense/DHCPv6/ACL/ACL.xml
+  - Status: ISC DHCPv6: Leases
+  + Status: DHCPv6: Leases
+/usr/plugins/net/frr/src/opnsense/mvc/app/models/OPNsense/Quagga/General.xml
+  - Quagga Routing configuration
+  + Dynamic Routing configuration
+/usr/plugins/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/bgp.xml
+  - Maximum number of equal-cost paths for EBGP multipath (ECMP). Leave empty to use FRR default (1).
+  + Maximum number of equal-cost paths for EBGP multipath (ECMP). Leave empty to use the routing engine default (1).
+/usr/plugins/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/bgp.xml
+  - Maximum number of equal-cost paths for IBGP multipath (ECMP). Leave empty to use FRR default (1).
+  + Maximum number of equal-cost paths for IBGP multipath (ECMP). Leave empty to use the routing engine default (1).
+/usr/plugins/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/general.xml
+  - Shows which FRR daemons are enabled by the individual daemon pages. This remains relevant when manual configuration is enabled because the rc.d service wrapper is still generated.
+  + Shows which routing engine daemons are enabled by the individual daemon pages. This remains relevant when manual configuration is enabled because the rc.d service wrapper is still generated.
+/usr/plugins/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/general.xml
+  - Control FRR’s default profile: traditional reflects defaults adhering mostly to IETF standards or common practices in wide-area internet routing. datacenter reflects a single administrative domain with intradomain links using aggressive timers.
+  + Control the routing engine’s default profile: traditional reflects defaults adhering mostly to IETF standards or common practices in wide-area internet routing. datacenter reflects a single administrative domain with intradomain links using aggressive timers.
+/usr/plugins/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/general.xml
+  - This will activate support for Net-SNMP AgentX.
+  + This will activate support for SNMP AgentX.
+/usr/plugins/net/frr/src/opnsense/mvc/app/controllers/OPNsense/Quagga/forms/general.xml
+  - Sends logs to the DURG-FW integrated syslog-ng service.
+  + Sends logs to the DURG-FW integrated system logging service.
+/usr/plugins/net/frr/src/etc/inc/plugins.inc.d/frr.inc
+  - FRR
+  + Dynamic Routing
+/usr/plugins/net/freeradius/src/etc/inc/plugins.inc.d/freeradius.inc
+  - FreeRADIUS
+  + RADIUS Authentication Server
+/usr/plugins/net/freeradius/src/etc/inc/plugins.inc.d/freeradius.inc
+  - Freeradius
+  + RADIUS Authentication Server
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/controllers/OPNsense/Freeradius/forms/general.xml
+  - This will activate the FreeRADIUS service.
+  + This will activate the RADIUS server service.
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/controllers/OPNsense/Freeradius/forms/general.xml
+  - This allows you to bind to an external LDAP server. Be aware that FreeRADIUS will not start if there is no further configuration.
+  + This allows you to bind to an external LDAP server. Be aware that the RADIUS server will not start if there is no further configuration.
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/controllers/OPNsense/Freeradius/forms/general.xml
+  - This will activate the FreeRADIUS DHCP service.
+  + This will activate the RADIUS server DHCP service.
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/controllers/OPNsense/Freeradius/forms/dialogEditFreeRADIUSDhcp.xml
+  - This will activate the DHCP FreeRADIUS service.
+  + This will activate the DHCP the RADIUS server service.
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/controllers/OPNsense/Freeradius/forms/ldap.xml
+  - How FreeRADIUS checks LDAP group membership. Use "member filter" for Active Directory or Samba 4 with nested groups (uses LDAP_MATCHING_RULE_IN_CHAIN OID for transitive lookup).
+  + How the RADIUS server checks LDAP group membership. Use "member filter" for Active Directory or Samba 4 with nested groups (uses LDAP_MATCHING_RULE_IN_CHAIN OID for transitive lookup).
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/views/OPNsense/Freeradius/client.volt
+  - Error reconfiguring FreeRADIUS
+  + Error reconfiguring RADIUS Authentication Server
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/views/OPNsense/Freeradius/user.volt
+  - Error reconfiguring FreeRADIUS
+  + Error reconfiguring RADIUS Authentication Server
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/views/OPNsense/Freeradius/ldapgroup.volt
+  - Error reconfiguring FreeRADIUS
+  + Error reconfiguring RADIUS Authentication Server
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/views/OPNsense/Freeradius/proxy.volt
+  - Error reconfiguring FreeRADIUS
+  + Error reconfiguring RADIUS Authentication Server
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/views/OPNsense/Freeradius/dhcp.volt
+  - Error reconfiguring FreeRADIUS
+  + Error reconfiguring RADIUS Authentication Server
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/views/OPNsense/Freeradius/lease.volt
+  - Error reconfiguring FreeRADIUS
+  + Error reconfiguring RADIUS Authentication Server
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/models/OPNsense/Freeradius/Client.xml
+  - FreeRADIUS client configuration
+  + RADIUS client configuration
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/models/OPNsense/Freeradius/General.xml
+  - FreeRADIUS configuration
+  + RADIUS Authentication Server configuration
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/models/OPNsense/Freeradius/Ldapgroup.xml
+  - FreeRADIUS ldapgroup configuration
+  + RADIUS Authentication Server ldapgroup configuration
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/models/OPNsense/Freeradius/User.xml
+  - FreeRADIUS user configuration
+  + RADIUS user configuration
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/models/OPNsense/Freeradius/Dhcp.xml
+  - FreeRADIUS DHCP configuration
+  + RADIUS Authentication Server DHCP configuration
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/models/OPNsense/Freeradius/Lease.xml
+  - FreeRADIUS DHCP Lease configuration
+  + RADIUS Authentication Server DHCP Lease configuration
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/models/OPNsense/Freeradius/Avpair.xml
+  - FreeRADIUS AVPair configuration
+  + RADIUS Authentication Server AVPair configuration
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/models/OPNsense/Freeradius/Menu/Menu.xml
+  - <FreeRADIUS> (menu entry)
+  + RADIUS Authentication Server
+/usr/plugins/net/freeradius/src/opnsense/mvc/app/models/OPNsense/Freeradius/ACL/ACL.xml
+  - Services: FreeRADIUS
+  + Services: RADIUS Authentication Server
+/usr/plugins/security/durg-ai/src/opnsense/mvc/app/controllers/OPNsense/DurgAI/forms/settings.xml
+  - Local runs llama.cpp in a jail with no network on dedicated CPU cores of this unit. Remote pulls signed suggestions from your internal DURG AI server. None ranks alerts without explanations.
+  + Local runs the DURG AI language model in a jail with no network on dedicated CPU cores of this unit. Remote pulls signed suggestions from your internal DURG AI server. None ranks alerts without explanations.
+/usr/plugins/security/durg-ai/src/opnsense/mvc/app/controllers/OPNsense/DurgAI/forms/settings.xml
+  - cpuset list for the model, e.g. 8-15. Keep these apart from the cores used by Suricata and the NIC queues.
+  + cpuset list for the model, e.g. 8-15. Keep these apart from the cores used by the IDS/IPS engine and the NIC queues.
+/usr/plugins/security/durg-ai/src/opnsense/mvc/app/controllers/OPNsense/DurgAI/forms/settings.xml
+  - Beaconing, unusual uploads, DNS tunnelling, scans and new TLS fingerprints from Suricata flow, dns and tls events. Needs flow and dns logging on in Intrusion Detection (eve.json).
+  + Beaconing, unusual uploads, DNS tunnelling, scans and new TLS fingerprints from the IDS/IPS engine flow, dns and tls events. Needs flow and dns logging on in Intrusion Detection (eve.json).
+/usr/plugins/security/q-feeds-connector/src/opnsense/mvc/app/controllers/OPNsense/QFeeds/forms/settings.xml
+  - Use domain feeds in Unbound DNS and DNScrypt-proxy blocklists, requires blocklists to be enabled in order to have effect
+  + Use domain feeds in the DNS resolver and DNScrypt-proxy blocklists, requires blocklists to be enabled in order to have effect
+/usr/plugins/security/q-feeds-connector/src/opnsense/mvc/app/controllers/OPNsense/QFeeds/forms/settings.xml
+  - Unbound blocklist settings
+  + DNS Resolver blocklist settings
+/usr/plugins/security/strongswan-legacy/src/www/vpn_ipsec_phase2.php
+  - Strongswan automatically creates SPD policies for the networks defined in this phase2. 
+  + The IPsec engine automatically creates SPD policies for the networks defined in this phase2. 
+/usr/plugins/security/wazuh-agent/src/etc/inc/plugins.inc.d/wazuhagent.inc
+  - Wazuh Agent
+  + Security Monitoring Agent
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/views/OPNsense/WazuhAgent/index.volt
+  - Error reconfiguring Wazuh Agent
+  + Error reconfiguring Security Monitoring Agent
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/controllers/OPNsense/WazuhAgent/forms/settings.xml
+  - Enable Wazuh Agent
+  + Enable Security Monitoring Agent
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/controllers/OPNsense/WazuhAgent/forms/settings.xml
+  - Specifies the IP address or the hostname of the Wazuh manager.
+  + Specifies the IP address or the hostname of the security monitoring server.
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/controllers/OPNsense/WazuhAgent/forms/settings.xml
+  - Specifies the port to use for communicating with the Wazuh manager.
+  + Specifies the port to use for communicating with the security monitoring server.
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/controllers/OPNsense/WazuhAgent/forms/settings.xml
+  - Choose which applications to forward to Wazuh.
+  + Choose which applications to forward to the security monitoring server.
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/controllers/OPNsense/WazuhAgent/forms/settings.xml
+  - Send events from the intrusion detection engine to Wazuh (Suricata EVE log)
+  + Send events from the intrusion detection engine to the security monitoring server (the IDS/IPS event log)
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/controllers/OPNsense/WazuhAgent/forms/settings.xml
+  -              Enable remote commands from the log collector, disabling this will ignore command and full_command log sources             and prevents Wazuh manager from running arbitrary commands on this node.         
+  +              Enable remote commands from the log collector, disabling this will ignore command and full_command log sources             and prevents the security monitoring server from running arbitrary commands on this node.         
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/controllers/OPNsense/WazuhAgent/forms/settings.xml
+  - Wazuh remote commands
+  + Security Monitoring remote commands
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/controllers/OPNsense/WazuhAgent/forms/settings.xml
+  - Specifies the port to use for communicating with the Wazuh manager during enrollment.
+  + Specifies the port to use for communicating with the security monitoring server during enrollment.
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/models/OPNsense/WazuhAgent/WazuhAgent.xml
+  - Wazuh Agent
+  + Security Monitoring Agent
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/models/OPNsense/WazuhAgent/ACL/ACL.xml
+  - Services: Wazuh Agent
+  + Services: Security Monitoring Agent
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/models/OPNsense/WazuhAgent/Menu/Menu.xml
+  - Wazuh Agent
+  + Security Monitoring Agent
+/usr/plugins/security/wazuh-agent/src/opnsense/mvc/app/models/OPNsense/WazuhAgent/Menu/Menu.xml
+  - Logfile / ossec
+  + Logfile / Security Monitoring Agent
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/version.xml
+  - ClamAV engine version
+  + Antivirus engine version
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - Enable clamd service
+  + Enable Antivirus Engine
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - This will activate the clamd service.
+  + This will activate the antivirus engine.
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - Enable freshclam service
+  + Enable Antivirus Signature Updates
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - This will activate the freshclam service.
+  + This will activate the antivirus signature updater.
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - With this option ClamAV will alert on broken executables (both PE and ELF) and mark them as Broken.
+  + With this option the antivirus engine will alert on broken executables (both PE and ELF) and mark them as Broken.
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - ClamAV will scan within archives and compressed files.
+  + The antivirus engine will scan within archives and compressed files.
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - ClamAV log verbose
+  + Antivirus log verbose
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - Enable ClamAV verbose logging.
+  + Enable the antivirus engine verbose logging.
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - Freshclam log verbose
+  + Antivirus Signature Updates log verbose
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - Enable Freshclam verbose logging.
+  + Enable the antivirus signature updater verbose logging.
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - Freshclam database mirror
+  + Antivirus Signature Updates database mirror
+/usr/plugins/security/clamav/src/opnsense/mvc/app/controllers/OPNsense/ClamAV/forms/general.xml
+  - Freshclam connect timeout
+  + Antivirus Signature Updates connect timeout
+/usr/plugins/security/clamav/src/opnsense/mvc/app/models/OPNsense/ClamAV/General.xml
+  - ClamAV configuration
+  + Antivirus configuration
+/usr/plugins/security/clamav/src/opnsense/mvc/app/models/OPNsense/ClamAV/Url.xml
+  - ClamAV List configuration
+  + Antivirus List configuration
+/usr/plugins/security/clamav/src/opnsense/mvc/app/models/OPNsense/ClamAV/Menu/Menu.xml
+  - <ClamAV> (menu entry)
+  + Antivirus
+/usr/plugins/security/clamav/src/opnsense/mvc/app/models/OPNsense/ClamAV/ACL/ACL.xml
+  - Services: ClamAV
+  + Services: Antivirus
+/usr/plugins/security/clamav/src/etc/inc/plugins.inc.d/clamav.inc
+  - ClamAV Daemon
+  + Antivirus Engine
+/usr/plugins/security/clamav/src/etc/inc/plugins.inc.d/clamav.inc
+  - freshclam daemon
+  + Antivirus Signature Updates
+/usr/plugins/security/acme-client/src/opnsense/mvc/app/views/OPNsense/AcmeClient/actions.volt
+  - %sRestart a service%s when a certificate was renewed to ensure that the newest certificate is being used. This is especially useful when using an ACME certificate for the OPNsense WebGUI or in combination with the HAProxy or NGINX plugins. Any OPNsense core service or plugin service may be restarted
+  + %sRestart a service%s when a certificate was renewed to ensure that the newest certificate is being used. This is especially useful when using an ACME certificate for the OPNsense WebGUI or in combination with the load balancer or NGINX plugins. Any OPNsense core service or plugin service may be res
+/usr/plugins/security/acme-client/src/opnsense/mvc/app/controllers/OPNsense/AcmeClient/forms/settings.xml
+  - HAProxy Integration
+  + Load Balancer Integration
+/usr/plugins/security/acme-client/src/opnsense/mvc/app/controllers/OPNsense/AcmeClient/forms/dialogValidation.xml
+  - HAProxy
+  + Load Balancer
+/usr/plugins/security/acme-client/src/opnsense/mvc/app/controllers/OPNsense/AcmeClient/forms/dialogValidation.xml
+  - Automatically inject config into the local HAProxy instance to let it serve acme challanges without service interruption. Of course, adding the configuration requires a short restart of the HAProxy service.
+  + Automatically inject config into the local load balancer instance to let it serve acme challanges without service interruption. Of course, adding the configuration requires a short restart of the load balancer service.
+/usr/plugins/security/acme-client/src/opnsense/mvc/app/controllers/OPNsense/AcmeClient/forms/dialogValidation.xml
+  - HAProxy Frontends
+  + Load Balancer Frontends
+/usr/plugins/security/acme-client/src/opnsense/mvc/app/controllers/OPNsense/AcmeClient/forms/dialogValidation.xml
+  - Choose the local HAProxy frontends. They will automatically be configured to redirect acme challenges to the internal acme client. The HAProxy service will automatically be restarted if a certificate was renewed.
+  + Choose the local the load balancer frontends. They will automatically be configured to redirect acme challenges to the internal acme client. The load balancer service will automatically be restarted if a certificate was renewed.
+/usr/plugins/www/web-proxy-sso/src/opnsense/mvc/app/models/OPNsense/ProxySSO/Menu/Menu.xml
+  - <SquidWebProxy> (menu entry)
+  + Web Proxy
+/usr/plugins/www/squid/src/etc/inc/plugins.inc.d/squid.inc
+  - Squid Web Proxy
+  + Web Proxy
+/usr/plugins/www/squid/src/etc/inc/plugins.inc.d/squid.inc
+  - Squid Web Proxy
+  + Web Proxy
+/usr/plugins/www/squid/src/opnsense/mvc/app/models/OPNsense/Proxy/Proxy.xml
+  - Squid web proxy settings
+  + Web Proxy settings
+/usr/plugins/www/squid/src/opnsense/mvc/app/models/OPNsense/Proxy/Menu/Menu.xml
+  - Squid Web Proxy
+  + Web Proxy
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  -                    The proxy error pages can be altered, default layout uses DURG-FW content, when Squid is selected                   the content for the selected language will be used (standard squid layout), Custom offers the possibility                   to upload your own theme content.        
+  +                    The proxy error pages can be altered, default layout uses DURG-FW content, when the web proxy is selected                   the content for the selected language will be used (standard the web proxy layout), Custom offers the possibility                   to upload your own theme 
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - The port number where Squid sends and receives ICP queries to and from neighbor caches. Leave blank to disable (default). The standard UDP port for ICP is 3130.
+  + The port number where the web proxy sends and receives ICP queries to and from neighbor caches. Leave blank to disable (default). The standard UDP port for ICP is 3130.
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - If set (default), Squid will include a Via header in requests and replies as required by RFC2616.
+  + If set (default), the web proxy will include a Via header in requests and replies as required by RFC2616.
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - Select what to do with X-Forwarded-For header. If set to: "on", Squid will append your client's IP address in the HTTP requests it forwards. By default it looks like X-Forwarded-For: 192.1.2.3; If set to: "off", it will appear as X-Forwarded-For: unknown; "transparent", Squid will not alter the X-Fo
+  + Select what to do with X-Forwarded-For header. If set to: "on", the web proxy will append your client's IP address in the HTTP requests it forwards. By default it looks like X-Forwarded-For: 192.1.2.3; If set to: "off", it will appear as X-Forwarded-For: unknown; "transparent", the web proxy will no
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - Suppress Squid version string info in HTTP headers and HTML error pages.
+  + Suppress the web proxy version string info in HTTP headers and HTML error pages.
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - Select what to do with URI that contain whitespaces. The current Squid implementation of encode and chop violates RFC2616 by not using a 301 redirect after altering the URL.
+  + Select what to do with URI that contain whitespaces. The current web proxy implementation of encode and chop violates RFC2616 by not using a 301 redirect after altering the URL.
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - Toggles the Squid pinger service. This service is used in the selection of the best parent proxy.
+  + Toggles the web proxy pinger service. This service is used in the selection of the best parent proxy.
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - Prevents Squid from reading/writing to disk if the operation exceeds the specified timelimit in milliseconds (default 0 = disable when left empty).
+  + Prevents the web proxy from reading/writing to disk if the operation exceeds the specified timelimit in milliseconds (default 0 = disable when left empty).
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - Number of squid workers
+  + Number of Web Proxy workers
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - Start N main Squid process daemons (i.e., SMP mode). Requires Restart.
+  + Start N main web proxy process daemons (i.e., SMP mode). Requires Restart.
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - Enable or disable the squid SNMP Agent.
+  + Enable or disable the web proxy SNMP Agent.
+/usr/plugins/www/squid/src/opnsense/mvc/app/controllers/OPNsense/Proxy/forms/main.xml
+  - The port number where Squid listens for SNMP requests. To enable SNMP support set this to a suitable port number. Port number 3401 is often used for the Squid SNMP agent.
+  + The port number where the web proxy listens for SNMP requests. To enable SNMP support set this to a suitable port number. Port number 3401 is often used for the web proxy SNMP agent.
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/views/OPNsense/CICAP/general.volt
+  - No ClamAV plugin found, please install via System > Firmware > Plugins.
+  + No antivirus plugin found, please install via System > Firmware > Plugins.
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/models/OPNsense/CICAP/General.xml
+  - c-icap configuration
+  + Web Content Scanning configuration
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/models/OPNsense/CICAP/Menu/Menu.xml
+  - C-ICAP
+  + Web Content Scanning
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/models/OPNsense/CICAP/ACL/ACL.xml
+  - Services: C-ICAP
+  + Services: Web Content Scanning
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/general.xml
+  - Enable c-icap service
+  + Enable Web Content Scanning
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/general.xml
+  - This will activate the c-icap service.
+  + This will activate the web content scanner.
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/general.xml
+  - If the number of the available threads is less than number, the c-icap server starts a new child.
+  + If the number of the available threads is less than number, the web content scanner starts a new child.
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/general.xml
+  - If the number of the available threads is more than number then the c-icap server kills a child.
+  + If the number of the available threads is more than number then the web content scanner kills a child.
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/general.xml
+  - Network address that the c-icap server uses to listen to requests.
+  + Network address that the web content scanner uses to listen to requests.
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/general.xml
+  - Use c-icap with local squid
+  + Use Web Content Scanning with local Web Proxy
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/general.xml
+  - This will allow to take settings user name from local squid
+  + This will allow to take settings user name from the local web proxy
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/antivirus.xml
+  - Enable ClamAV
+  + Enable Antivirus
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/antivirus.xml
+  - This will activate ClamAV
+  + This will activate Antivirus
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/antivirus.xml
+  - The percentage of data that can be sent by the c-icap server before receiving the complete body of a request. This feature in conjuction with the folowing can be useful because if the download of the object takes a lot of time the connection of web client to proxy can be expired.
+  + The percentage of data that can be sent by the web content scanner before receiving the complete body of a request. This feature in conjuction with the folowing can be useful because if the download of the object takes a lot of time the connection of web client to proxy can be expired.
+/usr/plugins/www/c-icap/src/opnsense/mvc/app/controllers/OPNsense/CICAP/forms/antivirus.xml
+  - Only if the object is bigger than size then the percentage of data which defined by SendPercentData sent by the c-icap server before receiving the complete body of request.
+  + Only if the object is bigger than size then the percentage of data which defined by SendPercentData sent by the web content scanner before receiving the complete body of request.
+/usr/plugins/www/c-icap/src/etc/inc/plugins.inc.d/cicap.inc
+  - C-ICAP server
+  + Web Content Scanning
+/usr/plugins/www/OPNProxy/src/opnsense/mvc/app/models/Deciso/Proxy/Menu/Menu.xml
+  - <SquidWebProxy> (menu entry)
+  + Web Proxy
+/usr/plugins/emulators/qemu-guest-agent/src/etc/inc/plugins.inc.d/qemuguestagent.inc
+  - QEMU Guest Agent
+  + Virtualisation Guest Agent
+/usr/plugins/emulators/qemu-guest-agent/src/etc/inc/plugins.inc.d/qemuguestagent.inc
+  - QEMU Guest Agent
+  + Virtualisation Guest Agent
+/usr/plugins/emulators/qemu-guest-agent/src/opnsense/mvc/app/controllers/OPNsense/QemuGuestAgent/forms/general.xml
+  - Enable the QEMU guest agent service.
+  + Enable the virtualisation guest agent service.
+/usr/plugins/emulators/qemu-guest-agent/src/opnsense/mvc/app/models/OPNsense/QemuGuestAgent/QemuGuestAgent.xml
+  - QEMU Guest Agent for OPNsense
+  + Virtualisation Guest Agent for OPNsense
+/usr/plugins/emulators/qemu-guest-agent/src/opnsense/mvc/app/models/OPNsense/QemuGuestAgent/ACL/ACL.xml
+  - Services: QEMU Guest Agent
+  + Services: Virtualisation Guest Agent
+/usr/plugins/emulators/qemu-guest-agent/src/opnsense/mvc/app/models/OPNsense/QemuGuestAgent/Menu/Menu.xml
+  - QEMU Guest Agent
+  + Virtualisation Guest Agent

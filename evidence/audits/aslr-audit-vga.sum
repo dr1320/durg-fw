@@ -1,0 +1,9 @@
+DURG-FW ASLR / exploit-mitigation audit (kit 2026-11-16.46)
+Tree: /usr/obj/usr/tools/config/26.7/amd64/work
+
+Programs checked : 1276   GOOD 1011  PARTIAL 4  WEAK 261
+PIE 1015/1276   RELRO 1272/1276   BIND_NOW 1070/1276   NX stack 1276/1276   stack protector 1141/1276
+Exposed programs : 36 found, 0 not GOOD
+
+Note: this reads file headers only. It does not prove that the kernel has ASLR switched on
+(sysctl kern.elf64.aslr.enable / kern.elf64.aslr.pie_enable); durg-verify.sh --runtime checks that.

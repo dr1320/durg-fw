@@ -1,0 +1,83 @@
+<form>
+    <field>
+        <id>schedule.enabled</id>
+        <label>Scheduled report</label>
+        <type>checkbox</type>
+        <help>Make the Security report automatically. Every scheduled report is kept in the report archive (newest 30), with its fingerprint in the system log; DURG-CMS collects the archived reports of an enrolled unit.</help>
+    </field>
+    <field>
+        <id>schedule.frequency</id>
+        <label>Frequency</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>schedule.hour</id>
+        <label>Hour (local time)</label>
+        <type>text</type>
+        <help>0-23. A weekly report is made on Monday at this hour.</help>
+    </field>
+    <field>
+        <id>schedule.period</id>
+        <label>Period</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>schedule.syslog</id>
+        <label>Send to log destinations</label>
+        <type>checkbox</type>
+        <help>Write the key figures and the fingerprint as one line to the system log; remote log destinations (TLS ones included) receive it.</help>
+    </field>
+    <field>
+        <id>schedule.email</id>
+        <label>Send by e-mail</label>
+        <type>checkbox</type>
+        <help>Send the report (JSON attached, key figures and fingerprint in the text) through the mail server below.</help>
+    </field>
+    <field>
+        <id>schedule.email_to</id>
+        <label>Recipients</label>
+        <type>select_multiple</type>
+        <style>tokenize</style>
+        <allownew>true</allownew>
+        <help>One or more addresses, separated by commas.</help>
+    </field>
+    <field>
+        <id>schedule.email_from</id>
+        <label>Sender</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>schedule.smtp_host</id>
+        <label>Mail server</label>
+        <type>text</type>
+        <help>Any provider or your own mail server (use "Provider" above to fill in a known one). The server certificate is verified; plain (unencrypted) SMTP is not offered.</help>
+    </field>
+    <field>
+        <id>schedule.smtp_port</id>
+        <label>Port</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>schedule.smtp_security</id>
+        <label>Encryption</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>schedule.smtp_user</id>
+        <label>User name</label>
+        <type>text</type>
+        <help>Leave empty when the server needs no login. Most providers need the full e-mail address here.</help>
+    </field>
+    <field>
+        <id>schedule.smtp_password</id>
+        <label>Password</label>
+        <type>password</type>
+        <help>For providers with two-step sign-in (e.g. Gmail, Outlook.com, Yahoo, Zoho) use an app password made in the account's security settings. Stored in the configuration; never shown again.</help>
+    </field>
+    <field>
+        <id>schedule.retry_hours</id>
+        <label>Retry for (hours)</label>
+        <type>text</type>
+        <help>A report that cannot be sent (mail server down or unreachable) is kept in the outbox and sent again every hour, until the mail server takes it or this time is over. 0 = no retry.</help>
+    </field>
+</form>

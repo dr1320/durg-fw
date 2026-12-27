@@ -1,0 +1,9 @@
+DURG-FW vulnerable-package report - image serial - 2026-12-12 18:02 UTC
+Database: /var/db/pkg/vuln.xml
+python313-3.13.15 is vulnerable:
+  Python -- poplib module, when passed a user-controlled command, can have additional commands injected using newlines
+  CVE: CVE-2025-15367
+  WWW: https://vuxml.FreeBSD.org/freebsd/6d3488ae-2e0f-11f1-88c7-00a098b42aeb.html
+
+1 problem(s) in 1 package(s) found.
+RESULT: 1 vulnerable package(s)

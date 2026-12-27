@@ -1,0 +1,83 @@
+DURG-FW 26.7.4_143 (4.0.43) - AI module (os-durg-ai 0.4.3) - summary for review
+=============================================================================
+
+Purpose: helps the administrator understand alerts, spot unusual network behaviour, write firewall rules
+and keep the configuration hardened. It advises; it never acts on its own.
+
+Where it runs: entirely on the firewall. A local language model runs in an isolated jail (read-only
+libraries, CPU and memory limits, reached only through a local socket). No traffic data, logs or prompts
+leave the unit. Model packs are accepted only if signed with the DURG model-signing key (public key in
+the image; private key kept offline).
+
+Functions
+---------
+1. Alert triage       Groups and scores intrusion-detection alerts; the model explains the top groups
+                      in plain English or Hindi. May PROPOSE a time-limited IP block (1-720 hours).
+2. Anomaly detection  Deterministic detectors for beaconing (command-and-control), unusual uploads
+                      (exfiltration), DNS tunnelling, internal scans/sweeps and new TLS fingerprints,
+                      plus a behaviour model (Isolation Forest + robust z-score) that learns normal
+                      traffic of each host over 30 days. Only beaconing may PROPOSE blocking the
+                      external destination.
+3. Rule assistant     Turns a plain-language request into a firewall rule draft. The model's output is
+                      forced into a fixed JSON schema and checked by a strict validator (closed lists,
+                      existing interfaces and aliases only). The rule is created DISABLED; an
+                      administrator reviews and enables it.
+4. Configuration      About 24 nightly read-only checks against the DURG-FW baseline: SSH and GUI
+   audit              exposure, TOTP use, factory default password still set, admin and API accounts,
+                      remote syslog over TLS, NTP sources, IDS mode, SNMP community, WAN pass rules,
+                      risky port forwards. Findings close by themselves once fixed.
+
+Security controls
+-----------------
+- The model explains, it never decides. Every action comes from tested deterministic code or the rule
+  validator; free model text only fills an "explanation" field.
+- Only three bounded action types exist: time-limited IP block (capped; never protected networks),
+  disabled rule draft, and promotion of a re-trained behaviour model (changes detection only, not traffic).
+- Nothing changes without approval. Approval is a separate privilege (read-only role vs admin role);
+  before applying, the action is re-validated against the current configuration. Every approval and
+  rejection is logged to the auth log and forwarded to the TLS syslog collector.
+- Prompt injection is contained: attacker-influenced text (signature names, DNS names, SNI, User-Agents)
+  is marked as data and escaped; model output can never carry an action. The GUI shows all such text
+  escaped, never as HTML.
+- Model poisoning guards: flagged hosts are not trained on; no host may exceed 20 % of training rows;
+  each day weighs equally; the top 1 % outliers are trimmed; a re-trained model must still detect
+  incidents an administrator confirmed ("canaries"), or it is rejected. Models are pinned by SHA-256
+  and tampered files are ignored; the last 5 versions are kept for roll-back.
+- Data kept on the unit (/var/db/durg-ai) contains internal IP addresses and is handled like logs.
+
+Operating modes: Off / View only / Suggest. Recommended: View only for 2-4 weeks while the baseline
+learns, then Suggest.
+
+Test results on build 124 (2026-11-30)
+--------------------------------------
+- AI jail and local model run; services start at boot.
+- Rule assistant: 4 of 4 drafts produced, about 10 s each, all validated and created disabled.
+- Unit tests: 49 plugin tests pass.
+- Known limits (caught at review, as drafts are disabled): an "allow ... only" request can be drafted
+  as a block rule; a request to block GUI access gives a draft broader than asked.
+- Flaw K1 of 26.7.4_128 (jail /dev showed all host devices, case AI-08) is corrected in os-durg-ai 0.4.2
+  (service.sh loads the default devfs rulesets before creating the jail), shipped since 26.7.4_129.
+
+Test results on build 135 (2026-12-06, report DURG-FW-TR-135-01)
+-----------------------------------------------------------------
+- AI-01..08 PASS on the unit upgraded to 135: jail with resource limits and no network; rule assistant
+  102 of 103 requests correct with the intent check (70 for the model alone), 29.4 s per draft, drafts
+  created disabled; triage, audit, GUI; model pinned by SHA-256; jail /dev 9 entries (AI-08).
+
+Test results on build 143 (12-13 December 2026, image verification)
+-------------------------------------------------------------------
+- Image verification of 143 (699 passed, 0 failed, 1 expected warning): AI assistant checks pass -
+  model-signing public key pinned (no private key), local model server installed, CPU backends for any
+  x86-64 and for AVX2 (best one chosen at start), language model pack signed by the pinned key,
+  functional model name only, own top-level AI menu with an Overview page, page buttons show model
+  text as text only, built-in chat template used for constrained drafts, rule test set has 100 or
+  more requests. The image verification notes the intent check is not run there (it runs on a unit).
+- No AI plugin change is listed for kit 143; os-durg-ai 0.4.3 is the version in 142 and in 143.
+- The HA tests on 143 ran with the AI assistant switched off (minimal service profile, HA-12 INFO),
+  so they are not AI function tests.
+- Runtime AI tests on 143: [FILL: runtime AI test results on build 143 (date, report, counts and
+  timings) - no AI-01..08 result for 143 is in the sources for this summary, and TR-143-01 lists no
+  AI case]
+
+Source: 01-product-source (plugins/security/durg-ai), also 02-build-source-export/kit/os-durg-ai.
+Details: os-durg-ai/README.md in that folder.

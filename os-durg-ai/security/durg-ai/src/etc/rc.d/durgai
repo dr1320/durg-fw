@@ -1,0 +1,25 @@
+#!/bin/sh
+#
+# PROVIDE: durgai
+# REQUIRE: LOGIN suricata
+# KEYWORD: shutdown
+#
+# DURG AI assistant (os-durg-ai). Enabled by /etc/rc.conf.d/durgai, which the
+# plugin template writes from Services: DURG AI: Settings.
+
+. /etc/rc.subr
+
+name="durgai"
+rcvar="durgai_enable"
+start_cmd="durgai_start"
+stop_cmd="durgai_stop"
+status_cmd="durgai_status"
+
+durgai_start()  { /usr/local/opnsense/scripts/durgai/service.sh start; }
+durgai_stop()   { /usr/local/opnsense/scripts/durgai/service.sh stop; }
+durgai_status() { /usr/local/opnsense/scripts/durgai/service.sh status; }
+
+load_rc_config $name
+: ${durgai_enable:="NO"}
+
+run_rc_command "$1"

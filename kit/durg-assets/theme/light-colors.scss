@@ -1,0 +1,22 @@
+// DURG-FW light theme palette (replaces themes/<theme>/assets/stylesheets/config/colors.scss).
+// Brand: navy #0B2D5B, blue #1A5FE0 (links and primary buttons), orange #FF8A00 (accent only).
+// Contrast: text on page 15.6:1, blue on white 5.6:1, white on blue 5.6:1, navy on white 13.6:1.
+// Orange has only 2.4:1 on white, so it is used for lines and markers, never for text.
+$colors: (
+  brand-primary: #1A5FE0,
+  content-background: #F2F5FA,
+  body-background: #FFFFFF,
+  navbar-default-color: #0B2D5B,
+  page-content-head-background: #E9EEF7,
+  page-foot-background: #E9EEF7,
+  table-bg-accent: #F5F8FC,
+  login-modal-head-background: #FFFFFF,
+  navbar-default-bg: #FFFFFF,
+  list-group-link-color: #0B2D5B,
+  text-color: #1B2432,
+  border-default: #D5DDEA,
+  dashboard-widget-error: #721C24,
+  border-highlight: #7A8AA3,
+  chip-background: #0B2D5B,
+  chip-text: #FFFFFF,
+);

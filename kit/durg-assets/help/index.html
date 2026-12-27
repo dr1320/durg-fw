@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="durg-help" content="1">
+<title>DURG-FW Manual</title>
+<style>
+	body { margin: 0; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #1F2937; background: #E5E7EB; line-height: 1.55; }
+	header { background: #0B2D5B; color: #FFFFFF; padding: 28px 5vw; }
+	header h1 { margin: 0; font-size: 30px; }
+	header p { margin: 6px 0 0; color: #FF8A00; font-weight: 600; }
+	nav { background: #FFFFFF; padding: 12px 5vw; border-bottom: 1px solid #D1D5DB; }
+	nav a { color: #1E6FFF; margin-right: 14px; text-decoration: none; white-space: nowrap; }
+	main { max-width: 960px; margin: 24px auto; padding: 0 5vw 40px; }
+	section { background: #FFFFFF; border-radius: 10px; padding: 18px 24px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(11, 45, 91, 0.08); }
+	h2 { color: #0B2D5B; margin-top: 0; font-size: 21px; }
+	code { background: #F3F4F6; padding: 1px 5px; border-radius: 4px; }
+	.note { border-left: 4px solid #FF8A00; padding-left: 12px; }
+</style>
+</head>
+<body>
+<header>
+	<h1>DURG-FW Manual</h1>
+	<p>Next-Generation Firewall</p>
+</header>
+<nav>
+	<a href="#start">First steps</a>
+	<a href="#interfaces">Interfaces</a>
+	<a href="#firewall">Firewall and NAT</a>
+	<a href="#vpn">VPN</a>
+	<a href="#services">DNS and DHCP</a>
+	<a href="#ha">High availability</a>
+	<a href="#updates">Updates and recovery</a>
+	<a href="#security">Security baseline</a>
+	<a href="#dpi">Application control</a>
+	<a href="#troubleshooting">Troubleshooting</a>
+	<a href="#legal">Legal notices</a>
+</nav>
+<main>
+	<p class="note">This manual is stored on the firewall itself and works without internet access.
+	Your organisation can replace it with its own documentation (build kit: <code>durg-assets/help/</code>).</p>
+
+	<section id="start">
+		<h2>First steps</h2>
+		<p>After installation the web GUI is reachable on the LAN address (default <code>192.168.1.1</code>) over HTTPS.
+		Change the root password first, then run the setup wizard from the Appliance Management menu to set the host name, DNS servers, WAN and LAN.</p>
+		<p>The console menu on the local or serial console offers interface assignment, the LAN address, a shell, reboot and restoring a configuration backup.</p>
+	</section>
+
+	<section id="interfaces">
+		<h2>Interfaces</h2>
+		<p>Assign network ports under Network Interfaces: Assignments. VLAN, LAGG and bridge devices are created under the Network Interfaces menu first and then assigned like a physical port.
+		Every assigned interface must be enabled and given an address before rules can use it.</p>
+	</section>
+
+	<section id="firewall">
+		<h2>Firewall and NAT</h2>
+		<p>Rules are evaluated per interface on inbound traffic; the first matching rule wins unless a rule is set not to be final.
+		Use Security Policies: Aliases to group hosts, networks and ports, and Security Policies: NAT for port forwarding, outbound NAT and one-to-one mappings.
+		The live log under Security Policies: Log Files shows which rule passed or blocked a connection.</p>
+		<p>The WAN interface blocks private and bogon networks by default. An anti-lockout rule keeps the web GUI reachable from LAN.</p>
+	</section>
+
+	<section id="vpn">
+		<h2>VPN</h2>
+		<p>IPsec, OpenVPN and WireGuard are configured under the Secure Tunnels (VPN) menu. Remember to add firewall rules on the VPN interface or group
+		for traffic arriving through a tunnel, and on WAN for the tunnel itself when the wizard does not create them.</p>
+	</section>
+
+	<section id="services">
+		<h2>DNS and DHCP</h2>
+		<p>Unbound DNS resolves names for the local networks. Dnsmasq provides DHCP and router advertisements on LAN by default; Kea DHCP is available as an alternative.
+		Static assignments and host overrides are configured in the same services.</p>
+	</section>
+
+	<section id="ha">
+		<h2>High availability</h2>
+		<p>Two firewalls form a pair with CARP virtual addresses (Network Interfaces: Virtual IPs) and state synchronisation over a dedicated link.
+		Configure synchronisation under Appliance Management: High Availability on the primary node and test a failover before production use.</p>
+	</section>
+
+	<section id="updates">
+		<h2>Updates and recovery</h2>
+		<p>Appliance Management: Firmware checks for and installs signed updates from your organisation's update mirror. Kernel and base updates need a reboot.</p>
+		<ul>
+			<li>The previous kernel is kept as <code>/boot/kernel.old</code> and can be selected in the boot menu.</li>
+			<li>Configuration history and backups are under Appliance Management: Configuration.</li>
+			<li>On ZFS installations a snapshot taken before an update can be restored.</li>
+		</ul>
+	</section>
+
+	<section id="security">
+		<h2>Security baseline</h2>
+		<p>At every boot DURG-FW hides other users' processes from unprivileged accounts, enables address space layout randomisation,
+		disables user core dumps and stops sending or accepting ICMP redirects. Settings made under Appliance Management: Settings: Tunables take precedence.</p>
+	</section>
+
+	<section id="dpi">
+		<h2>Application control (deep packet inspection)</h2>
+		<p>Traffic inspection runs in Suricata under Infrastructure Services: Intrusion Detection. The DURG-FW ruleset
+		<code>durg/app-control</code> recognises applications such as streaming, social media, messaging,
+		remote access and VPN services by the server names they announce and by their DNS lookups.</p>
+		<ul>
+			<li>Enable the ruleset on the Download tab and download it; at first its rules only log.</li>
+			<li>To block, switch on IPS mode (network cards with netmap support, hardware offloading off under
+			Network Interfaces: Settings) and add a Policy with the action Drop for the ruleset. The rule metadata
+			<code>durg_category</code> and <code>durg_app</code> narrow it to categories or single applications.</li>
+			<li>Also block the categories <code>encrypted-dns</code> and <code>protocol</code> (QUIC): applications that
+			use DNS over HTTPS or Encrypted Client Hello are otherwise not seen by name.</li>
+		</ul>
+		<p>Inform users before their traffic is inspected, and check the legal requirements that apply to your organisation.</p>
+		<!-- durg-ndpi-credits -->
+	</section>
+
+	<section id="troubleshooting">
+		<h2>Troubleshooting</h2>
+		<p>Start with the logs of the affected service and the firewall live log. The crash reporter page shows details of software errors;
+		whether reports are sent, and where to, is decided by your organisation when the firmware is built.</p>
+	</section>
+
+	<section id="legal">
+		<h2>Legal notices</h2>
+		<p>Licences and copyright notices of the open-source components are in <code>/usr/local/opnsense/legal/LEGAL-NOTICES.txt</code> on this firewall.</p>
+	</section>
+</main>
+</body>
+</html>

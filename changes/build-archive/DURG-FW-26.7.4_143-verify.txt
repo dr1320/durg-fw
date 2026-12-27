@@ -1,0 +1,816 @@
+DURG-FW verification - Sat Dec 12 23:41:05 IST 2026
+Target : /usr/local/opnsense/build/26.7/amd64/images/DURG-FW-202612122325-dvd-amd64.iso
+Expect : product DURG-FW, core durg-fw, kernel DURGFW, repository (not checked)
+
+== Boot menu (BIOS and UEFI share it) ==
+PASS  loader.conf selects brand durgfw
+PASS  loader.conf selects logo durgfw
+PASS  boot menu title "DURG-FW Next-Generation Firewall"
+PASS  artwork /boot/lua/gfx-durgfw.lua
+PASS  boot image /boot/images/durgfw-brand.png is a PNG
+
+== Kit 142: GUI libraries and agentic-attack signatures ==
+PASS  GUI: Bootstrap 3.4.1 carries the CVE-2024-6484/6485 and CVE-2025-1647 backports
+PASS  GUI: moment is 2.30 or later (CVE-2022-24785, CVE-2022-31129)
+PASS  IDS: agentic-attack rules (ThreatDefence v2.16.0): alert rules only, Low-confidence rules off
+PASS  IDS: the agentic-attack rule set is listed in the rule manager (threatdefence-agentic.xml)
+
+== Kernel and loader ==
+PASS  /boot/kernel/kernel has ident DURGFW
+PASS  kernel banner shows "DURG-FW Next-Generation Firewall"
+PASS  kernel banner has no FreeBSD trademark line
+PASS  /boot/loader.efi identifies itself as DURG-FW/<arch>
+PASS  /boot/loader identifies itself as DURG-FW/<arch>
+
+== Firmware identity ==
+PASS  product name DURG-FW
+PASS  core package durg-fw
+PASS  legal notices /usr/local/durgfw/legal/LEGAL-NOTICES.txt
+PASS  repository URL points to pkg.durg-fw.in
+
+== Console banner ==
+PASS  console banner /usr/local/durgfw/service/templates/DurgFW/Auth/motd has no upstream links
+PASS  console banner /usr/local/durgfw/service/templates/DurgFW/Auth/motd does not name O[P]Nsense
+PASS  console banner greets with "Hello, this is DURG-FW" (no version)
+
+== Web GUI menu and links ==
+PASS  Help menu opens the local manual /durg/help/index.html
+PASS  no Help entry points to an external web site
+PASS  no License menu entry
+PASS  no durg.internal link in the product files
+PASS  local manual /durg/help/index.html is installed
+PASS  pages and forms link no upstream documentation, forum or website
+
+== Login page (brand board) ==
+PASS  login.css uses the brand colours #0B2D5B #1E6FFF #FF8A00 #E5E7EB
+PASS  login.css styles the brand panel
+PASS  login page loads /durg/login.css
+PASS  login page carries the brand panel
+PASS  brand panel logo /durg/login-logo.svg
+
+== Crash reporter ==
+PASS  collector set to (empty: sending disabled)
+PASS  crash reporter posts to DURG_CRASH_COLLECTOR
+PASS  no reference to the upstream crash server
+
+== Installer ==
+PASS  installer files contain no user-visible O[P]Nsense text (45 file(s))
+PASS  installer sets the product name for every bsdinstall screen (/usr/libexec/bsdinstall/durgfw)
+
+== User-visible O[P]Nsense words in product files ==
+PASS  no program code changed by the string replacement
+PASS  no user-visible O[P]Nsense words in 3208 product file(s)
+PASS  HA sync compatibility labels do not show O[P]Nsense
+PASS  HA sync compatibility labels rebranded to DURG-FW
+PASS  window-title fallback does not default to O[P]Nsense
+
+== Deep packet inspection (Suricata) ==
+PASS  ruleset durg/app-control registered (https://pkg.durg-fw.in/rules/durg-appcontrol.rules)
+PASS  ruleset URL is https://pkg.durg-fw.in/rules/
+PASS  Suricata 8.0.7 (minimum 8.0.7)
+
+== Firmware page, IDS rulesets and dashboard ==
+PASS  base and kernel sets listed in repository DURG-FW
+PASS  plugins from DURG-FW get their support tier
+PASS  no third-party warning for DURG-FW plugins
+PASS  package names and comments shown with the product name
+PASS  Firmware menu lists only Plugins and Packages
+PASS  Firmware page has no Status, Settings or Changelog tab
+PASS  Firmware page opens on Plugins
+PASS  firmware settings (mirror) cannot be changed through the API
+PASS  firmware API refuses update check, update and upgrade
+PASS  Firmware page has no Update/Upgrade buttons
+PASS  Firmware page starts no update check from #checkupdate
+PASS  dashboard System Information has no Updates link
+PASS  web GUI certificate subject /C=IN/ST=Delhi/L=New Delhi/O=DURG NGFW/
+PASS  web GUI certificate no longer names Middelharnis (NL)
+PASS  System: Trust certificates default to country IN
+PASS  IDS App-detect rulesets listed as DURG-FW-App-detect
+PASS  boot firmware label is DURG-FW
+PASS  boot firmware label no longer O[P]Nsense
+PASS  theme DURGFW present
+PASS  theme o[p]nsense removed
+PASS  theme DURGFW-dark present
+PASS  theme o[p]nsense-dark removed
+PASS  theme DURGFW-auto present
+PASS  theme o[p]nsense-auto removed
+PASS  theme CSS no longer points at themes/o[p]nsense
+PASS  dashboard fetches no feed from o[p]nsense.org
+PASS  package repositories name no o[p]nsense.org mirror
+
+== Physical access (boot and console) ==
+PASS  console menu prompt has an idle timeout (read -t 900s)
+PASS  boot cannot be interrupted (autoboot_delay="-1")
+PASS  boot menu disabled (beastie_disable="YES")
+PASS  kernel boot output muted (boot_mute="YES")
+PASS  single-user mode asks for the root password (console insecure in /etc/ttys)
+PASS  root can still log in to the console menu (ttyv0 secure)
+PASS  boot-time /etc/ttys template (rc.subr.d/recover) keeps the console insecure
+PASS  boot-time master.passwd template (rc.subr.d/recover) has no toor
+
+== Web GUI hardening ==
+PASS  lighttpd sends no server signature (server.tag empty)
+PASS  lighttpd configuration sets X-Content-Type-Options
+PASS  lighttpd configuration sets X-Frame-Options
+PASS  lighttpd configuration sets Content-Security-Policy
+PASS  lighttpd configuration sets Referrer-Policy
+PASS  lighttpd configuration sets Permissions-Policy
+PASS  lighttpd forces the web GUI onto HTTPS (ignores a stored http protocol)
+PASS  lighttpd sets the web GUI protocol to https
+PASS  lighttpd keeps the HTTP->HTTPS redirect (disablehttpredirect unset)
+PASS  lighttpd TLS floor pinned to >= TLS 1.2 for custom cipher lists
+PASS  lighttpd no longer sets a TLS 1.0 floor (weak tlsminproto removed)
+PASS  lighttpd default TLS branch keeps MinProtocol TLSv1.2
+PASS  lighttpd never sets MinProtocol below TLS 1.2
+PASS  TLS policy intermediate is marked in the lighttpd configuration
+PASS  TLS policy: the server chooses the cipher (ServerPreference)
+PASS  TLS policy: a curve list is set (Groups)
+PASS  TLS policy: no CBC, 3DES, RC4 or SHA-1 suites are offered by the default branch
+PASS  lighttpd denies the WPAD/PAC file (/wpad.dat not served)
+PASS  lighttpd url.access-deny lists wpad.dat
+PASS  lighttpd url.access-deny still denies .inc / .core (list extended, not overridden)
+PASS  PHP hides its version (expose_php = Off)
+PASS  PHP session cookies are HttpOnly
+
+== Proxy WPAD / PAC branding ==
+PASS  /usr/local/durgfw/service/templates/DurgFW/Proxy/wpad.dat PAC comment does not disclose O[P]Nsense
+PASS  /usr/local/durgfw/service/templates/DurgFW/Proxy/wpad.dat PAC comment rebranded to DURG-FW
+
+== GUI language (English only) ==
+PASS  get_locale_list() restricted to English (DURG-FW)
+
+== ASLR and exploit mitigations ==
+PASS  boot baseline sets kern.elf64.aslr.enable 1
+PASS  boot baseline sets kern.elf64.aslr.pie_enable 1
+PASS  boot baseline sets security.bsd.stack_guard_page 1
+PASS  boot baseline sets security.bsd.map_at_zero 0
+PASS  ASLR audit tool is shipped
+INFO  programs: 1276   GOOD 1011  PARTIAL 4  WEAK 261
+PASS  network-facing programs are all PIE + RELRO + BIND_NOW + NX (0 are not; run the tool for the list)
+
+== Language catalogs (English only) ==
+PASS  no non-English translation catalog is installed
+
+== Menu names (en_US gettext catalog) ==
+PASS  en_US catalog is installed
+PASS  catalog is a gettext .mo file (magic number)
+PASS  menu 'Lobby' is shown as 'Command Center'
+PASS  menu 'Reporting' is shown as 'Telemetry and Reports'
+PASS  menu 'System' is shown as 'Appliance Management'
+PASS  menu 'Interfaces' is shown as 'Network Interfaces'
+PASS  menu 'Firewall' is shown as 'Security Policies'
+PASS  menu 'Services' is shown as 'Infrastructure Services'
+PASS  menu 'VPN' is shown as 'Secure Tunnels (VPN)'
+PASS  menu 'Power' is shown as 'Power Control'
+
+== DURG-FW theme (colours, font) ==
+PASS  DURGFW: colour map holds the DURG-FW primary #1A5FE0
+PASS  DURGFW: main.scss imports the DURG-FW overlay once
+PASS  DURGFW: overlay file present
+PASS  DURGFW: main.css has no upstream brand colour (rebuilt)
+PASS  DURGFW: dashboard.css has no upstream brand colour (rebuilt)
+PASS  DURGFW: bootstrap-dialog.css has no upstream brand colour (rebuilt)
+PASS  DURGFW: durgfw-bootgrid.css has no upstream brand colour (rebuilt)
+PASS  DURGFW: durgfw-bootgrid.css has no upstream brand colour (rebuilt)
+PASS  DURGFW: main.css was compiled with the DURG-FW primary colour
+PASS  DURGFW: main.css carries the sidebar layout rules
+PASS  DURGFW: sidebar colour is 0B2D5B
+PASS  DURGFW: main.css carries at least 100 icon masks
+PASS  DURGFW: icons are inline data (no network fetch)
+PASS  icon licence installed
+PASS  DURGFW: main.css carries the breadcrumb and tab patterns
+PASS  DURGFW: main.css carries the Inter font rules
+PASS  DURGFW: Inter font path points at themes/DURGFW
+PASS  DURGFW-dark: colour map holds the DURG-FW primary #5B9BFF
+PASS  DURGFW-dark: main.scss imports the DURG-FW overlay once
+PASS  DURGFW-dark: overlay file present
+PASS  DURGFW-dark: main.css has no upstream brand colour (rebuilt)
+PASS  DURGFW-dark: dashboard.css has no upstream brand colour (rebuilt)
+PASS  DURGFW-dark: bootstrap-dialog.css has no upstream brand colour (rebuilt)
+PASS  DURGFW-dark: durgfw-bootgrid.css has no upstream brand colour (rebuilt)
+PASS  DURGFW-dark: durgfw-bootgrid.css has no upstream brand colour (rebuilt)
+PASS  DURGFW-dark: main.css was compiled with the DURG-FW primary colour
+PASS  DURGFW-dark: main.css carries the sidebar layout rules
+PASS  DURGFW-dark: sidebar colour is 07101D
+PASS  DURGFW-dark: main.css carries at least 100 icon masks
+PASS  DURGFW-dark: icons are inline data (no network fetch)
+PASS  DURGFW-dark: main.css carries the breadcrumb and tab patterns
+PASS  DURGFW-dark: main.css carries the Inter font rules
+PASS  DURGFW-dark: Inter font path points at themes/DURGFW
+PASS  breadcrumb block is in default.volt (once)
+PASS  default.volt: Volt if/endif and for/endfor are balanced
+PASS  font file Inter-Regular.woff installed
+PASS  font file Inter-SemiBold.woff installed
+PASS  font file Inter-Bold.woff installed
+PASS  font file LICENSE.Inter.txt installed
+PASS  font files are WOFF (magic wOFF)
+PASS  Inter credit is in LEGAL-NOTICES.txt
+
+== Upload surface: PHP and lighttpd settings ==
+PASS  PHP cgi.fix_pathinfo = 0 (php-cgi does not guess the script from a longer path)
+PASS  PHP file_uploads is On only with a small max_file_uploads (<= 10)
+PASS  PHP allow_url_fopen is off
+PASS  PHP expose_php is off
+PASS  PHP display_errors is off in the GUI php.ini (errors go to the PHP error log)
+PASS  lighttpd runs PHP only for .php files (fastcgi.server maps ".php" alone)
+PASS  lighttpd directory listing is not enabled
+PASS  lighttpd denies .inc and .core files (url.access-deny)
+
+== Web GUI input and redirect hardening ==
+PASS  GUI lighttpd request size limit is 25 MB (25600 kB)
+PASS  PHP upload_max_filesize is 25M
+PASS  PHP post_max_size is 25M
+PASS  captive portal API dispatcher request size limit is 25600 kB
+PASS  HTTP redirect target comes from durg_gui_redirect_host()
+PASS  HTTP redirect uses the fixed target
+PASS  HTTP redirect no longer builds the target from the Host header (%1)
+PASS  HTTP redirect no longer depends on a Host header being present
+PASS  HTTP redirect is temporary (302), not a cacheable 301
+PASS  captive portal custom template upload is disabled
+
+== Login page CAPTCHA ==
+PASS  login CAPTCHA validation injected (guards authenticate())
+PASS  login CAPTCHA field injected (challenge rendered)
+PASS  login CAPTCHA answer is single use (unset per attempt)
+PASS  login CAPTCHA compares with LoginCaptcha::check (hash_equals)
+PASS  login CAPTCHA image class is installed
+PASS  login CAPTCHA expires after 5 minutes
+PASS  login CAPTCHA break-glass file is read (durg-captcha off)
+PASS  login CAPTCHA does not send the username to the log unfiltered
+PASS  durg-captcha command is shipped (break-glass)
+
+== Strict API request bodies (mass assignment) ==
+PASS  base controller has the strict body check
+PASS  strict body is checked on add
+PASS  strict body is checked on set
+PASS  strict body is checked on the generic set action
+PASS  strict body covers uid, gid, scope and pwd_changed_at
+PASS  strict body is off by default for other controllers
+PASS  Auth/Api/UserController.php opts in to the strict body
+PASS  Auth/Api/GroupController.php opts in to the strict body
+PASS  Auth/Api/PrivController.php opts in to the strict body
+PASS  Core/Api/HasyncController.php opts in to the strict body
+
+== Upload guards (CSV import, logo sanitiser) ==
+PASS  CSV import checks size, encoding and program code
+PASS  CSV import size cap is 2048 kB
+PASS  CSV import checks rows and header columns
+PASS  logo sanitiser is installed
+PASS  logo upload is rebuilt by the sanitiser
+PASS  logo size cap is 512 kB
+PASS  import dialog has the 2048 kB size cap
+
+== Request guard: uploads and API bodies (web pages and API) ==
+PASS  upload guard class is installed
+PASS  API key calls pass the request guard
+PASS  GUI session calls pass the request guard
+PASS  unauthenticated GUI-session API calls get the uniform 401
+PASS  unknown API endpoints answer 401 without a login
+PASS  configuration restore uses the upload guard
+PASS  NTP leap file upload uses the upload guard
+PASS  logo upload checks the file name
+INFO  no PHP to run the upload guard self-test here (it runs with --runtime on a unit)
+
+== Web Proxy custom error-page template ==
+PASS  template upload is refused
+PASS  a stored template is never installed
+
+== Picture pipeline hardening (System > General) ==
+PASS  getpic Content-Type derived from real image bytes
+PASS  getpic served as attachment + nosniff
+PASS  getpic no longer trusts the stored filename extension
+PASS  getpic no longer serves an inline disposition
+PASS  upload validates genuine PNG/JPEG/GIF (magic bytes)
+PASS  upload uses getimagesizefromstring() for validation
+
+== Config restore upload hardening (System > Configuration > Backups) ==
+PASS  restore has the fail-closed validation gate
+PASS  restore enforces a single .xml extension
+PASS  restore rejects empty payloads
+PASS  restore enforces a size cap
+PASS  restore requires a well-formed <durgfw> root
+PASS  restore parses with LIBXML_NONET (no XXE)
+PASS  config-parse exception is logged, not swallowed
+
+== NTP leap-second upload hardening ==
+PASS  leap-file upload is validated before storage
+PASS  leap-file requires the NIST #@ expiry directive
+
+== Grid import dialog hardening (shared SimpleFileUploadDlg) ==
+PASS  import dialog rejects empty files / bad extensions
+PASS  import dialog enforces an extension allow-list
+
+== Cron job parameter validation ==
+PASS  cron parameters reject < > and control characters
+PASS  upstream permissive cron parameters mask is gone
+
+== Description field validation (base DescriptionField) ==
+PASS  DescriptionField rejects < > and control characters
+PASS  upstream permissive description regex is gone
+
+== Password page banner format string (CWE-134) ==
+PASS  banner uses a fixed format string
+PASS  client-controlled savemsg is no longer a printf format
+
+== Dashboard Live Log widget (stored XSS) ==
+PASS  log lines rendered as text, not HTML
+PASS  raw .html(entry.line) sink is gone
+
+== Bundled Bootstrap XSS defense (OWASP A06) ==
+PASS  bundled Bootstrap keeps the sanitize XSS defense (3.4.x EOL, no unpatched CVE)
+
+== Suricata JA4 fingerprints ==
+PASS  suricata.yaml template: eve tls event always logs ja4
+PASS  suricata.yaml template: JA4 computed for every TLS flow (ja4-fingerprints: yes)
+PASS  suricata.yaml template: no conditional ja4 line left
+
+== Default time servers (airgap) ==
+PASS  /usr/local/etc/config.xml names no upstream pool servers
+PASS  /usr/local/etc/config.xml marks no time server as pool (<ispool>)
+PASS  /usr/local/etc/config.xml prefers no time server by default (<prefer>)
+PASS  /usr/local/etc/config.xml sets no iburst on a time server
+PASS  /usr/local/etc/config.xml time source is the local clock (127.127.1.0, stratum 10)
+PASS  /usr/local/etc/config.xml console menu requires a login
+PASS  /usr/local/etc/config.xml web GUI idle timeout 20 min
+PASS  /usr/local/etc/config.xml CLI idle timeout 15 min (system.autologout)
+PASS  /usr/local/etc/config.xml default GUI language is en_US
+PASS  /usr/local/etc/config.xml default root password is not upstream's
+PASS  /usr/local/etc/config.xml default root hash is bcrypt
+PASS  /usr/local/etc/config.xml force-password-change: policy master switch set
+PASS  /usr/local/etc/config.xml password complexity policy set
+PASS  /usr/local/etc/config.xml password minimum length 12
+PASS  /usr/local/etc/config.xml default time zone Asia/Kolkata
+PASS  /usr/local/etc/config.xml.sample names no upstream pool servers
+PASS  /usr/local/etc/config.xml.sample marks no time server as pool (<ispool>)
+PASS  /usr/local/etc/config.xml.sample prefers no time server by default (<prefer>)
+PASS  /usr/local/etc/config.xml.sample sets no iburst on a time server
+PASS  /usr/local/etc/config.xml.sample time source is the local clock (127.127.1.0, stratum 10)
+PASS  /usr/local/etc/config.xml.sample console menu requires a login
+PASS  /usr/local/etc/config.xml.sample web GUI idle timeout 20 min
+PASS  /usr/local/etc/config.xml.sample CLI idle timeout 15 min (system.autologout)
+PASS  /usr/local/etc/config.xml.sample default GUI language is en_US
+PASS  /usr/local/etc/config.xml.sample default root password is not upstream's
+PASS  /usr/local/etc/config.xml.sample default root hash is bcrypt
+PASS  /usr/local/etc/config.xml.sample force-password-change: policy master switch set
+PASS  /usr/local/etc/config.xml.sample password complexity policy set
+PASS  /usr/local/etc/config.xml.sample password minimum length 12
+PASS  /usr/local/etc/config.xml.sample default time zone Asia/Kolkata
+PASS  ntpd poll limits 6..10 (2^N s)
+
+== Security baseline ==
+PASS  baseline hook installed and executable
+PASS  boot tunable security.bsd.allow_destructive_dtrace=0
+
+== Extended security hardening (kit .27) ==
+PASS  loader module_blacklist keeps FreeBSD's default list (drm ... amdgpu)
+PASS  loader never loads module linux
+PASS  loader never loads module linux64
+PASS  loader never loads module linux_common
+PASS  loader never loads module linprocfs
+PASS  loader never loads module linsysfs
+PASS  loader never loads module vmm
+PASS  loader never loads module nmdm
+PASS  loader never loads module sound
+PASS  loader never loads module ng_ubt
+PASS  loader never loads module ubt
+PASS  loader never loads module cuse
+PASS  anti-lockout rule reads the rate limit from the configuration (durg_mgmt_rate_params)
+PASS  anti-lockout rule registers the exempt sources (durg_mgmt_register_exempt)
+PASS  build default rate is 120/10
+PASS  a source over the limit goes to sshlockout (overload)
+PASS  filter rules for the allowed sources are generated (durg_mgmt_register_allowlist)
+PASS  the LAN (anti-lockout) interface is never restricted by the allow-list
+PASS  an empty allow-list never blocks anybody
+PASS  a scan window open for all sources suspends the allow-list
+PASS  durg-ratelimit enforce refuses an empty allow-list
+PASS  durg-ratelimit enforce refuses to lock out the administrator running it
+PASS  unconfirmed enforcement switches itself off (enforce confirm)
+PASS  sshlockout entries expire after 10 min
+PASS  durg-ratelimit tool is shipped
+PASS  durg-ratelimit command is executable
+PASS  durg-captcha command is executable
+PASS  durg-ratelimit has no unreplaced placeholders
+PASS  scan window maximum is 12 h
+PASS  scan windows must have an end (--for required)
+PASS  scan-window expiry is registered with configd as "durg ratelimit expire" (the cron command)
+PASS  scan-window expiry runs every minute (cron)
+PASS  sshd drop-in sets: MaxAuthTries 3
+PASS  sshd drop-in sets: LoginGraceTime 30
+PASS  sshd drop-in sets: AllowAgentForwarding no
+PASS  sshd drop-in sets: AllowTcpForwarding local
+PASS  sshd drop-in sets: PermitEmptyPasswords no
+PASS  sshd drop-in sets: LogLevel VERBOSE
+PASS  sshd drop-in MACs list names no SHA-1 / MD5 / umac-64 MAC (Nessus 153588)
+PASS  config.xml.sample is well-formed XML after all seeds
+PASS  Unbound hideidentity + hideversion seeded (Nessus 35371/72779)
+PASS  daily integrity check is scheduled (cron)
+PASS  no plugin service is enabled in the shipped configuration
+PASS  least privilege: no API keys in the shipped configuration
+PASS  least privilege: SSH is not enabled by default
+PASS  least privilege: no SSH password or root login by default
+PASS  least privilege: SSH lockout, rate-limit and anti-lockout rules not disabled
+PASS  least privilege: no SNMP daemon configured
+PASS  audit hook installed and executable
+PASS  audit hook never halts the machine (policy cnt)
+PASS  the base system has the audit tools (auditd, audit_control)
+PASS  integrity tool installed and executable
+PASS  integrity tool is registered with configd as "durg integrity check" (the cron command)
+PASS  integrity check runs at boot
+PASS  cryptographic self-test program installed
+PASS  self-tests run at boot before any service (rc.syshook.d/early/02-durg-selftest)
+PASS  self-test boot hook powers the unit off on a failure
+PASS  self-tests can be run on demand (configd "durg selftest")
+PASS  self-test program ships no private key
+PASS  TLS log destinations get a per-destination trust directory (server CA + CRL)
+PASS  syslog-ng uses the per-destination trust directory for CA and CRL
+PASS  revocation check is required by default for TLS log destinations
+PASS  a CRL change reconfigures syslog
+PASS  firmware pack store: sets of completed updates are pruned (fwupdate-apply.sh --prune)
+PASS  firmware pack store is pruned at every boot (rc.syshook.d/start/93-durg-fwprune)
+PASS  HA: pfsync bulk update is completed after boot (K13; 96-durg-pfsyncwatch, pfsync-watch.sh)
+PASS  support: diagnostics bundle without secrets (durg-diag: redacted configuration, leak check)
+PASS  TPM 2.0 check at boot (01-durg-tpm, tpm-status.py; kit 143)
+PASS  factory reset key destruction program installed (durg-keywipe)
+PASS  factory reset runs durg-keywipe before /conf is wiped
+PASS  FreeRADIUS certificates are made per unit (rc.syshook.d/early/28-durg-unitcerts)
+PASS  entropy source health tests switched on at boot (kern.random.nist_healthtest_enabled)
+
+== Web asset names: nothing the browser receives is named after O[P]Nsense ==
+PASS  no served script or stylesheet is named after O[P]Nsense
+PASS  no page, script or stylesheet uses the upstream asset names, ids or classes
+PASS  renamed asset present: /ui/js/durgfw.js
+PASS  renamed asset present: /ui/js/durgfw_ui.js
+PASS  renamed asset present: /ui/js/durgfw_bootgrid.js
+PASS  renamed asset present: /ui/js/durgfw_theme.js
+PASS  renamed asset present: /ui/css/durgfw-bootgrid.css
+PASS  renamed asset present: /javascript/durgfw_legacy.js
+
+== Library versions: the served JavaScript and CSS libraries do not announce their version ==
+PASS  no served script or stylesheet announces a library version (banner or VERSION constant)
+PASS  no jQuery file name carries a version
+PASS  no source map is served
+PASS  jQuery served as /ui/js/jquery.min.js
+PASS  bootstrap.min.js keeps its copyright line
+
+== Service versions: network services do not announce their software version ==
+PASS  SSH banner carries no version (no OpenSSH_x.y, HPN tag or FreeBSD-openssh-portable addendum)
+PASS  sshd drop-in sets VersionAddendum none
+PASS  captive portal web server sends no Server name
+PASS  proxy: version string suppressed by default
+PASS  proxy: no Via header by default
+PASS  SNMP: sysDescr set (no OS version)
+PASS  LLDP: system description set (no OS version)
+PASS  Unbound: hide-version always (version.bind)
+PASS  Unbound: hide-identity always (id.server)
+PASS  Dnsmasq: no-ident always
+PASS  ntpd: noquery always (no ntpd version over ntpq)
+PASS  GUI asset tags differ per unit (login page does not name the release)
+PASS  c-icap: no version in the Server/Service/Via headers
+PASS  c-icap: virus page names no engine version
+
+== Signature bundle: Suricata rules and ClamAV databases (kit .28) ==
+PASS  bundle record present: 2026-12-12T17:00:35Z
+PASS  the record names the bundled Suricata rule files
+PASS  botcc.portgrouped.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+INFO  botcc.portgrouped.rules: no active rules (upstream ships it so; retired or empty ET file)
+PASS  botcc.portgrouped.rules: enabled in the shipped Suricata rule-set selection
+PASS  botcc.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  botcc.rules: holds at least one rule
+PASS  botcc.rules: enabled in the shipped Suricata rule-set selection
+PASS  ciarmy.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  ciarmy.rules: holds at least one rule
+PASS  ciarmy.rules: enabled in the shipped Suricata rule-set selection
+PASS  compromised.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  compromised.rules: holds at least one rule
+PASS  compromised.rules: enabled in the shipped Suricata rule-set selection
+PASS  drop.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  drop.rules: holds at least one rule
+PASS  drop.rules: enabled in the shipped Suricata rule-set selection
+PASS  dshield.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  dshield.rules: holds at least one rule
+PASS  dshield.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-activex.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-activex.rules: holds at least one rule
+PASS  emerging-activex.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-adware_pup.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-adware_pup.rules: holds at least one rule
+PASS  emerging-adware_pup.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-attack_response.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-attack_response.rules: holds at least one rule
+PASS  emerging-attack_response.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-chat.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-chat.rules: holds at least one rule
+PASS  emerging-chat.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-coinminer.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-coinminer.rules: holds at least one rule
+PASS  emerging-coinminer.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-current_events.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-current_events.rules: holds at least one rule
+PASS  emerging-current_events.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-deleted.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+INFO  emerging-deleted.rules: no active rules (upstream ships it so; retired or empty ET file)
+PASS  emerging-deleted.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-dns.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-dns.rules: holds at least one rule
+PASS  emerging-dns.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-dos.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-dos.rules: holds at least one rule
+PASS  emerging-dos.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-dyn_dns.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-dyn_dns.rules: holds at least one rule
+PASS  emerging-dyn_dns.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-exploit.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-exploit.rules: holds at least one rule
+PASS  emerging-exploit.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-exploit_kit.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-exploit_kit.rules: holds at least one rule
+PASS  emerging-exploit_kit.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-file_sharing.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-file_sharing.rules: holds at least one rule
+PASS  emerging-file_sharing.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-ftp.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-ftp.rules: holds at least one rule
+PASS  emerging-ftp.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-games.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-games.rules: holds at least one rule
+PASS  emerging-games.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-hunting.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-hunting.rules: holds at least one rule
+PASS  emerging-hunting.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-icmp.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-icmp.rules: holds at least one rule
+PASS  emerging-icmp.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-imap.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-imap.rules: holds at least one rule
+PASS  emerging-imap.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-inappropriate.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-inappropriate.rules: holds at least one rule
+PASS  emerging-inappropriate.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-info.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-info.rules: holds at least one rule
+PASS  emerging-info.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-ja3.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-ja3.rules: holds at least one rule
+PASS  emerging-ja3.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-malware.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-malware.rules: holds at least one rule
+PASS  emerging-malware.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-misc.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-misc.rules: holds at least one rule
+PASS  emerging-misc.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-mobile_malware.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-mobile_malware.rules: holds at least one rule
+PASS  emerging-mobile_malware.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-netbios.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-netbios.rules: holds at least one rule
+PASS  emerging-netbios.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-p2p.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-p2p.rules: holds at least one rule
+PASS  emerging-p2p.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-phishing.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-phishing.rules: holds at least one rule
+PASS  emerging-phishing.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-pop3.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-pop3.rules: holds at least one rule
+PASS  emerging-pop3.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-remote_access.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-remote_access.rules: holds at least one rule
+PASS  emerging-remote_access.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-retired.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-retired.rules: holds at least one rule
+PASS  emerging-retired.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-rpc.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-rpc.rules: holds at least one rule
+PASS  emerging-rpc.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-scada.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-scada.rules: holds at least one rule
+PASS  emerging-scada.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-scan.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-scan.rules: holds at least one rule
+PASS  emerging-scan.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-shellcode.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-shellcode.rules: holds at least one rule
+PASS  emerging-shellcode.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-smtp.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-smtp.rules: holds at least one rule
+PASS  emerging-smtp.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-snmp.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-snmp.rules: holds at least one rule
+PASS  emerging-snmp.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-sql.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-sql.rules: holds at least one rule
+PASS  emerging-sql.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-telnet.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-telnet.rules: holds at least one rule
+PASS  emerging-telnet.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-ta_abused_services.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-ta_abused_services.rules: holds at least one rule
+PASS  emerging-ta_abused_services.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-tftp.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-tftp.rules: holds at least one rule
+PASS  emerging-tftp.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-user_agents.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-user_agents.rules: holds at least one rule
+PASS  emerging-user_agents.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-voip.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-voip.rules: holds at least one rule
+PASS  emerging-voip.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-web_client.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-web_client.rules: holds at least one rule
+PASS  emerging-web_client.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-web_server.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-web_server.rules: holds at least one rule
+PASS  emerging-web_server.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-web_specific_apps.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-web_specific_apps.rules: holds at least one rule
+PASS  emerging-web_specific_apps.rules: enabled in the shipped Suricata rule-set selection
+PASS  emerging-worm.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  emerging-worm.rules: holds at least one rule
+PASS  emerging-worm.rules: enabled in the shipped Suricata rule-set selection
+PASS  tor.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  tor.rules: holds at least one rule
+PASS  tor.rules: enabled in the shipped Suricata rule-set selection
+PASS  threatview_CS_c2.rules: first line is the download hash O[P]Nsense compares (so it does not re-download needlessly)
+PASS  threatview_CS_c2.rules: holds at least one rule
+PASS  threatview_CS_c2.rules: enabled in the shipped Suricata rule-set selection
+PASS  durg-appcontrol.rules: holds at least one rule
+PASS  durg-appcontrol.rules: enabled in the shipped Suricata rule-set selection
+PASS  abuse.ch.sslblacklist.rules: holds at least one rule
+PASS  abuse.ch.sslblacklist.rules: enabled in the shipped Suricata rule-set selection
+PASS  abuse.ch.feodotracker.rules: holds at least one rule
+PASS  abuse.ch.feodotracker.rules: enabled in the shipped Suricata rule-set selection
+PASS  abuse.ch.urlhaus.rules: holds at least one rule
+PASS  abuse.ch.urlhaus.rules: enabled in the shipped Suricata rule-set selection
+PASS  abuse.ch.threatfox.rules: holds at least one rule
+PASS  abuse.ch.threatfox.rules: enabled in the shipped Suricata rule-set selection
+PASS  ptopen-attacks.rules: holds at least one rule
+PASS  ptopen-attacks.rules: enabled in the shipped Suricata rule-set selection
+PASS  ptopen-info.rules: holds at least one rule
+PASS  ptopen-info.rules: enabled in the shipped Suricata rule-set selection
+PASS  ptopen-malware.rules: holds at least one rule
+PASS  ptopen-malware.rules: enabled in the shipped Suricata rule-set selection
+PASS  ptopen-tools.rules: holds at least one rule
+PASS  ptopen-tools.rules: enabled in the shipped Suricata rule-set selection
+PASS  ptopen-windows.rules: holds at least one rule
+PASS  ptopen-windows.rules: enabled in the shipped Suricata rule-set selection
+PASS  antiphishing-durgfw.rules: holds at least one rule
+PASS  antiphishing-durgfw.rules: enabled in the shipped Suricata rule-set selection
+PASS  agentic-attack-detections.rules: holds at least one rule
+PASS  agentic-attack-detections.rules: enabled in the shipped Suricata rule-set selection
+INFO  Suricata: 66 rule files, 53220 ET rules, ET version 11355; abuse.ch: abuse.ch.sslblacklist.rules abuse.ch.feodotracker.rules abuse.ch.urlhaus.rules abuse.ch.threatfox.rules; community: none (334403 rules)
+PASS  abuse.ch.sslblacklist.rules: plain rules, no O[P]Nsense download hash (only ET carries one)
+PASS  abuse.ch.feodotracker.rules: plain rules, no O[P]Nsense download hash (only ET carries one)
+PASS  abuse.ch.urlhaus.rules: plain rules, no O[P]Nsense download hash (only ET carries one)
+PASS  abuse.ch.threatfox.rules: plain rules, no O[P]Nsense download hash (only ET carries one)
+PASS  abuse.ch sslbl: abuse.ch.sslblacklist.rules is in the bundle
+PASS  abuse.ch feodo: abuse.ch.feodotracker.rules is in the bundle
+PASS  abuse.ch urlhaus: abuse.ch.urlhaus.rules is in the bundle
+PASS  abuse.ch threatfox: abuse.ch.threatfox.rules is in the bundle
+PASS  extra rule sets (ptopen antiphishing agentic): rule files are in the bundle
+PASS  dataset phishing.lst is installed next to the rules
+PASS  dataset phishing_ips.lst is installed next to the rules
+PASS  rule-set metadata pt-open.xml is in the core (the rule manager keeps the files)
+PASS  rule-set metadata julioliraup-antiphing.xml is in the core (the rule manager keeps the files)
+PASS  intrusion detection is not switched on by the shipped configuration (an operator decides)
+PASS  ClamAV main.cvd has the ClamAV-VDB header
+PASS  ClamAV main.cvd: header md5 matches the file (not damaged by the image build)
+PASS  ClamAV daily.cvd has the ClamAV-VDB header
+PASS  ClamAV daily.cvd: header md5 matches the file (not damaged by the image build)
+PASS  ClamAV bytecode.cvd has the ClamAV-VDB header
+PASS  ClamAV bytecode.cvd: header md5 matches the file (not damaged by the image build)
+INFO  ClamAV: main 63, daily 28209, bytecode 339 (clamd checks each database's digital signature when it loads it)
+PASS  signature loader and its configd action are shipped
+
+== CIS-style FreeBSD profile (files) ==
+PASS  CIS hook installed and executable
+PASS  CIS hook sets kern.sugid_coredump=0
+PASS  CIS hook never touches securelevel (comments ignored)
+PASS  sshd CIS drop-in: no X11 forwarding
+PASS  sshd CIS drop-in: no host-based authentication
+PASS  sshd CIS drop-in: rhosts ignored
+PASS  sshd pre-login banner present and not empty
+
+== Boot and services ==
+PASS  openssh.inc names the ML-DSA key type as the shipped OpenSSH does (no ...@openssh.com)
+PASS  /usr/local/etc/ssl/durgfw.cnf keeps no RANDFILE in $HOME
+PASS  template DurgFW/IDS/suricata.yaml writes nothing until its service has settings
+PASS  template DurgFW/WazuhAgent/ossec.conf writes nothing until its service has settings
+PASS  c-icap start hook restarts only an enabled service
+PASS  console menu option 9 is "Firewall live view"
+PASS  firmware remote query refreshes the catalogue quietly (no configd log error without a mirror)
+PASS  shipped Unbound section is unversioned (the boot migration writes its defaults)
+
+== Functional names in the web GUI (kit .52) ==
+PASS  menus, page titles, labels and help texts show functional names (0 software names left)
+
+== Root password and setup wizard (kit .53) ==
+PASS  password policy: every non-alphanumeric character counts as special
+PASS  user manager enforces the password policy when an administrator sets a password
+PASS  console password reset enforces the password policy (3 paths)
+PASS  setup wizard: no root password step
+PASS  setup wizard: the model never writes the root password
+PASS  setup wizard: texts name the Skip wizard button (not the logo)
+PASS  dashboard: security widgets installed with their metadata
+PASS  dashboard: security overview is the default layout
+PASS  dashboard: widgets insert traffic-derived text escaped only
+PASS  IPsec page: hint for the WAN firewall rules
+PASS  proxy page: hint for the transparent-mode port-forward rule
+PASS  setup wizard: finish page without donation text
+PASS  installer: root password step is the required, policy-checked DURG step
+PASS  installer: runs the root password step unconditionally
+
+== Components, rule library, AI assistant (kit .51) ==
+PASS  durg-features is installed and executable
+PASS  durg-features parses
+PASS  features.php is installed
+PASS  first-boot hook early/30-durg-features applies the installer choice
+PASS  console menu option 15 is "Change components"
+PASS  installer has the components step (bsdinstall durg-features)
+PASS  IDS pattern matcher default is ac-ks (memory)
+PASS  installRules.py installs only the enabled rule sets
+PASS  rule-updater.py never deletes a file of the rule library
+PASS  AI assistant: model-signing public key pinned (no private key)
+PASS  AI assistant: llama-server is installed
+PASS  AI assistant: ggml CPU backends for any x86-64 and for AVX2 (best one chosen at start)
+PASS  AI assistant: the language model pack in the image is signed by the pinned key
+PASS  AI assistant: functional model name only (status, accuracy test, image file names)
+PASS  AI assistant: own top-level menu AI with an Overview page
+PASS  AI assistant: page-buttons script loaded by the layout (once, only if installed)
+PASS  AI assistant: page buttons show model text as text only
+PASS  AI assistant: llama-server uses the built-in chat template (--no-jinja, needed for constrained drafts)
+PASS  AI assistant: rule test set has 100 or more requests
+INFO  AI assistant: intent check not run here (no python3 on this host; it runs with --runtime on the unit)
+PASS  Reporting: Security report page is installed
+PASS  Security report has its own privilege (page-reporting-durg-security)
+PASS  Security report shows unit data as text only
+PASS  Security report: firewall and security-function sections, JSON save
+PASS  Security report: fingerprint (SHA-256) returned and written to the system log
+PASS  Security report: evidence collected (--report), change paths shown by function
+PASS  Security report: backend with archive, custom range and schedule (report-run.php, schedule model, hourly cron)
+PASS  DURG-CMS report privilege matches the download with its query string (report/download*)
+PASS  Security report e-mail: any provider (PLAIN/LOGIN in TLS only), test e-mail, outbox with hourly retry (kit 143)
+PASS  Security report: sections shared with dashboard widgets (DurgSections.js; 5 new widgets registered)
+
+== Product version / ABI identity ==
+PASS  displayed product_version is 4.0.43
+PASS  product_abi stays 26.7 (updates/plugins unaffected)
+PASS  product_series stays 26.7
+
+== PHP hardening (CVE-2026-109618 / CVE-2026-109619) ==
+PASS  session.upload_progress is disabled (PHP2Shell primary path mitigated)
+PASS  fatal_error_backtraces is off (CVE-2026-109619 8.5 path mitigated)
+
+== DURG-CMS readiness (kit .46) ==
+PASS  default tier manage, API user durg-cms, 60 privileges recorded by the build
+PASS  manage tier list matches its recorded SHA-256
+PASS  manage tier list never contains page-all
+PASS  monitor tier list matches its recorded SHA-256
+PASS  monitor tier list never contains page-all
+PASS  privilege list matches its recorded SHA-256
+PASS  privilege list holds 60 entries
+PASS  privilege list never contains page-all
+PASS  group durg-cms holds exactly the manage privilege list
+PASS  group durg-cms has no page-all
+PASS  group durg-cms scope is user (not a system group)
+PASS  exactly one group named durg-cms
+PASS  user durg-cms not created yet and the group has no members (shipped state; run durg-cms-enroll)
+PASS  not enrolled: no DURG-CMS alias and no DURG-CMS access rule (set on System: DURG-CMS at enrollment)
+PASS  no private key anywhere under /tmp/durg-verify-mnt.JqrRWR/usr/local/etc/durg
+PASS  installed: /usr/local/sbin/durg-cms-enroll
+PASS  installed: /usr/local/durgfw/scripts/durg/cms-enroll.php
+PASS  installed: /usr/local/durgfw/scripts/durg/durg-verify.sh
+PASS  installed: /usr/local/durgfw/scripts/durg/cms-gui.php
+PASS  installed: /usr/local/durgfw/service/conf/actions.d/actions_durgcms.conf
+PASS  installed: /usr/local/etc/cron.d/durg-cms
+PASS  installed: /usr/local/durgfw/mvc/app/controllers/DurgFW/DurgCms/Api/EnrollController.php
+PASS  installed: /usr/local/durgfw/mvc/app/views/DurgFW/DurgCms/index.volt
+PASS  installed: /usr/local/durgfw/mvc/app/models/DurgFW/DurgCms/ACL/ACL.xml
+PASS  installed: /usr/local/durgfw/mvc/app/models/DurgFW/DurgCms/Menu/Menu.xml
+PASS  installed: /usr/local/durgfw/scripts/durg/status-summary.php
+PASS  installed: /usr/local/durgfw/mvc/app/controllers/DurgFW/DurgCms/Api/StatusController.php
+PASS  durg-cms-enroll is executable and root-only
+PASS  System: DURG-CMS page has its own privilege (page-system-durgcms)
+PASS  the durg-cms API group cannot open the System: DURG-CMS page
+PASS  status summary has its own privilege (api-durgcms-status), limited to api/durgcms/status/summary
+PASS  both DURG-CMS tiers (manage, monitor) hold api-durgcms-status
+PASS  status-summary.php is executable and not writable by group or others
+PASS  configd action [status.summary] runs status-summary.php
+PASS  installed: /usr/local/durgfw/mvc/app/controllers/DurgFW/DurgCms/Api/SigpackController.php
+PASS  installed: /usr/local/durgfw/scripts/durg/sigpack-apply.sh
+PASS  installed: /usr/local/durgfw/mvc/app/controllers/DurgFW/DurgCms/Api/FwupdateController.php
+PASS  installed: /usr/local/durgfw/scripts/durg/fwupdate-apply.sh
+PASS  configd action [sigpack.apply] is defined
+PASS  configd action [fwupdate.apply] is defined
+PASS  configd action [fwupdate.apply-local] is defined
+PASS  configd action [fwupdate.clean] is defined
+PASS  every configd call of the DURG-CMS API names a defined action (spaces, not dots)
+PASS  sigpack-apply.sh is executable and not writable by group or others
+PASS  sigpack-apply.sh parses
+PASS  fwupdate-apply.sh is executable and not writable by group or others
+PASS  fwupdate-apply.sh parses
+PASS  signature and firmware pushes have their own privileges (api-durgcms-sigpack, api-durgcms-fwupdate)
+PASS  the monitor tier cannot push signatures or firmware
+PASS  update-signing.pub is a public key, owned by root, not writable by others
+WARN  no enrollment certificate installed: enrollment is refused until one is (durg-cms-enroll --enroll-cert)
+
+Summary: 699 passed, 0 failed, 1 warnings

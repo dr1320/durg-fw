@@ -1,0 +1,267 @@
+# DURG-FW Application Control ruleset (durg/app-control)
+#
+# Suricata rules that recognise applications by the server names they
+# announce (TLS and QUIC) and by their DNS lookups. They use Suricata's
+# own keywords only; no extra inspection engine is required.
+#
+# Using the ruleset (Services: Intrusion Detection):
+#   1. Download tab: enable durg/app-control, then Download & Update Rules.
+#      The rules only log (alert) at first.
+#   2. To block: Administration > IPS mode on (network cards with netmap
+#      support, hardware offloading off under Interfaces: Settings), then
+#      a Policy with action Drop for this ruleset, narrowed by the rule
+#      metadata durg_category or durg_app if needed.
+#
+# Limits: applications that use Encrypted Client Hello, DNS over HTTPS or
+# fixed IP addresses are not seen by name. Block the categories
+# encrypted-dns and protocol (QUIC) as well, so browsers fall back to TLS
+# over TCP and the firewall resolver.
+#
+# Format: one rule per line. SIDs 1960000-1969999 are reserved for this
+# file; the build rejects duplicates and SIDs outside that range.
+# Inform users before inspecting their traffic.
+
+
+# streaming: YouTube
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (TLS youtube.com)"; tls.sni; dotprefix; content:".youtube.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960001; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (QUIC youtube.com)"; quic.sni; dotprefix; content:".youtube.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960002; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (DNS youtube.com)"; dns.query; dotprefix; content:".youtube.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960003; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (TLS googlevideo.com)"; tls.sni; dotprefix; content:".googlevideo.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960004; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (QUIC googlevideo.com)"; quic.sni; dotprefix; content:".googlevideo.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960005; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (DNS googlevideo.com)"; dns.query; dotprefix; content:".googlevideo.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960006; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (TLS ytimg.com)"; tls.sni; dotprefix; content:".ytimg.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960007; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (QUIC ytimg.com)"; quic.sni; dotprefix; content:".ytimg.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960008; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (DNS ytimg.com)"; dns.query; dotprefix; content:".ytimg.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960009; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (TLS youtu.be)"; tls.sni; dotprefix; content:".youtu.be"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960010; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (QUIC youtu.be)"; quic.sni; dotprefix; content:".youtu.be"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960011; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (DNS youtu.be)"; dns.query; dotprefix; content:".youtu.be"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960012; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (TLS youtube-nocookie.com)"; tls.sni; dotprefix; content:".youtube-nocookie.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960013; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (QUIC youtube-nocookie.com)"; quic.sni; dotprefix; content:".youtube-nocookie.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960014; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: YouTube (DNS youtube-nocookie.com)"; dns.query; dotprefix; content:".youtube-nocookie.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app youtube; sid:1960015; rev:1;)
+
+# streaming: Netflix
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (TLS netflix.com)"; tls.sni; dotprefix; content:".netflix.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960016; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (QUIC netflix.com)"; quic.sni; dotprefix; content:".netflix.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960017; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (DNS netflix.com)"; dns.query; dotprefix; content:".netflix.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960018; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (TLS nflxvideo.net)"; tls.sni; dotprefix; content:".nflxvideo.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960019; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (QUIC nflxvideo.net)"; quic.sni; dotprefix; content:".nflxvideo.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960020; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (DNS nflxvideo.net)"; dns.query; dotprefix; content:".nflxvideo.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960021; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (TLS nflximg.net)"; tls.sni; dotprefix; content:".nflximg.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960022; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (QUIC nflximg.net)"; quic.sni; dotprefix; content:".nflximg.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960023; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (DNS nflximg.net)"; dns.query; dotprefix; content:".nflximg.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960024; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (TLS nflxext.com)"; tls.sni; dotprefix; content:".nflxext.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960025; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (QUIC nflxext.com)"; quic.sni; dotprefix; content:".nflxext.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960026; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (DNS nflxext.com)"; dns.query; dotprefix; content:".nflxext.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960027; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (TLS nflxso.net)"; tls.sni; dotprefix; content:".nflxso.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960028; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (QUIC nflxso.net)"; quic.sni; dotprefix; content:".nflxso.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960029; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Netflix (DNS nflxso.net)"; dns.query; dotprefix; content:".nflxso.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app netflix; sid:1960030; rev:1;)
+
+# streaming: Twitch
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Twitch (TLS twitch.tv)"; tls.sni; dotprefix; content:".twitch.tv"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app twitch; sid:1960031; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Twitch (QUIC twitch.tv)"; quic.sni; dotprefix; content:".twitch.tv"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app twitch; sid:1960032; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Twitch (DNS twitch.tv)"; dns.query; dotprefix; content:".twitch.tv"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app twitch; sid:1960033; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Twitch (TLS ttvnw.net)"; tls.sni; dotprefix; content:".ttvnw.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app twitch; sid:1960034; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Twitch (QUIC ttvnw.net)"; quic.sni; dotprefix; content:".ttvnw.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app twitch; sid:1960035; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Twitch (DNS ttvnw.net)"; dns.query; dotprefix; content:".ttvnw.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app twitch; sid:1960036; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Twitch (TLS jtvnw.net)"; tls.sni; dotprefix; content:".jtvnw.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app twitch; sid:1960037; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Twitch (QUIC jtvnw.net)"; quic.sni; dotprefix; content:".jtvnw.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app twitch; sid:1960038; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Twitch (DNS jtvnw.net)"; dns.query; dotprefix; content:".jtvnw.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app twitch; sid:1960039; rev:1;)
+
+# streaming: Spotify
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Spotify (TLS spotify.com)"; tls.sni; dotprefix; content:".spotify.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app spotify; sid:1960040; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Spotify (QUIC spotify.com)"; quic.sni; dotprefix; content:".spotify.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app spotify; sid:1960041; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Spotify (DNS spotify.com)"; dns.query; dotprefix; content:".spotify.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app spotify; sid:1960042; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Spotify (TLS scdn.co)"; tls.sni; dotprefix; content:".scdn.co"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app spotify; sid:1960043; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Spotify (QUIC scdn.co)"; quic.sni; dotprefix; content:".scdn.co"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app spotify; sid:1960044; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Spotify (DNS scdn.co)"; dns.query; dotprefix; content:".scdn.co"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app spotify; sid:1960045; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Spotify (TLS spotifycdn.com)"; tls.sni; dotprefix; content:".spotifycdn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app spotify; sid:1960046; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Spotify (QUIC spotifycdn.com)"; quic.sni; dotprefix; content:".spotifycdn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app spotify; sid:1960047; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP streaming: Spotify (DNS spotifycdn.com)"; dns.query; dotprefix; content:".spotifycdn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category streaming, durg_app spotify; sid:1960048; rev:1;)
+
+# social: Facebook
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (TLS facebook.com)"; tls.sni; dotprefix; content:".facebook.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960049; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (QUIC facebook.com)"; quic.sni; dotprefix; content:".facebook.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960050; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (DNS facebook.com)"; dns.query; dotprefix; content:".facebook.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960051; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (TLS fbcdn.net)"; tls.sni; dotprefix; content:".fbcdn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960052; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (QUIC fbcdn.net)"; quic.sni; dotprefix; content:".fbcdn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960053; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (DNS fbcdn.net)"; dns.query; dotprefix; content:".fbcdn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960054; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (TLS facebook.net)"; tls.sni; dotprefix; content:".facebook.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960055; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (QUIC facebook.net)"; quic.sni; dotprefix; content:".facebook.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960056; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (DNS facebook.net)"; dns.query; dotprefix; content:".facebook.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960057; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (TLS fb.com)"; tls.sni; dotprefix; content:".fb.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960058; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (QUIC fb.com)"; quic.sni; dotprefix; content:".fb.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960059; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (DNS fb.com)"; dns.query; dotprefix; content:".fb.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960060; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (TLS fbsbx.com)"; tls.sni; dotprefix; content:".fbsbx.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960061; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (QUIC fbsbx.com)"; quic.sni; dotprefix; content:".fbsbx.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960062; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Facebook (DNS fbsbx.com)"; dns.query; dotprefix; content:".fbsbx.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app facebook; sid:1960063; rev:1;)
+
+# social: Instagram
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Instagram (TLS instagram.com)"; tls.sni; dotprefix; content:".instagram.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app instagram; sid:1960064; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Instagram (QUIC instagram.com)"; quic.sni; dotprefix; content:".instagram.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app instagram; sid:1960065; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Instagram (DNS instagram.com)"; dns.query; dotprefix; content:".instagram.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app instagram; sid:1960066; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Instagram (TLS cdninstagram.com)"; tls.sni; dotprefix; content:".cdninstagram.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app instagram; sid:1960067; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Instagram (QUIC cdninstagram.com)"; quic.sni; dotprefix; content:".cdninstagram.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app instagram; sid:1960068; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Instagram (DNS cdninstagram.com)"; dns.query; dotprefix; content:".cdninstagram.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app instagram; sid:1960069; rev:1;)
+
+# social: TikTok
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: TikTok (TLS tiktok.com)"; tls.sni; dotprefix; content:".tiktok.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app tiktok; sid:1960070; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: TikTok (QUIC tiktok.com)"; quic.sni; dotprefix; content:".tiktok.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app tiktok; sid:1960071; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: TikTok (DNS tiktok.com)"; dns.query; dotprefix; content:".tiktok.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app tiktok; sid:1960072; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: TikTok (TLS tiktokcdn.com)"; tls.sni; dotprefix; content:".tiktokcdn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app tiktok; sid:1960073; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: TikTok (QUIC tiktokcdn.com)"; quic.sni; dotprefix; content:".tiktokcdn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app tiktok; sid:1960074; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: TikTok (DNS tiktokcdn.com)"; dns.query; dotprefix; content:".tiktokcdn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app tiktok; sid:1960075; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: TikTok (TLS tiktokv.com)"; tls.sni; dotprefix; content:".tiktokv.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app tiktok; sid:1960076; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: TikTok (QUIC tiktokv.com)"; quic.sni; dotprefix; content:".tiktokv.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app tiktok; sid:1960077; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: TikTok (DNS tiktokv.com)"; dns.query; dotprefix; content:".tiktokv.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app tiktok; sid:1960078; rev:1;)
+
+# social: X (Twitter)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: X (Twitter) (TLS twitter.com)"; tls.sni; dotprefix; content:".twitter.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app x; sid:1960079; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: X (Twitter) (QUIC twitter.com)"; quic.sni; dotprefix; content:".twitter.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app x; sid:1960080; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: X (Twitter) (DNS twitter.com)"; dns.query; dotprefix; content:".twitter.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app x; sid:1960081; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: X (Twitter) (TLS x.com)"; tls.sni; dotprefix; content:".x.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app x; sid:1960082; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: X (Twitter) (QUIC x.com)"; quic.sni; dotprefix; content:".x.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app x; sid:1960083; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: X (Twitter) (DNS x.com)"; dns.query; dotprefix; content:".x.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app x; sid:1960084; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: X (Twitter) (TLS twimg.com)"; tls.sni; dotprefix; content:".twimg.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app x; sid:1960085; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: X (Twitter) (QUIC twimg.com)"; quic.sni; dotprefix; content:".twimg.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app x; sid:1960086; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: X (Twitter) (DNS twimg.com)"; dns.query; dotprefix; content:".twimg.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app x; sid:1960087; rev:1;)
+
+# social: Snapchat
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Snapchat (TLS snapchat.com)"; tls.sni; dotprefix; content:".snapchat.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app snapchat; sid:1960088; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Snapchat (QUIC snapchat.com)"; quic.sni; dotprefix; content:".snapchat.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app snapchat; sid:1960089; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Snapchat (DNS snapchat.com)"; dns.query; dotprefix; content:".snapchat.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app snapchat; sid:1960090; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Snapchat (TLS sc-cdn.net)"; tls.sni; dotprefix; content:".sc-cdn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app snapchat; sid:1960091; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Snapchat (QUIC sc-cdn.net)"; quic.sni; dotprefix; content:".sc-cdn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app snapchat; sid:1960092; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Snapchat (DNS sc-cdn.net)"; dns.query; dotprefix; content:".sc-cdn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app snapchat; sid:1960093; rev:1;)
+
+# social: Reddit
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (TLS reddit.com)"; tls.sni; dotprefix; content:".reddit.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960094; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (QUIC reddit.com)"; quic.sni; dotprefix; content:".reddit.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960095; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (DNS reddit.com)"; dns.query; dotprefix; content:".reddit.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960096; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (TLS redd.it)"; tls.sni; dotprefix; content:".redd.it"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960097; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (QUIC redd.it)"; quic.sni; dotprefix; content:".redd.it"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960098; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (DNS redd.it)"; dns.query; dotprefix; content:".redd.it"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960099; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (TLS redditmedia.com)"; tls.sni; dotprefix; content:".redditmedia.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960100; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (QUIC redditmedia.com)"; quic.sni; dotprefix; content:".redditmedia.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960101; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (DNS redditmedia.com)"; dns.query; dotprefix; content:".redditmedia.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960102; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (TLS redditstatic.com)"; tls.sni; dotprefix; content:".redditstatic.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960103; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (QUIC redditstatic.com)"; quic.sni; dotprefix; content:".redditstatic.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960104; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP social: Reddit (DNS redditstatic.com)"; dns.query; dotprefix; content:".redditstatic.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category social, durg_app reddit; sid:1960105; rev:1;)
+
+# messaging: WhatsApp
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP messaging: WhatsApp (TLS whatsapp.com)"; tls.sni; dotprefix; content:".whatsapp.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app whatsapp; sid:1960106; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP messaging: WhatsApp (QUIC whatsapp.com)"; quic.sni; dotprefix; content:".whatsapp.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app whatsapp; sid:1960107; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP messaging: WhatsApp (DNS whatsapp.com)"; dns.query; dotprefix; content:".whatsapp.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app whatsapp; sid:1960108; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP messaging: WhatsApp (TLS whatsapp.net)"; tls.sni; dotprefix; content:".whatsapp.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app whatsapp; sid:1960109; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP messaging: WhatsApp (QUIC whatsapp.net)"; quic.sni; dotprefix; content:".whatsapp.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app whatsapp; sid:1960110; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP messaging: WhatsApp (DNS whatsapp.net)"; dns.query; dotprefix; content:".whatsapp.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app whatsapp; sid:1960111; rev:1;)
+
+# messaging: Telegram
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Telegram (TLS telegram.org)"; tls.sni; dotprefix; content:".telegram.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app telegram; sid:1960112; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Telegram (QUIC telegram.org)"; quic.sni; dotprefix; content:".telegram.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app telegram; sid:1960113; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Telegram (DNS telegram.org)"; dns.query; dotprefix; content:".telegram.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app telegram; sid:1960114; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Telegram (TLS t.me)"; tls.sni; dotprefix; content:".t.me"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app telegram; sid:1960115; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Telegram (QUIC t.me)"; quic.sni; dotprefix; content:".t.me"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app telegram; sid:1960116; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Telegram (DNS t.me)"; dns.query; dotprefix; content:".t.me"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app telegram; sid:1960117; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Telegram (TLS telegram.me)"; tls.sni; dotprefix; content:".telegram.me"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app telegram; sid:1960118; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Telegram (QUIC telegram.me)"; quic.sni; dotprefix; content:".telegram.me"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app telegram; sid:1960119; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Telegram (DNS telegram.me)"; dns.query; dotprefix; content:".telegram.me"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app telegram; sid:1960120; rev:1;)
+
+# messaging: Signal
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Signal (TLS signal.org)"; tls.sni; dotprefix; content:".signal.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app signal; sid:1960121; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Signal (QUIC signal.org)"; quic.sni; dotprefix; content:".signal.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app signal; sid:1960122; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Signal (DNS signal.org)"; dns.query; dotprefix; content:".signal.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app signal; sid:1960123; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Signal (TLS whispersystems.org)"; tls.sni; dotprefix; content:".whispersystems.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app signal; sid:1960124; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Signal (QUIC whispersystems.org)"; quic.sni; dotprefix; content:".whispersystems.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app signal; sid:1960125; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP messaging: Signal (DNS whispersystems.org)"; dns.query; dotprefix; content:".whispersystems.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category messaging, durg_app signal; sid:1960126; rev:1;)
+
+# file-sharing: WeTransfer
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: WeTransfer (TLS wetransfer.com)"; tls.sni; dotprefix; content:".wetransfer.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app wetransfer; sid:1960127; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: WeTransfer (QUIC wetransfer.com)"; quic.sni; dotprefix; content:".wetransfer.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app wetransfer; sid:1960128; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: WeTransfer (DNS wetransfer.com)"; dns.query; dotprefix; content:".wetransfer.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app wetransfer; sid:1960129; rev:1;)
+
+# file-sharing: MEGA
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: MEGA (TLS mega.nz)"; tls.sni; dotprefix; content:".mega.nz"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app mega; sid:1960130; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: MEGA (QUIC mega.nz)"; quic.sni; dotprefix; content:".mega.nz"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app mega; sid:1960131; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: MEGA (DNS mega.nz)"; dns.query; dotprefix; content:".mega.nz"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app mega; sid:1960132; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: MEGA (TLS mega.io)"; tls.sni; dotprefix; content:".mega.io"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app mega; sid:1960133; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: MEGA (QUIC mega.io)"; quic.sni; dotprefix; content:".mega.io"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app mega; sid:1960134; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: MEGA (DNS mega.io)"; dns.query; dotprefix; content:".mega.io"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app mega; sid:1960135; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: MEGA (TLS mega.co.nz)"; tls.sni; dotprefix; content:".mega.co.nz"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app mega; sid:1960136; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: MEGA (QUIC mega.co.nz)"; quic.sni; dotprefix; content:".mega.co.nz"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app mega; sid:1960137; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP file-sharing: MEGA (DNS mega.co.nz)"; dns.query; dotprefix; content:".mega.co.nz"; endswith; nocase; classtype:policy-violation; metadata:durg_category file-sharing, durg_app mega; sid:1960138; rev:1;)
+
+# remote-access: AnyDesk
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP remote-access: AnyDesk (TLS anydesk.com)"; tls.sni; dotprefix; content:".anydesk.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category remote-access, durg_app anydesk; sid:1960139; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP remote-access: AnyDesk (QUIC anydesk.com)"; quic.sni; dotprefix; content:".anydesk.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category remote-access, durg_app anydesk; sid:1960140; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP remote-access: AnyDesk (DNS anydesk.com)"; dns.query; dotprefix; content:".anydesk.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category remote-access, durg_app anydesk; sid:1960141; rev:1;)
+
+# remote-access: TeamViewer
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP remote-access: TeamViewer (TLS teamviewer.com)"; tls.sni; dotprefix; content:".teamviewer.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category remote-access, durg_app teamviewer; sid:1960142; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP remote-access: TeamViewer (QUIC teamviewer.com)"; quic.sni; dotprefix; content:".teamviewer.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category remote-access, durg_app teamviewer; sid:1960143; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP remote-access: TeamViewer (DNS teamviewer.com)"; dns.query; dotprefix; content:".teamviewer.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category remote-access, durg_app teamviewer; sid:1960144; rev:1;)
+
+# vpn-service: NordVPN
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: NordVPN (TLS nordvpn.com)"; tls.sni; dotprefix; content:".nordvpn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app nordvpn; sid:1960145; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: NordVPN (QUIC nordvpn.com)"; quic.sni; dotprefix; content:".nordvpn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app nordvpn; sid:1960146; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: NordVPN (DNS nordvpn.com)"; dns.query; dotprefix; content:".nordvpn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app nordvpn; sid:1960147; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: NordVPN (TLS nordvpn.net)"; tls.sni; dotprefix; content:".nordvpn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app nordvpn; sid:1960148; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: NordVPN (QUIC nordvpn.net)"; quic.sni; dotprefix; content:".nordvpn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app nordvpn; sid:1960149; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: NordVPN (DNS nordvpn.net)"; dns.query; dotprefix; content:".nordvpn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app nordvpn; sid:1960150; rev:1;)
+
+# vpn-service: ExpressVPN
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: ExpressVPN (TLS expressvpn.com)"; tls.sni; dotprefix; content:".expressvpn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app expressvpn; sid:1960151; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: ExpressVPN (QUIC expressvpn.com)"; quic.sni; dotprefix; content:".expressvpn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app expressvpn; sid:1960152; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: ExpressVPN (DNS expressvpn.com)"; dns.query; dotprefix; content:".expressvpn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app expressvpn; sid:1960153; rev:1;)
+
+# vpn-service: Proton VPN
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: Proton VPN (TLS protonvpn.com)"; tls.sni; dotprefix; content:".protonvpn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app protonvpn; sid:1960154; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: Proton VPN (QUIC protonvpn.com)"; quic.sni; dotprefix; content:".protonvpn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app protonvpn; sid:1960155; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: Proton VPN (DNS protonvpn.com)"; dns.query; dotprefix; content:".protonvpn.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app protonvpn; sid:1960156; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: Proton VPN (TLS protonvpn.net)"; tls.sni; dotprefix; content:".protonvpn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app protonvpn; sid:1960157; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: Proton VPN (QUIC protonvpn.net)"; quic.sni; dotprefix; content:".protonvpn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app protonvpn; sid:1960158; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP vpn-service: Proton VPN (DNS protonvpn.net)"; dns.query; dotprefix; content:".protonvpn.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category vpn-service, durg_app protonvpn; sid:1960159; rev:1;)
+
+# gaming: Steam
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (TLS steampowered.com)"; tls.sni; dotprefix; content:".steampowered.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960160; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (QUIC steampowered.com)"; quic.sni; dotprefix; content:".steampowered.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960161; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (DNS steampowered.com)"; dns.query; dotprefix; content:".steampowered.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960162; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (TLS steamcontent.com)"; tls.sni; dotprefix; content:".steamcontent.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960163; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (QUIC steamcontent.com)"; quic.sni; dotprefix; content:".steamcontent.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960164; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (DNS steamcontent.com)"; dns.query; dotprefix; content:".steamcontent.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960165; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (TLS steamstatic.com)"; tls.sni; dotprefix; content:".steamstatic.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960166; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (QUIC steamstatic.com)"; quic.sni; dotprefix; content:".steamstatic.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960167; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (DNS steamstatic.com)"; dns.query; dotprefix; content:".steamstatic.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960168; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (TLS steamserver.net)"; tls.sni; dotprefix; content:".steamserver.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960169; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (QUIC steamserver.net)"; quic.sni; dotprefix; content:".steamserver.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960170; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Steam (DNS steamserver.net)"; dns.query; dotprefix; content:".steamserver.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app steam; sid:1960171; rev:1;)
+
+# gaming: Epic Games
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Epic Games (TLS epicgames.com)"; tls.sni; dotprefix; content:".epicgames.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app epicgames; sid:1960172; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Epic Games (QUIC epicgames.com)"; quic.sni; dotprefix; content:".epicgames.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app epicgames; sid:1960173; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Epic Games (DNS epicgames.com)"; dns.query; dotprefix; content:".epicgames.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app epicgames; sid:1960174; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Epic Games (TLS epicgames.dev)"; tls.sni; dotprefix; content:".epicgames.dev"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app epicgames; sid:1960175; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Epic Games (QUIC epicgames.dev)"; quic.sni; dotprefix; content:".epicgames.dev"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app epicgames; sid:1960176; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP gaming: Epic Games (DNS epicgames.dev)"; dns.query; dotprefix; content:".epicgames.dev"; endswith; nocase; classtype:policy-violation; metadata:durg_category gaming, durg_app epicgames; sid:1960177; rev:1;)
+
+# encrypted-dns: DNS-over-HTTPS resolvers
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (TLS dns.google)"; tls.sni; dotprefix; content:".dns.google"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960178; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (QUIC dns.google)"; quic.sni; dotprefix; content:".dns.google"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960179; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (DNS dns.google)"; dns.query; dotprefix; content:".dns.google"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960180; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (TLS cloudflare-dns.com)"; tls.sni; dotprefix; content:".cloudflare-dns.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960181; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (QUIC cloudflare-dns.com)"; quic.sni; dotprefix; content:".cloudflare-dns.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960182; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (DNS cloudflare-dns.com)"; dns.query; dotprefix; content:".cloudflare-dns.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960183; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (TLS dns.quad9.net)"; tls.sni; dotprefix; content:".dns.quad9.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960184; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (QUIC dns.quad9.net)"; quic.sni; dotprefix; content:".dns.quad9.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960185; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (DNS dns.quad9.net)"; dns.query; dotprefix; content:".dns.quad9.net"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960186; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (TLS doh.opendns.com)"; tls.sni; dotprefix; content:".doh.opendns.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960187; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (QUIC doh.opendns.com)"; quic.sni; dotprefix; content:".doh.opendns.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960188; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (DNS doh.opendns.com)"; dns.query; dotprefix; content:".doh.opendns.com"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960189; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (TLS nextdns.io)"; tls.sni; dotprefix; content:".nextdns.io"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960190; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (QUIC nextdns.io)"; quic.sni; dotprefix; content:".nextdns.io"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960191; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (DNS nextdns.io)"; dns.query; dotprefix; content:".nextdns.io"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960192; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (TLS doh.cleanbrowsing.org)"; tls.sni; dotprefix; content:".doh.cleanbrowsing.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960193; rev:1;)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (QUIC doh.cleanbrowsing.org)"; quic.sni; dotprefix; content:".doh.cleanbrowsing.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960194; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"DURG-FW APP encrypted-dns: DNS-over-HTTPS resolvers (DNS doh.cleanbrowsing.org)"; dns.query; dotprefix; content:".doh.cleanbrowsing.org"; endswith; nocase; classtype:policy-violation; metadata:durg_category encrypted-dns, durg_app doh; sid:1960195; rev:1;)
+
+# protocol: QUIC to any server (drop it to make browsers use TLS over TCP)
+alert quic $HOME_NET any -> any any (msg:"DURG-FW APP protocol: QUIC (any server)"; quic.sni; content:"."; classtype:policy-violation; metadata:durg_category protocol, durg_app quic; sid:1960196; rev:1;)

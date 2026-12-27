@@ -1,0 +1,750 @@
+--- build-durg-fw.sh.30
++++ build-durg-fw.sh.31
+@@ -44,7 +44,7 @@
+ 
+ set -eu
+ # Kit version: build-durg-fw.sh and durg-verify.sh must carry the same one.
+-DURG_KIT_VERSION="2026-10-27.30"
++DURG_KIT_VERSION="2026-10-27.31"
+ 
+ # FreeBSD sh provides LINENO; keep 'set -u' safe on shells that do not
+ : "${LINENO:=0}"
+@@ -264,6 +264,18 @@
+ : "${DPI_NDPI_VERSION=4.12}"      # nDPI release built into the plugin (Suricata 8.0 builds against 4.x)
+ : "${DPI_NDPI_SHA256=}"           # optional: expected SHA256 of the nDPI source archive
+ 
++# ---- Data loss prevention (kit .31): DURG-FW DLP kit for Suricata and ClamAV
++: "${DLP_RULES=0}"                # 1 = ship the DURG-FW DLP ruleset (58 Suricata rules, sids 1900001-1900158, all "alert"); needs DLP_KIT_DIR and the three zone lists below
++: "${DLP_CLAMAV=0}"               # 1 = also ship clamav/durg-dlp-markings.yar (markings inside Office and PDF files, used by c-icap and Rspamd); needs os-clamav in EXTRA_PLUGINS
++: "${DLP_KIT_DIR=${LOGO_SOURCE_DIR}/dlp}"   # the unpacked DLP kit (rules/, clamav/, tools/, tests/, run-tests.sh ...)
++: "${DLP_RULES_URL=}"             # https directory the firewalls download durg-dlp.rules from; empty = ${DPI_RULES_URL}dlp/
++: "${DLP_SECRET_NET=}"            # CIDR list (comma or space separated, IPv4/IPv6) of the networks cleared to SECRET, e.g. "10.10.0.0/16"
++: "${DLP_RESTRICTED_NET=}"        # CIDR list: networks cleared to RESTRICTED / CONFIDENTIAL
++: "${DLP_UNCLASS_NET=}"           # CIDR list: unclassified networks
++: "${DLP_HTTP_BODY_LIMIT=32mb}"   # Suricata http request-body-limit (the upstream 100kb inspects too little of an upload); an upstream value that is larger is kept
++: "${DLP_STREAM_DEPTH=32mb}"      # Suricata stream.reassembly.depth (upstream 1mb); an upstream value that is larger is kept
++: "${DLP_TEST=1}"                 # 1 = the kit's tests must pass (build dies on a failure); warn = report only; 0 = skip the tests (the rule lint always runs)
++
+ # ---- Where prebuilt sets come from
+ : "${PACKAGES_SOURCE=auto}"       # auto | prefetch | mint | build
+ : "${SETS_MIRROR=https://pkg.opnsense.org}"
+@@ -355,6 +367,15 @@
+ 	DPI_RULES_URL="https://${PKG_MIRROR_HOST}/rules/"
+ 	_dpi_url_default=1
+ fi
++DLP_RULES_FILE="durg-dlp.rules"
++DLP_HASHLIST_FILE="durg-registered-docs.sha256"
++DLP_YARA_FILE="durg-dlp-markings.yar"
++_dlp_url_default=0
++if [ -z "${DLP_RULES_URL}" ]; then
++	DLP_RULES_URL="${DPI_RULES_URL}dlp/"
++	_dlp_url_default=1
++fi
++DLP_TEST_RESULT="not run"
+ SURICATA_VERSION=""
+ DPI_NDPI_RULES_FILE="durg-ndpi.rules"
+ NDPI_PLUGIN="/usr/local/lib/suricata/ndpi.so"
+@@ -793,6 +814,51 @@
+ 	fi
+ }
+ 
++# ---- DLP helpers (kit .31) -----------------------------------------------
++# dlp_cidr_list_ok <list> - 0 when every item (comma or space separated) is an
++# IPv4 or IPv6 CIDR (address/prefix); an empty list is not valid.
++dlp_cidr_list_ok() {
++	printf '%s\n' "$1" | LC_ALL=C awk '
++	function v4(a,   n, o, q, i) {
++		n = split(a, o, "/")
++		if (n != 2 || o[2] !~ /^[0-9]+$/ || o[2] + 0 > 32) return 0
++		if (split(o[1], q, ".") != 4) return 0
++		for (i = 1; i <= 4; i++) if (q[i] !~ /^[0-9]+$/ || length(q[i]) > 3 || q[i] + 0 > 255) return 0
++		return 1
++	}
++	function v6(a,   n, o, g, i, c, dbl, t) {
++		n = split(a, o, "/")
++		if (n != 2 || o[2] !~ /^[0-9]+$/ || o[2] + 0 > 128) return 0
++		t = o[1]
++		if (t !~ /^[0-9A-Fa-f:]+$/ || t !~ /:/ || t ~ /:::/) return 0
++		dbl = gsub(/::/, "::", t)
++		if (dbl > 1) return 0
++		c = split(t, g, ":")
++		for (i = 1; i <= c; i++) if (length(g[i]) > 4) return 0
++		if (dbl == 0) { if (c == 8 && t !~ /^:/ && t !~ /:$/) return 1; return 0 }
++		if (t ~ /^:[^:]/ || t ~ /[^:]:$/) return 0
++		if (c <= 9) return 1
++		return 0
++	}
++	{
++		gsub(/[,\t]/, " "); n = split($0, it, " ")
++		if (n == 0) bad = 1
++		for (i = 1; i <= n; i++) if (!(v4(it[i]) || v6(it[i]))) bad = 1
++	}
++	END { if (bad || NR == 0) exit 1; exit 0 }'
++}
++# dlp_bytes <size> - 1mb / 32kb / 1gb / 4096 as a number of bytes (lower-case units)
++dlp_bytes() {
++	printf '%s\n' "$1" | LC_ALL=C awk '/^[0-9]+(kb|mb|gb)?$/ {
++		n = $0; u = ""
++		if (match(n, /[a-z]+$/)) { u = substr(n, RSTART); n = substr(n, 1, RSTART - 1) }
++		if (u == "kb") n *= 1024; else if (u == "mb") n *= 1048576; else if (u == "gb") n *= 1073741824
++		printf "%d\n", n; ok = 1 }
++		END { if (ok) exit 0; exit 1 }'
++}
++# dlp_csv <list> - "10.0.0.0/8 10.1.0.0/16" or "a, b" as "a,b"
++dlp_csv() { printf '%s' "$1" | tr -s ' \t,' ',,,' | sed 's/^,//; s/,$//'; }
++
+ # inject_local_captcha <caller-line> <authgui.inc> - add a 100% local math
+ # CAPTCHA to the web GUI login page. Two exact-match, idempotent edits:
+ #   (1) a one-time CAPTCHA check guarding authenticate() in the POST handler
+@@ -1836,6 +1902,67 @@
+ 		die $LINENO "${LOGO_SOURCE_DIR}/dpi/${DPI_RULES_FILE} has invalid rules (lines above)"
+ 	fi
+ fi
++# ---- data loss prevention (kit .31)
++case "${DLP_RULES}" in 0|1) ;; *) die $LINENO "DLP_RULES must be 0 or 1" ;; esac
++case "${DLP_CLAMAV}" in 0|1) ;; *) die $LINENO "DLP_CLAMAV must be 0 or 1" ;; esac
++case "${DLP_TEST}" in 0|1|warn) ;; *) die $LINENO "DLP_TEST must be 1, warn or 0" ;; esac
++if [ "${DLP_RULES}" = "1" ] || [ "${DLP_CLAMAV}" = "1" ]; then
++	case "${DLP_KIT_DIR}" in
++	''|*[!A-Za-z0-9._/+-]*) die $LINENO "DLP_KIT_DIR '${DLP_KIT_DIR}' must be a path without spaces or special characters" ;;
++	esac
++	[ -d "${DLP_KIT_DIR}" ] || die $LINENO "DLP_KIT_DIR ${DLP_KIT_DIR} not found (unpack durg-dlp-kit there)"
++fi
++if [ "${DLP_CLAMAV}" = "1" ]; then
++	case " ${EXTRA_PLUGINS} " in
++	*" os-clamav "*) ;;
++	*) die $LINENO "DLP_CLAMAV=1 needs os-clamav in EXTRA_PLUGINS (c-icap and Rspamd use ClamAV to apply the markings signatures)" ;;
++	esac
++	[ -f "${DLP_KIT_DIR}/clamav/${DLP_YARA_FILE}" ] \
++		|| die $LINENO "DLP_CLAMAV=1 needs ${DLP_KIT_DIR}/clamav/${DLP_YARA_FILE}"
++	[ "${BUNDLE_SIGNATURES}" = "1" ] \
++		|| die $LINENO "DLP_CLAMAV=1 needs BUNDLE_SIGNATURES=1 (the signature bundle puts the file in the image and carries its updates)"
++fi
++if [ "${DLP_RULES}" = "1" ]; then
++	printf '%s' "${DLP_RULES_URL}" | grep -qE '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?/$' \
++		|| die $LINENO "DLP_RULES_URL must be an https:// directory URL ending with /"
++	if [ "${PLUGIN_STRATEGY}" = "B" ] && [ "${_dlp_url_default}" = "1" ]; then
++		die $LINENO "Strategy B has no DURG-FW mirror: set DLP_RULES_URL to the https:// directory that will serve ${DLP_RULES_FILE}"
++	fi
++	for _z in DLP_SECRET_NET DLP_RESTRICTED_NET DLP_UNCLASS_NET; do
++		eval "_zv=\${${_z}}"
++		[ -n "${_zv}" ] || die $LINENO "DLP_RULES=1 needs ${_z}: the rules use \$SECRET_NET, \$RESTRICTED_NET and \$UNCLASS_NET and Suricata refuses the whole ruleset when one is undefined"
++		dlp_cidr_list_ok "${_zv}" \
++			|| die $LINENO "${_z}='${_zv}' is not a list of IPv4/IPv6 CIDRs (comma or space separated, e.g. 10.10.0.0/16)"
++	done
++	dlp_bytes "${DLP_HTTP_BODY_LIMIT}" >/dev/null || die $LINENO "DLP_HTTP_BODY_LIMIT must look like 32mb, 512kb or 1gb"
++	dlp_bytes "${DLP_STREAM_DEPTH}" >/dev/null || die $LINENO "DLP_STREAM_DEPTH must look like 32mb, 512kb or 1gb"
++	_dlp_rf="${DLP_KIT_DIR}/rules/${DLP_RULES_FILE}"
++	[ -f "${_dlp_rf}" ] || die $LINENO "DLP_RULES=1 needs ${_dlp_rf}"
++	[ -f "${DLP_KIT_DIR}/tools/lint-rules.py" ] || die $LINENO "DLP_RULES=1 needs ${DLP_KIT_DIR}/tools/lint-rules.py"
++	command -v python3 >/dev/null 2>&1 || die $LINENO "python3 not found (needed for the DLP rule lint)"
++	if ! _dlp_err="$(python3 -X utf8 -I "${DLP_KIT_DIR}/tools/lint-rules.py" "${_dlp_rf}" 2>&1)"; then
++		printf '%s\n' "${_dlp_err}" | head -n 15
++		die $LINENO "${_dlp_rf} fails the kit's lint (lines above)"
++	fi
++	# the lint prints one summary line; every rule must carry a sid in the DLP range and be an "alert"
++	_dlp_n="$(LC_ALL=C grep -cE '^[A-Za-z]' "${_dlp_rf}" || true)"
++	[ "${_dlp_n:-0}" -gt 0 ] || die $LINENO "${_dlp_rf} holds no rules"
++	_dlp_bad="$(LC_ALL=C grep -E '^[A-Za-z]' "${_dlp_rf}" | LC_ALL=C grep -vE '^alert ' | head -n 1 | cut -c1-60 || true)"
++	[ -z "${_dlp_bad}" ] || die $LINENO "${_dlp_rf}: every shipped rule must be an alert, found: ${_dlp_bad}"
++	_dlp_sids="$(LC_ALL=C grep -E '^[A-Za-z]' "${_dlp_rf}" | LC_ALL=C grep -o 'sid:[0-9]*' | cut -d: -f2 || true)"
++	[ "$(printf '%s\n' "${_dlp_sids}" | grep -c .)" = "${_dlp_n}" ] \
++		|| die $LINENO "${_dlp_rf}: ${_dlp_n} rules but $(printf '%s\n' "${_dlp_sids}" | grep -c .) sids"
++	_dlp_oor="$(printf '%s\n' "${_dlp_sids}" | awk '$1 < 1900001 || $1 > 1900999 { print $1 }' | head -n 3 | tr '\n' ' ')"
++	[ -z "${_dlp_oor}" ] || die $LINENO "${_dlp_rf}: sid(s) outside 1900001-1900999: ${_dlp_oor}"
++	_dlp_hl="$(LC_ALL=C grep -E '^[A-Za-z]' "${_dlp_rf}" | LC_ALL=C grep -o 'filesha256:[^;]*' | sort -u | tr '\n' ' ' | sed 's/ $//' || true)"
++	[ "${_dlp_hl}" = "filesha256:${DLP_HASHLIST_FILE}" ] \
++		|| die $LINENO "${_dlp_rf} names the hash list '${_dlp_hl}', expected only filesha256:${DLP_HASHLIST_FILE}"
++	# variables: every $NAME the rules use in the address fields must be defined by the template
++	_dlp_vars="$(LC_ALL=C grep -E '^[A-Za-z]' "${_dlp_rf}" | LC_ALL=C grep -oE '\$[A-Z_]+_NET' | sort -u | tr '\n' ' ' | sed 's/ $//' || true)"
++	for _v in ${_dlp_vars}; do
++		case "${_v}" in '$HOME_NET'|'$EXTERNAL_NET'|'$SECRET_NET'|'$RESTRICTED_NET'|'$UNCLASS_NET') ;; *) die $LINENO "${_dlp_rf} uses ${_v}, which no setting defines" ;; esac
++	done
++fi
+ if [ -n "${SURICATA_MIN_VERSION}" ]; then
+ 	printf '%s' "${SURICATA_MIN_VERSION}" | grep -qE '^[0-9]+(\.[0-9]+)*$' \
+ 		|| die $LINENO "SURICATA_MIN_VERSION must look like 8.0.7 (or be empty)"
+@@ -1990,6 +2117,7 @@
+   Crash reports    : ${DURG_CRASH_URL:-sending disabled}
+   DPI              : app control ${DPI_APPCONTROL} (${DPI_RULES_URL}${DPI_RULES_FILE}), ntopng ${DPI_NTOPNG}, Suricata >= ${SURICATA_MIN_VERSION:-any}
+   nDPI plugin      : ${DPI_NDPI} (nDPI ${DPI_NDPI_VERSION} by ntop${DPI_NDPI_PERMISSION:+; permission: ${DPI_NDPI_PERMISSION}})
++  DLP              : Suricata rules ${DLP_RULES}$( [ "${DLP_RULES}" = "1" ] && echo " (${DLP_RULES_URL}${DLP_RULES_FILE}; zones secret [$(dlp_csv "${DLP_SECRET_NET}")] restricted [$(dlp_csv "${DLP_RESTRICTED_NET}")] unclassified [$(dlp_csv "${DLP_UNCLASS_NET}")]; http body ${DLP_HTTP_BODY_LIMIT}, stream depth ${DLP_STREAM_DEPTH})" ), ClamAV markings ${DLP_CLAMAV}, tests ${DLP_TEST}
+   Assets           : ${LOGO_SOURCE_DIR}
+   Log              : ${LOGFILE}
+ 
+@@ -4858,6 +4986,401 @@
+ fi
+ 
+ # =====================================================================
++# DATA LOSS PREVENTION (kit .31): DURG-FW DLP kit for Suricata and ClamAV
++# =====================================================================
++# DLP_RULES=1 ships the Suricata ruleset (as a downloadable ruleset durg/dlp, in
++# the signature bundle, and switched OFF by a default policy until an operator
++# decides), the zone variables and inspection limits it needs in the IDS
++# suricata.yaml template, and keeps classified text out of the logs.
++# DLP_CLAMAV=1 ships the ClamAV markings signatures through the same bundle.
++# With both at 0 nothing below runs and nothing is changed.
++DLP_ON=0
++DLP_RULES_SHA=""
++DLP_HASHLIST_SHA=""
++DLP_YARA_SHA=""
++DLP_NRULES=0
++DLP_POLICY_SEEDED=0
++DLP_STAGE="${CACHE_DIR}/dlp"
++dlp_sha256() { openssl dgst -sha256 -r "$1" | cut -d' ' -f1; }
++
++# dlp_set_limit <file> <key> <value> <label> - raise a size setting of the form
++# "    key: 100kb" to <value>; an upstream value that is already as large is kept.
++dlp_set_limit() {
++	_dl_f="$1"; _dl_k="$2"; _dl_v="$3"; _dl_l="$4"
++	[ "$(grep -cE "^[[:space:]]+${_dl_k}: " "${_dl_f}")" = "1" ] \
++		|| die $LINENO "suricata.yaml: '${_dl_k}:' not found exactly once (upstream changed)"
++	_dl_line="$(grep -E "^[[:space:]]+${_dl_k}: " "${_dl_f}")"
++	_dl_cur="${_dl_line#*: }"; _dl_cur="$(printf '%s' "${_dl_cur}" | tr -d ' \t')"
++	_dl_cb="$(dlp_bytes "${_dl_cur}")" || die $LINENO "suricata.yaml: cannot read the value of '${_dl_k}:' ('${_dl_cur}')"
++	_dl_nb="$(dlp_bytes "${_dl_v}")" || die $LINENO "DLP: bad size '${_dl_v}' for ${_dl_k}"
++	if [ "${_dl_cb}" -ge "${_dl_nb}" ]; then
++		log "  ${_dl_l}: ${_dl_k} stays ${_dl_cur} (not smaller than ${_dl_v})"
++	else
++		_dl_ind="${_dl_line%%[![:space:]]*}"
++		replace_exact "${_dl_f}" 1 "${_dl_line}" "${_dl_ind}${_dl_k}: ${_dl_v}" \
++			|| die $LINENO "suricata.yaml: cannot set ${_dl_k} (the line is not unique)"
++		log "  ${_dl_l}: ${_dl_k} ${_dl_cur} -> ${_dl_v}"
++	fi
++}
++
++if [ "${DLP_RULES}" = "1" ] || [ "${DLP_CLAMAV}" = "1" ]; then
++	step "DLP: data loss prevention (Suricata rules ${DLP_RULES}, ClamAV markings ${DLP_CLAMAV})"
++	DLP_ON=1
++	run $LINENO rm -rf "${DLP_STAGE}"
++	run $LINENO mkdir -p "${DLP_STAGE}"
++
++	# ---- the files, copied as bytes and checked after the copy
++	if [ "${DLP_RULES}" = "1" ]; then
++		# The rules hold UTF-8 (Hindi) inside pcre and hex content: copied verbatim, never edited
++		run $LINENO cp "${DLP_KIT_DIR}/rules/${DLP_RULES_FILE}" "${DLP_STAGE}/${DLP_RULES_FILE}"
++		DLP_RULES_SHA="$(dlp_sha256 "${DLP_KIT_DIR}/rules/${DLP_RULES_FILE}")"
++		[ "$(dlp_sha256 "${DLP_STAGE}/${DLP_RULES_FILE}")" = "${DLP_RULES_SHA}" ] \
++			|| die $LINENO "${DLP_STAGE}/${DLP_RULES_FILE}: SHA-256 differs from the kit's file after copying"
++		DLP_NRULES="$(LC_ALL=C grep -cE '^alert ' "${DLP_STAGE}/${DLP_RULES_FILE}")"
++		# the list of registered documents: comment header only (the kit's copy holds a test hash)
++		cat > "${DLP_STAGE}/${DLP_HASHLIST_FILE}" <<'HASHES'
++# DURG-FW DLP: registered documents. One SHA-256 per line (64 hex digits).
++# Used by the DLP rules 1900040-1900042 (filesha256). This list is empty on delivery.
++# Add a document:  openssl dgst -sha256 FILE   (or: sha256 -q FILE), then load the list
++# with durg-sigpack.sh --add-hashlist ... --push, or: configctl durgsig load PACK.tgz
++HASHES
++		DLP_HASHLIST_SHA="$(dlp_sha256 "${DLP_STAGE}/${DLP_HASHLIST_FILE}")"
++		log "DLP rules: ${DLP_NRULES} rules, ${DLP_RULES_FILE} sha256 ${DLP_RULES_SHA}"
++		log "DLP hash list: ${DLP_HASHLIST_FILE} (comment header only) sha256 ${DLP_HASHLIST_SHA}"
++	fi
++	if [ "${DLP_CLAMAV}" = "1" ]; then
++		run $LINENO cp "${DLP_KIT_DIR}/clamav/${DLP_YARA_FILE}" "${DLP_STAGE}/${DLP_YARA_FILE}"
++		DLP_YARA_SHA="$(dlp_sha256 "${DLP_KIT_DIR}/clamav/${DLP_YARA_FILE}")"
++		[ "$(dlp_sha256 "${DLP_STAGE}/${DLP_YARA_FILE}")" = "${DLP_YARA_SHA}" ] \
++			|| die $LINENO "${DLP_STAGE}/${DLP_YARA_FILE}: SHA-256 differs from the kit's file after copying"
++		log "DLP ClamAV signatures: ${DLP_YARA_FILE} sha256 ${DLP_YARA_SHA}"
++		[ "${BUNDLE_SIGNATURES}" = "1" ] \
++			|| die $LINENO "DLP_CLAMAV=1 needs BUNDLE_SIGNATURES=1: the signature bundle is the way the file reaches the image and the way it is updated"
++	fi
++	[ "${DLP_RULES}" != "1" ] || [ "${BUNDLE_SIGNATURES}" = "1" ] \
++		|| warn "DLP_RULES=1 with BUNDLE_SIGNATURES=0: the rules are NOT in the image; units download ${DLP_RULES_FILE} from ${DLP_RULES_URL} (the registered-documents list is then created empty by the rule installer)"
++
++	# ---- the kit's tests (DLP_TEST: 1 = must pass, warn = report, 0 = skip). The lint ran in the checks at the start.
++	_dlp_fail=""
++	_dlp_res="rule lint $( [ "${DLP_RULES}" = "1" ] && echo ok || echo "n/a (rules off)" )"
++	if [ "${DLP_TEST}" != "0" ]; then
++		_dlp_sur="$(command -v suricata || true)"
++		_dlp_tdir="${CACHE_DIR}/dlp-test"
++		run $LINENO rm -rf "${_dlp_tdir}"
++		if [ "${DLP_RULES}" = "1" ]; then
++			_dlp_sv=""
++			[ -z "${_dlp_sur}" ] || _dlp_sv="$("${_dlp_sur}" -V 2>/dev/null | sed -n 's/.*version \([0-9][0-9.]*\).*/\1/p' | head -n 1)"
++			case "${_dlp_sv}" in
++			8.0.*)
++				[ -f "${DLP_KIT_DIR}/run-tests.sh" ] || die $LINENO "${DLP_KIT_DIR}/run-tests.sh not found"
++				run $LINENO mkdir -p "${_dlp_tdir}"
++				run $LINENO cp -R "${DLP_KIT_DIR}/." "${_dlp_tdir}/"
++				_dlp_rc=0
++				( cd "${_dlp_tdir}" && sh run-tests.sh "${_dlp_sur}" ) > "${CACHE_DIR}/dlp-suricata-tests.log" 2>&1 || _dlp_rc=$?
++				sed 's/^/    /' "${CACHE_DIR}/dlp-suricata-tests.log"
++				_dlp_sum="$(grep -E '^Passed [0-9]+, failed [0-9]+' "${CACHE_DIR}/dlp-suricata-tests.log" | head -n 1 | sed 's/\. .*//' || true)"
++				if [ "${_dlp_rc}" = "0" ]; then
++					_dlp_res="${_dlp_res}; Suricata ${_dlp_sv}: ${_dlp_sum:-passed}"
++				else
++					_dlp_res="${_dlp_res}; Suricata ${_dlp_sv}: FAILED (${_dlp_sum:-load test or suite failed}; ${CACHE_DIR}/dlp-suricata-tests.log)"
++					_dlp_fail="${_dlp_fail} suricata-suite"
++				fi
++				# the list as shipped (comment header only) must load with the ruleset: an empty hash list is untested upstream
++				_dlp_sd="${_dlp_tdir}/shipped"
++				run $LINENO mkdir -p "${_dlp_sd}/out"
++				run $LINENO cp "${DLP_STAGE}/${DLP_RULES_FILE}" "${DLP_STAGE}/${DLP_HASHLIST_FILE}" "${_dlp_sd}/"
++				if "${_dlp_sur}" -T -c "${_dlp_tdir}/tests/suricata-test.yaml" --set "default-rule-path=${_dlp_sd}" \
++					--set "classification-file=${_dlp_tdir}/tests/classification.config" \
++					-S "${_dlp_sd}/${DLP_RULES_FILE}" -l "${_dlp_sd}/out" > "${CACHE_DIR}/dlp-shipped-load.log" 2>&1; then
++					_dlp_res="${_dlp_res}; ruleset loads with the shipped (empty) hash list"
++				else
++					_dlp_res="${_dlp_res}; ruleset does NOT load with the shipped hash list (${CACHE_DIR}/dlp-shipped-load.log)"
++					_dlp_fail="${_dlp_fail} shipped-hash-list"
++					grep -iE 'error|failed' "${CACHE_DIR}/dlp-shipped-load.log" | head -n 5 | sed 's/^/    /'
++				fi
++				;;
++			*)
++				warn "DLP: Suricata 8.0.x not found on this host (${_dlp_sur:-no suricata}${_dlp_sv:+ $_dlp_sv}) - the kit's Suricata tests (run-tests.sh) were NOT run"
++				_dlp_res="${_dlp_res}; Suricata tests NOT run"
++				;;
++			esac
++		fi
++		if [ "${DLP_CLAMAV}" = "1" ]; then
++			_dlp_cs="$(command -v clamscan || true)"
++			if [ -n "${_dlp_cs}" ] && [ -f "${DLP_KIT_DIR}/run-clamav-tests.sh" ]; then
++				run $LINENO rm -rf "${_dlp_tdir}-clam"
++				run $LINENO mkdir -p "${_dlp_tdir}-clam"
++				run $LINENO cp -R "${DLP_KIT_DIR}/." "${_dlp_tdir}-clam/"
++				_dlp_rc=0
++				( cd "${_dlp_tdir}-clam" && sh run-clamav-tests.sh "${_dlp_cs}" ) > "${CACHE_DIR}/dlp-clamav-tests.log" 2>&1 || _dlp_rc=$?
++				sed 's/^/    /' "${CACHE_DIR}/dlp-clamav-tests.log"
++				_dlp_sum="$(grep -E '^Passed [0-9]+, failed [0-9]+' "${CACHE_DIR}/dlp-clamav-tests.log" | head -n 1 | sed 's/\. .*//' || true)"
++				if [ "${_dlp_rc}" = "0" ]; then
++					_dlp_res="${_dlp_res}; ClamAV: ${_dlp_sum:-passed}"
++				else
++					_dlp_res="${_dlp_res}; ClamAV: FAILED (${_dlp_sum:-load test or suite failed}; ${CACHE_DIR}/dlp-clamav-tests.log)"
++					_dlp_fail="${_dlp_fail} clamav-suite"
++				fi
++			else
++				warn "DLP: clamscan not found on this host - the kit's ClamAV tests (run-clamav-tests.sh) were NOT run"
++				_dlp_res="${_dlp_res}; ClamAV tests NOT run"
++			fi
++		fi
++	else
++		_dlp_res="${_dlp_res}; tests skipped (DLP_TEST=0)"
++	fi
++	DLP_TEST_RESULT="${_dlp_res}"
++	if [ -n "${_dlp_fail}" ]; then
++		if [ "${DLP_TEST}" = "1" ]; then
++			die $LINENO "DLP tests failed (${_dlp_fail# }): ${_dlp_res}. See the logs in ${CACHE_DIR}; set DLP_TEST=warn to build anyway and report"
++		fi
++		warn "DLP tests failed (${_dlp_fail# }) - DLP_TEST=warn, building anyway: ${_dlp_res}"
++	fi
++	log "DLP tests: ${DLP_TEST_RESULT}"
++
++	if [ "${DLP_RULES}" = "1" ]; then
++		# ---- the ruleset as a downloadable ruleset (durg/dlp), like the application control one
++		_mdir="${COREDIR}/src/opnsense/scripts/suricata/metadata/rules"
++		[ -d "${_mdir}" ] || die $LINENO "${_mdir#${COREDIR}/} not found in core"
++		_ddoc="${DLP_RULES_URL}"
++		if [ "${GUI_LOCAL_HELP}" = "1" ]; then
++			_ddoc="${LOCAL_HELP_URL}#dlp"
++		fi
++		cat > "${_mdir}/durg-dlp.xml" <<XMLEOF
++<?xml version="1.0"?>
++<ruleset documentation_url="${_ddoc}">
++    <location url="${DLP_RULES_URL}" prefix="durg"/>
++    <files>
++        <file description="dlp">${DLP_RULES_FILE}</file>
++    </files>
++</ruleset>
++XMLEOF
++		run $LINENO xmllint --noout "${_mdir}/durg-dlp.xml"
++		NEW_FILES=$((NEW_FILES + 1))
++		run $LINENO mkdir -p "${CACHE_DIR}/publish/rules/dlp"
++		run $LINENO cp -f "${DLP_STAGE}/${DLP_RULES_FILE}" "${CACHE_DIR}/publish/rules/dlp/${DLP_RULES_FILE}"
++		[ "$(dlp_sha256 "${CACHE_DIR}/publish/rules/dlp/${DLP_RULES_FILE}")" = "${DLP_RULES_SHA}" ] \
++			|| die $LINENO "publish/rules/dlp/${DLP_RULES_FILE}: SHA-256 differs from the kit's file after copying"
++		log "Ruleset durg/dlp: ${DLP_NRULES} rules; firewalls download ${DLP_RULES_URL}${DLP_RULES_FILE}"
++		warn "Publish ${CACHE_DIR}/publish/rules/dlp/${DLP_RULES_FILE} at ${DLP_RULES_URL}${DLP_RULES_FILE} (a copy goes into the release archive)"
++
++		# ---- the IDS suricata.yaml TEMPLATE (never a generated file)
++		_syaml="${COREDIR}/src/opnsense/service/templates/OPNsense/IDS/suricata.yaml"
++		[ -f "${_syaml}" ] || die $LINENO "${_syaml#${COREDIR}/} not found (upstream layout changed)"
++		# 1. the zone address groups, next to HOME_NET and EXTERNAL_NET
++		_dlp_ins=""
++		for _z in SECRET_NET:DLP_SECRET_NET RESTRICTED_NET:DLP_RESTRICTED_NET UNCLASS_NET:DLP_UNCLASS_NET; do
++			_zk="${_z%%:*}"; eval "_zv=\${${_z#*:}}"
++			_zl="    ${_zk}: \"[$(dlp_csv "${_zv}")]\""
++			if [ "$(grep -cE "^    ${_zk}: " "${_syaml}")" = "1" ]; then
++				_zc="$(grep -E "^    ${_zk}: " "${_syaml}")"
++				if [ "${_zc}" = "${_zl}" ]; then
++					log "  address-groups: ${_zk} already ${_zl#*: }"
++				else
++					replace_exact "${_syaml}" 1 "${_zc}" "${_zl}" || die $LINENO "suricata.yaml: cannot update ${_zk}"
++					log "  address-groups: ${_zk} now ${_zl#*: }"
++				fi
++			elif grep -qE "^    ${_zk}: " "${_syaml}"; then
++				die $LINENO "suricata.yaml defines ${_zk} more than once"
++			else
++				_dlp_ins="${_dlp_ins}
++${_zl}"
++			fi
++		done
++		if [ -n "${_dlp_ins}" ]; then
++			replace_exact "${_syaml}" 1 '    EXTERNAL_NET: "!$HOME_NET"' '    EXTERNAL_NET: "!$HOME_NET"
++    # DURG-FW DLP: classification zones used by the DLP rules (set at build time)'"${_dlp_ins}" \
++				|| die $LINENO "suricata.yaml: the EXTERNAL_NET address-group line was not found exactly once (upstream changed)"
++			log "  address-groups: SECRET_NET, RESTRICTED_NET, UNCLASS_NET added to the template"
++		fi
++		# 2. enough of each transfer is inspected (an upstream value that is larger is kept)
++		dlp_set_limit "${_syaml}" "request-body-limit" "${DLP_HTTP_BODY_LIMIT}" "http"
++		dlp_set_limit "${_syaml}" "request-body-minimal-inspect-size" "32kb" "http"
++		dlp_set_limit "${_syaml}" "request-body-inspect-window" "4kb" "http"
++		dlp_set_limit "${_syaml}" "content-limit" "1mb" "smtp"
++		for _k in decode-mime decode-base64 decode-quoted-printable; do
++			[ "$(grep -cE "^[[:space:]]+${_k}: " "${_syaml}")" = "1" ] \
++				|| die $LINENO "suricata.yaml: '${_k}:' not found exactly once (upstream changed)"
++			if grep -qE "^[[:space:]]+${_k}: yes[[:space:]]*$" "${_syaml}"; then
++				log "  smtp mime: ${_k}: yes"
++			else
++				_kl="$(grep -E "^[[:space:]]+${_k}: " "${_syaml}")"
++				replace_exact "${_syaml}" 1 "${_kl}" "${_kl%%[! ]*}${_k}: yes" || die $LINENO "suricata.yaml: cannot set ${_k}: yes"
++				log "  smtp mime: ${_k} set to yes"
++			fi
++		done
++		[ "$(grep -cE '^    depth: ' "${_syaml}")" = "1" ] \
++			|| die $LINENO "suricata.yaml: the stream reassembly 'depth:' line was not found exactly once (upstream changed)"
++		dlp_set_limit "${_syaml}" "depth" "${DLP_STREAM_DEPTH}" "stream reassembly"
++		# 3. classified text never reaches the logs: eve alert payload, printable payload and packet are OFF
++		#    whatever the GUI option "log package payload" says (both eve outputs: file and syslog)
++		if grep -q 'DURG-FW DLP: eve alert' "${_syaml}"; then
++			log "  eve alert: payload logging already forced off"
++		else
++			replace_exact "${_syaml}" 1 "{% if not helpers.empty('OPNsense.IDS.general.LogPayload') %}" \
++"{# DURG-FW DLP: eve alert payload, printable payload and packet logging are forced OFF (classified text must never reach the logs) #}
++             payload: no
++             payload-printable: no
++             packet: no
++{% if false and not helpers.empty('OPNsense.IDS.general.LogPayload') %}" \
++				|| die $LINENO "suricata.yaml: the eve alert payload condition was not found exactly once (upstream changed)"
++			replace_exact "${_syaml}" 1 "{%     if not helpers.empty('OPNsense.IDS.general.LogPayload') %}" \
++"{# DURG-FW DLP: eve alert (syslog output) payload logging forced OFF #}
++             payload: no
++             payload-printable: no
++             packet: no
++{%     if false and not helpers.empty('OPNsense.IDS.general.LogPayload') %}" \
++				|| die $LINENO "suricata.yaml: the syslog eve alert payload condition was not found exactly once (upstream changed)"
++			log "  eve alert: payload, payload-printable and packet logging forced OFF in both eve outputs, even if the GUI option 'log package payload' is set"
++		fi
++
++		# ---- the rule installer: hash lists next to the rules (filesha256 finds them through default-rule-path)
++		_ir="${COREDIR}/src/opnsense/scripts/suricata/installRules.py"
++		[ -f "${_ir}" ] || die $LINENO "installRules.py not found in core (upstream layout changed)"
++		if grep -q 'DURG-FW DLP: hash lists' "${_ir}"; then
++			log "  installRules.py: hash-list copy already added"
++		else
++			replace_exact "${_ir}" 1 "    # flush all written rule filenames into yaml file" \
++"    # DURG-FW DLP: hash lists for the filesha256 keyword sit next to the rule files in
++    # rule_target_dir (the default-rule-path of suricata.yaml). They are not rule files:
++    # the rule list above only globs *.rules, so a hash list is never loaded as rules.
++    for hash_list in glob.glob('%s*.sha256' % rule_source_directory):
++        if os.path.isfile(hash_list) and not os.path.islink(hash_list):
++            with open(hash_list, 'rb') as f_src:
++                hash_data = f_src.read()
++            with open('%s/%s' % (rule_target_dir, os.path.basename(hash_list)), 'wb') as f_dst:
++                f_dst.write(hash_data)
++    # a ruleset that names a hash list the unit does not have would not load at all: provide an empty one
++    if os.path.isfile('%s/durg-dlp.rules' % rule_target_dir) and \\
++            not os.path.exists('%s/durg-registered-docs.sha256' % rule_target_dir):
++        with open('%s/durg-registered-docs.sha256' % rule_target_dir, 'w') as f_dst:
++            f_dst.write('# DURG-FW DLP: registered documents, one SHA-256 per line (empty)' + chr(10))
++
++    # flush all written rule filenames into yaml file" \
++				|| die $LINENO "installRules.py: the 'flush all written rule filenames' line was not found exactly once (upstream changed)"
++			log "  installRules.py: *.sha256 hash lists are copied next to the installed rules"
++		fi
++		python3 -m py_compile "${_ir}" \
++			|| die $LINENO "the patched installRules.py no longer compiles"
++		find "${COREDIR}/src/opnsense/scripts/suricata" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
++
++		# ---- the local manual: a Data loss prevention section
++		_hlp="${COREDIR}/src/www${DURG_WEB_DIR}/help/index.html"
++		if [ "${GUI_LOCAL_HELP}" = "1" ] && [ -f "${_hlp}" ]; then
++			if grep -q 'id="dlp"' "${_hlp}"; then
++				log "  manual: Data loss prevention section already present"
++			else
++				cat > "${DLP_STAGE}/help-section.html" <<'DLPHELP'
++	<section id="dlp">
++		<style>#dlp table { border-collapse: collapse; width: 100%; font-size: 14px; } #dlp th, #dlp td { border: 1px solid #D1D5DB; padding: 4px 8px; text-align: left; vertical-align: top; }</style>
++		<h2>Data loss prevention</h2>
++		<p>The DURG-FW DLP ruleset <code>durg/dlp</code> (58 rules, ids 1900001 to 1900158) makes Suricata raise an <em>alert</em> when
++		classified or personal data leaves the zone it belongs to. It reads clear-text traffic only: HTTP, mail without STARTTLS, FTP, SMB and NFS.
++		HTTPS uploads and the inside of Office and PDF files are covered by the ClamAV path (c-icap for web uploads, Rspamd for mail), not by these rules.
++		The rules only alert. Intrusion detection is off on a new unit and the DLP rules are shipped switched off by a policy; nothing is inspected until an operator turns it on.</p>
++
++		<h3>Marking policy</h3>
++		<ul>
++			<li>Write the level in <strong>capitals</strong>: TOP SECRET, SECRET, CONFIDENTIAL, RESTRICTED. Lower case is ignored, and whole words only are matched (SECRETARY, SECRETARIAT and CONFIDENTIALITY do not alert).</li>
++			<li>Put the marking at the top and at the bottom of every page (<strong>twice per document</strong>). A single stray word does not alert. <strong>TOP SECRET alerts on one occurrence.</strong></li>
++			<li>Hindi terms are recognised as whole words: &#x92A;&#x930;&#x92E;&#x20;&#x917;&#x941;&#x92A;&#x94D;&#x924; (TOP SECRET), &#x917;&#x941;&#x92A;&#x94D;&#x924; (SECRET), &#x917;&#x94B;&#x92A;&#x928;&#x940;&#x92F; (CONFIDENTIAL), &#x92A;&#x94D;&#x930;&#x924;&#x93F;&#x92C;&#x902;&#x927;&#x93F;&#x924; (RESTRICTED). Confirm the exact terms with your security office.</li>
++			<li>Optional exact marker <code>DRDO-CLASS:&lt;LEVEL&gt;</code>, for example <code>DRDO-CLASS:SECRET</code>. It is the most precise rule once a labelling tool stamps every new document.</li>
++			<li>Direction counts: SECRET alerts when it leaves the SECRET zone; CONFIDENTIAL and RESTRICTED when they reach the unclassified zone; TOP SECRET anywhere.</li>
++		</ul>
++
++		<h3>Zone variables</h3>
++		<p>The rules use three network lists that are fixed when the firmware is built: <code>$SECRET_NET</code> (networks cleared to SECRET),
++		<code>$RESTRICTED_NET</code> (cleared to RESTRICTED and CONFIDENTIAL) and <code>$UNCLASS_NET</code> (unclassified). They appear in the Suricata
++		configuration next to <code>$HOME_NET</code>. Suricata refuses the whole ruleset if one of them is undefined, so they are always present.
++		The SECRET rules look at traffic from <code>$SECRET_NET</code> to anywhere outside it; the CONFIDENTIAL and RESTRICTED rules at traffic into <code>$UNCLASS_NET</code> from anywhere else; the TOP SECRET, PAN, Aadhaar and registered-document rules at traffic from <code>$HOME_NET</code> outwards, so keep <code>$HOME_NET</code> (Services: Intrusion Detection: Settings: Home networks) set to all your internal networks, and do not let the three zone lists overlap.
++		To change the zone networks, ask the build team for a new firmware.</p>
++
++		<h3>Rule groups</h3>
++		<table>
++			<tr><th>Ids</th><th>Detects</th><th>Protocols</th></tr>
++			<tr><td>1900001-1900007</td><td><code>DRDO-CLASS:SECRET</code> marker leaving the SECRET zone</td><td>HTTP body and files, mail text and attachments, FTP, SMB, NFS</td></tr>
++			<tr><td>1900008-1900009</td><td><code>DRDO-CLASS:TOP SECRET</code> marker anywhere</td><td>HTTP, mail</td></tr>
++			<tr><td>1900010-1900011</td><td>CONFIDENTIAL / RESTRICTED marker into the unclassified zone</td><td>HTTP body and files</td></tr>
++			<tr><td>1900012-1900013</td><td>SECRET / CONFIDENTIAL printed banner on its own line</td><td>HTTP</td></tr>
++			<tr><td>1900020-1900025</td><td>Password-protected ZIP, encrypted PDF; any 7-Zip or RAR leaving SECRET</td><td>HTTP, mail</td></tr>
++			<tr><td>1900030-1900032</td><td>PAN numbers in bulk, Aadhaar numbers with context</td><td>HTTP, mail</td></tr>
++			<tr><td>1900040-1900042</td><td>Registered documents by SHA-256</td><td>HTTP, mail, SMB</td></tr>
++			<tr><td>1900050-1900051</td><td>CAD and engineering files into the unclassified zone</td><td>HTTP, SMB</td></tr>
++			<tr><td>1900060-1900061</td><td>Large files leaving SECRET (over 20 MB on HTTP, 100 MB on SMB)</td><td>HTTP, SMB</td></tr>
++			<tr><td>1900101-1900104</td><td>TOP SECRET, one occurrence, anywhere</td><td>HTTP body and files, mail text and attachments</td></tr>
++			<tr><td>1900110-1900115</td><td>SECRET twice (header and footer) leaving the SECRET zone</td><td>HTTP, mail, FTP, SMB</td></tr>
++			<tr><td>1900120-1900123</td><td>CONFIDENTIAL twice into the unclassified zone</td><td>HTTP, mail, SMB</td></tr>
++			<tr><td>1900130-1900133</td><td>RESTRICTED twice into the unclassified zone (not &quot;RESTRICTED AREA&quot;)</td><td>HTTP, mail, SMB</td></tr>
++			<tr><td>1900140-1900141</td><td>Level in a mail subject as [LEVEL] or (LEVEL)</td><td>Mail</td></tr>
++			<tr><td>1900150-1900158</td><td>Hindi markings</td><td>HTTP, mail</td></tr>
++		</table>
++
++		<h3>False-positive guards</h3>
++		<ul>
++			<li>Capitals and whole words only; lower case and look-alike words are ignored.</li>
++			<li>SECRET, CONFIDENTIAL and RESTRICTED need two occurrences; a standard footer or one stray word does not alert.</li>
++			<li>Known phrases are excluded, for example RESTRICTED AREA and its Hindi equivalent.</li>
++			<li>Hindi words must not touch another Devanagari letter, so common words and names that contain them do not alert.</li>
++			<li>Direction counts: SECRET, CONFIDENTIAL and RESTRICTED text that stays inside its own zone is not reported.</li>
++			<li>A recurring false match (a signboard, a standard footer) is handled with an exclusion after review, not by loosening a rule.</li>
++		</ul>
++
++		<h3>Monitor first, then enforce</h3>
++		<ol>
++			<li>Under Services: Intrusion Detection: Policy, switch off the shipped policy <em>DURG-FW DLP (shipped disabled)</em> (or delete it). The rules now alert. Enable intrusion detection and apply.</li>
++			<li>Run in alert mode for two to four weeks. Review every alert in the SIEM (Wazuh) and note the recurring false matches.</li>
++			<li>Add exclusions for the recurring matches. Re-run the kit tests after every change to the rules.</li>
++			<li>Only then change chosen rules to Drop, on boundary links only, with IPS mode (network cards with netmap support, hardware offloading off). Use a policy for the ruleset with the rule ids you chose.</li>
++		</ol>
++		<p>Alerts never carry the matched text: payload, printable payload and packet logging are switched off in the Suricata configuration whenever this ruleset is present, even if the &quot;log package payload&quot; option is ticked. Classified text must never reach the logs.</p>
++
++		<h3>Registering a document</h3>
++		<p>Rules 1900040 to 1900042 alert when a file whose SHA-256 is on the list <code>durg-registered-docs.sha256</code> is transferred. The list is empty on delivery.
++		On any trusted machine run <code>openssl dgst -sha256 FILE</code> (on FreeBSD also <code>sha256 -q FILE</code>), add the 64 hex digits as one line to the list file, and load it
++		with the signature tool: <code>durg-sigpack.sh --no-suricata --no-clamav --add-hashlist durg-registered-docs.sha256 --push admin@firewall</code>
++		(or copy a pack to the unit and run <code>configctl durgsig load /tmp/pack.tgz</code>). A list that holds hashes is never replaced by an empty one. Only the hash is stored, never the document.</p>
++
++		<p class="note"><strong>Handle with care.</strong> Rules that name project code words reveal those words to anyone who can read the rule file.
++		Keep such rules classified at the network&#39;s level, and prefer markings and SHA-256 lists. Do not copy this ruleset or its alerts to a network of a lower classification.</p>
++DLPHELP
++				if [ "${DLP_CLAMAV}" = "1" ]; then
++					cat >> "${DLP_STAGE}/help-section.html" <<'DLPHELP'
++
++		<h3>Markings inside Office and PDF files (ClamAV)</h3>
++		<p>The signature file <code>durg-dlp-markings.yar</code> is installed in the ClamAV database directory (<code>/var/db/clamav</code>). ClamAV looks inside DOCX, XLSX, PPTX and PDF files and
++		reports the classification markings it finds, for c-icap (web uploads) and Rspamd (mail). freshclam only manages the databases it downloads and leaves this file alone;
++		the signature tool replaces it when you load a new pack. ClamAV supports only part of the YARA language, so the file is tested before every release.</p>
++DLPHELP
++				fi
++				printf '\t</section>\n\n' >> "${DLP_STAGE}/help-section.html"
++				if grep -q '<!-- durg-dlp -->' "${_hlp}"; then
++					_anchor='<!-- durg-dlp -->'
++				else
++					_anchor='<section id="troubleshooting">'
++				fi
++				if [ "$(grep -cF "${_anchor}" "${_hlp}")" = "1" ]; then
++					LC_ALL=C awk -v sf="${DLP_STAGE}/help-section.html" -v an="${_anchor}" '
++						index($0, an) { while ((getline l < sf) > 0) print l; if (an == "<!-- durg-dlp -->") next }
++						index($0, "<a href=\"#troubleshooting\">") { print "\t<a href=\"#dlp\">Data loss prevention</a>" }
++						{ print }' "${_hlp}" > "${_hlp}.durg" && mv "${_hlp}.durg" "${_hlp}"
++					grep -q 'href="#dlp"' "${_hlp}" || warn "The manual has no <a href=\"#troubleshooting\"> link - add <a href=\"#dlp\">Data loss prevention</a> to its menu by hand"
++					log "  manual: Data loss prevention section added"
++				else
++					warn "The manual has neither <!-- durg-dlp --> nor <section id=\"troubleshooting\"> exactly once - add the Data loss prevention section by hand"
++				fi
++			fi
++		fi
++	fi
++	trace ""
++	trace "== DLP: Suricata rules ${DLP_RULES} (${DLP_NRULES} rules, sha256 ${DLP_RULES_SHA:-n/a}), hash list sha256 ${DLP_HASHLIST_SHA:-n/a}, ClamAV markings ${DLP_CLAMAV} (sha256 ${DLP_YARA_SHA:-n/a}) =="
++	if [ "${DLP_RULES}" = "1" ]; then
++		trace "   zones: secret [$(dlp_csv "${DLP_SECRET_NET}")] restricted [$(dlp_csv "${DLP_RESTRICTED_NET}")] unclassified [$(dlp_csv "${DLP_UNCLASS_NET}")]; http body ${DLP_HTTP_BODY_LIMIT}; stream depth ${DLP_STREAM_DEPTH}; payload logging forced off"
++		trace "   url: ${DLP_RULES_URL}${DLP_RULES_FILE}"
++	fi
++	trace "   tests: ${DLP_TEST_RESULT}"
++fi
++
++# =====================================================================
+ # SIGNATURE BUNDLE (kit .28): Suricata rules and ClamAV databases in the image
+ # =====================================================================
+ # The signatures are fetched and checked by durg-sigpack.sh, staged under
+@@ -5010,6 +5533,41 @@
+ 	fi
+ fi
+ 
++#DLPBEGIN
++# ---- Suricata hash lists (filesha256) ------------------------------------
++# They sit next to the rule files, under their own names (*.sha256), so they are
++# never loaded as rules. Suricata finds them through default-rule-path
++# (opnsense.rules); installRules.py copies them there again from rules/.
++# A list that holds hashes is never replaced by one that holds none (a pack made
++# for the rules only) unless --force is given; the old list is kept as .bak.
++if [ -d "${D}/suricata/hashlists" ]; then
++	HL1="${ROOT}/usr/local/etc/suricata/rules"
++	HL2="${ROOT}/usr/local/etc/suricata/opnsense.rules"
++	mkdir -p "${HL1}" "${HL2}" || fail "cannot create ${HL1} / ${HL2}"
++	for _f in "${D}"/suricata/hashlists/*.sha256; do
++		[ -f "${_f}" ] || continue
++		_b="${_f##*/}"
++		_nn="$(LC_ALL=C grep -cE '^[0-9A-Fa-f]{64}' "${_f}" || true)"; _nn="${_nn:-0}"
++		_on=0
++		[ -f "${HL1}/${_b}" ] && { _on="$(LC_ALL=C grep -cE '^[0-9A-Fa-f]{64}' "${HL1}/${_b}" || true)"; _on="${_on:-0}"; }
++		if [ "${FORCE}" != "1" ] && [ "${_on}" -gt 0 ] && [ "${_nn}" -eq 0 ]; then
++			say "hash list ${_b}: the installed list has ${_on} entries, the pack's has none - kept (use --force to replace it)"
++			continue
++		fi
++		if [ "${_on}" -gt 0 ] && ! cmp -s "${_f}" "${HL1}/${_b}"; then
++			cp -p "${HL1}/${_b}" "${HL1}/${_b}.bak" 2>/dev/null || true
++		fi
++		for _hd in "${HL1}" "${HL2}"; do
++			_t="${_hd}/.${_b}.durg-new"
++			cat "${_f}" > "${_t}" || fail "cannot write ${_t}"
++			chmod 0644 "${_t}"; mv -f "${_t}" "${_hd}/${_b}" || fail "cannot install ${_b}"
++		done
++		DID_SURI=1
++		note "Suricata hash list ${_b}: ${_nn} entries installed"
++	done
++fi
++
++#DLPEND
+ # ---- ClamAV databases ----------------------------------------------------
+ cvd_ver() { [ -f "$1" ] && head -c 512 "$1" | tr -d '\000' | cut -d: -f3; }
+ if [ -d "${D}/clamav" ]; then
+@@ -5042,6 +5600,29 @@
+ 		DID_CLAM=1
+ 		note "ClamAV ${_n}: ${iv} -> ${pv}"
+ 	done
++	#DLPBEGIN
++	# DURG-FW signature files (YARA): freshclam only manages the databases it
++	# downloads (main, daily, bytecode and its own custom URLs) and leaves other
++	# files in this directory alone; clamd loads every file it recognises here.
++	for _f in "${D}"/clamav/*.yar "${D}"/clamav/*.yara; do
++		[ -f "${_f}" ] || continue
++		_b="${_f##*/}"
++		head -c 10 "${_f}" | grep -q '^ClamAV-VDB' && fail "${_b}: a ClamAV database, not a signature source file"
++		if [ -f "${CD}/${_b}" ] && cmp -s "${_f}" "${CD}/${_b}"; then
++			say "ClamAV ${_b}: already installed, unchanged"
++			continue
++		fi
++		_t="${CD}/.${_b}.durg-new"
++		cat "${_f}" > "${_t}" || fail "cannot write ${_t}"
++		chmod 0644 "${_t}"
++		if [ -z "${ROOT}" ] && id clamav >/dev/null 2>&1; then
++			chown clamav:clamav "${_t}" 2>/dev/null || true
++		fi
++		mv -f "${_t}" "${CD}/${_b}" || fail "cannot install ${_b}"
++		DID_CLAM=1
++		note "ClamAV signature file ${_b} installed in ${CD#${ROOT}}"
++	done
++	#DLPEND
+ fi
+ 
+ # ---- what is installed (read by durg-verify.sh and by people) ------------
+@@ -5063,6 +5644,10 @@
+ 	[ -s "${D}/suricata/local.list" ] && echo "suricata_local_list=$(tr '\n' ' ' < "${D}/suricata/local.list" | sed 's/ $//')"
+ 	[ -s "${D}/suricata/abuse.list" ] && echo "suricata_abuse_list=$(tr '\n' ' ' < "${D}/suricata/abuse.list" | sed 's/ $//')"
+ 	[ -s "${D}/suricata/community.list" ] && echo "suricata_community_list=$(tr '\n' ' ' < "${D}/suricata/community.list" | sed 's/ $//')"
++	#DLPBEGIN
++	[ -s "${D}/suricata/hashlist.list" ] && echo "suricata_hashlist_files=$(tr '\n' ' ' < "${D}/suricata/hashlist.list" | sed 's/ $//')"
++	[ -s "${D}/clamav/yara.list" ] && echo "clamav_yara_files=$(tr '\n' ' ' < "${D}/clamav/yara.list" | sed 's/ $//')"
++	#DLPEND
+ 	true
+ } > "${INFO}.new" && mv -f "${INFO}.new" "${INFO}" || fail "cannot write ${INFO}"
+ chmod 0644 "${INFO}"
+@@ -5086,6 +5671,16 @@
+ note "done"
+ exit 0
+ SIGLOAD
++	# The hash-list and YARA handling belongs to the DLP kit: without DLP_RULES/DLP_CLAMAV the
++	# shipped loader is exactly what it was before (the marked blocks are cut out); with either,
++	# only the marker lines are removed.
++	if [ "${DLP_RULES}" = "1" ] || [ "${DLP_CLAMAV}" = "1" ]; then _dlp_keep=1; else _dlp_keep=0; fi
++	LC_ALL=C awk -v keep="${_dlp_keep}" '
++		/^[ \t]*#DLPBEGIN$/ { if (keep == 0) skip = 1; next }
++		/^[ \t]*#DLPEND$/   { skip = 0; next }
++		!skip { print }' "${_sdir}/sigload.sh" > "${_sdir}/sigload.sh.durg" \
++		&& mv "${_sdir}/sigload.sh.durg" "${_sdir}/sigload.sh" \
++		|| die $LINENO "cannot prepare sigload.sh"
+ 	run $LINENO chmod 0755 "${_sdir}/sigload.sh"
+ 	cat > "${_sact}/actions_durgsig.conf" <<'ACT'
+ [load]
+@@ -5192,8 +5787,15 @@
+ 		_sp_args="${_sp_args} --add-rules ${LOGO_SOURCE_DIR}/dpi/${DPI_RULES_FILE}"
+ 		[ "${DPI_NDPI}" != "1" ] || _sp_args="${_sp_args} --add-rules ${LOGO_SOURCE_DIR}/dpi/${DPI_NDPI_RULES_FILE}"
+ 	fi
++	# the DLP rules, their hash list and the ClamAV markings: the checked copies staged in CACHE_DIR/dlp
++	if [ "${DLP_RULES}" = "1" ]; then
++		_sp_args="${_sp_args} --add-rules ${DLP_STAGE}/${DLP_RULES_FILE} --add-hashlist ${DLP_STAGE}/${DLP_HASHLIST_FILE}"
++	fi
++	if [ "${DLP_CLAMAV}" = "1" ]; then
++		_sp_args="${_sp_args} --add-yara ${DLP_STAGE}/${DLP_YARA_FILE}"
++	fi
+ 
+-	if [ "${SIGBUNDLE_SURI}" = "0" ] && [ "${SIGBUNDLE_CLAM}" = "0" ] && [ "${DPI_APPCONTROL}" != "1" ]; then
++	if [ "${SIGBUNDLE_SURI}" = "0" ] && [ "${SIGBUNDLE_CLAM}" = "0" ] && [ "${DPI_APPCONTROL}" != "1" ] && [ "${DLP_RULES}" != "1" ] && [ "${DLP_CLAMAV}" != "1" ]; then
+ 		warn "BUNDLE_SIGNATURES=1 but there is nothing to bundle (Suricata off, no os-clamav, no application-control rules)"
+ 	else
+ 		[ -f "${SIGPACK_SCRIPT}" ] || die $LINENO "${SIGPACK_SCRIPT} not found - put durg-sigpack.sh next to this script"
+@@ -5252,9 +5854,24 @@
+ 			_u="$(printf '%s' "${_h}" | cut -c1-8)-$(printf '%s' "${_h}" | cut -c9-12)-4$(printf '%s' "${_h}" | cut -c14-16)-8$(printf '%s' "${_h}" | cut -c18-20)-$(printf '%s' "${_h}" | cut -c21-32)"
+ 			_ids_xml="${_ids_xml}<file uuid=\"${_u}\"><filename>${_rf}</filename><enabled>1</enabled></file>"
+ 		done
+-		_ids_xml="${_ids_xml}</files></IDS>"
++		_dlp_pol_xml=""
++		if [ "${DLP_RULES}" = "1" ]; then
++			# The DLP rules are SELECTABLE but not ENABLED: every *.rules file in the rules folder is loaded
++			# whenever intrusion detection runs, and a rule-set that is not ticked is deleted by the next
++			# rule download. So the file stays ticked and a policy switches all its rules off. An operator
++			# enables them by switching this policy off (Services: Intrusion Detection: Policy).
++			printf '%s\n' ${_ids_files} | grep -qxF "${DLP_RULES_FILE}" \
++				|| die $LINENO "${DLP_RULES_FILE} is not part of the signature bundle (durg-sigpack.sh did not list it)"
++			_h="$(printf 'durg-ids-%s' "${DLP_RULES_FILE}" | openssl md5 -r | cut -d' ' -f1)"
++			_dlp_fu="$(printf '%s' "${_h}" | cut -c1-8)-$(printf '%s' "${_h}" | cut -c9-12)-4$(printf '%s' "${_h}" | cut -c14-16)-8$(printf '%s' "${_h}" | cut -c18-20)-$(printf '%s' "${_h}" | cut -c21-32)"
++			_h="$(printf 'durg-ids-policy-%s' "${DLP_RULES_FILE}" | openssl md5 -r | cut -d' ' -f1)"
++			_dlp_pu="$(printf '%s' "${_h}" | cut -c1-8)-$(printf '%s' "${_h}" | cut -c9-12)-4$(printf '%s' "${_h}" | cut -c14-16)-8$(printf '%s' "${_h}" | cut -c18-20)-$(printf '%s' "${_h}" | cut -c21-32)"
++			_dlp_pol_xml="<policies><policy uuid=\"${_dlp_pu}\"><enabled>1</enabled><prio>900</prio><rulesets>${_dlp_fu}</rulesets><new_action>disable</new_action><description>DURG-FW DLP (shipped disabled)</description></policy></policies>"
++			DLP_POLICY_SEEDED=1
++		fi
++		_ids_xml="${_ids_xml}</files>${_dlp_pol_xml}</IDS>"
+ 		sample_seed $LINENO '<IDS version=' '<OPNsense>' "${_ids_xml}" \
+-			"Suricata rule sets: $(printf '%s\n' ${_ids_files} | wc -l | tr -d ' ') files enabled (intrusion detection itself stays OFF until you switch it on)"
++			"Suricata rule sets: $(printf '%s\n' ${_ids_files} | wc -l | tr -d ' ') files enabled (intrusion detection itself stays OFF until you switch it on)$( [ "${DLP_POLICY_SEEDED}" = "1" ] && echo "; the DLP rules are switched off by the policy 'DURG-FW DLP (shipped disabled)'" )"
+ 	fi
+ 	# ---- ClamAV: where the firewalls update from
+ 	if [ "${SIGBUNDLE_CLAM}" = "1" ] && { [ -n "${CLAMAV_MIRROR}" ] || [ "${CLAMAV_FRESHCLAM}" = "1" ]; }; then
+@@ -6335,6 +6952,8 @@
+ 			DV_SYSLOG_TLS_HOST="${SYSLOG_TLS_HOST}" DV_SYSLOG_TLS_PORT="${SYSLOG_TLS_PORT}" \
+ 			DV_SYSLOG_TLS_FACILITY="${SYSLOG_TLS_FACILITY}" DV_LEAST_PRIVILEGE="${LEAST_PRIVILEGE}" DV_MGMT_CONN_RATE="${MGMT_CONN_RATE}" \
+ 			DV_SIGBUNDLE="${SIGBUNDLE_ON}" DV_SIGBUNDLE_SURICATA="${SIGBUNDLE_SURI}" DV_SIGBUNDLE_CLAMAV="${SIGBUNDLE_CLAM}" \
++			DV_DLP_RULES="${DLP_RULES}" DV_DLP_CLAMAV="${DLP_CLAMAV}" DV_DLP_RULES_SHA="${DLP_RULES_SHA}" DV_DLP_HASHLIST_SHA="${DLP_HASHLIST_SHA}" DV_DLP_YARA_SHA="${DLP_YARA_SHA}" \
++			DV_DLP_URL="${DLP_RULES_URL}" DV_DLP_SECRET_NET="$( [ "${DLP_RULES}" = "1" ] && dlp_csv "${DLP_SECRET_NET}" )" DV_DLP_RESTRICTED_NET="$( [ "${DLP_RULES}" = "1" ] && dlp_csv "${DLP_RESTRICTED_NET}" )" DV_DLP_UNCLASS_NET="$( [ "${DLP_RULES}" = "1" ] && dlp_csv "${DLP_UNCLASS_NET}" )" \
+ 			DV_JA4="${SURICATA_JA4}" DV_ABUSE_CH="${BUNDLE_ABUSE_CH}" DV_COMMUNITY="${BUNDLE_COMMUNITY}" DV_CLAMAV_MIRROR="${CLAMAV_MIRROR}" DV_SURICATA_MIRROR="${SURICATA_MIRROR_URL}" \
+ 			sh "${VERIFY_SCRIPT}" --iso "${_viso}" --report "${VERIFY_REPORT}"; then
+ 			VERIFY_STATUS="passed"
+@@ -6512,6 +7131,12 @@
+ 	mkdir -p "${ARCHIVE_PATH}/rules"
+ 	cp -p "${CACHE_DIR}/publish/rules/"*.rules "${ARCHIVE_PATH}/rules/" 2>/dev/null || true
+ fi
++if [ -d "${CACHE_DIR}/publish/rules/dlp" ]; then
++	mkdir -p "${ARCHIVE_PATH}/rules/dlp"
++	cp -p "${CACHE_DIR}/publish/rules/dlp/"*.rules "${ARCHIVE_PATH}/rules/dlp/" 2>/dev/null || true
++	# the shipped (empty) registered-documents list is not published; the archive keeps it for reference
++	[ -f "${DLP_STAGE}/${DLP_HASHLIST_FILE}" ] && cp -p "${DLP_STAGE}/${DLP_HASHLIST_FILE}" "${ARCHIVE_PATH}/rules/dlp/" || true
++fi
+ if [ -n "${_ndpi_src}" ] && [ -f "${_ndpi_src}" ]; then
+ 	mkdir -p "${ARCHIVE_PATH}/sources"
+ 	cp -p "${_ndpi_src}" "${ARCHIVE_PATH}/sources/"
+@@ -6597,6 +7222,7 @@
+ #   Signatures : $( [ "${SIGBUNDLE_ON}" = "1" ] && echo "bundled: Suricata $( [ "${SIGBUNDLE_SURI}" = "1" ] && sed -n 's/^suricata_rules=//p' "${SIGBUNDLE_INFO}" || echo off ) rules, ClamAV $( [ "${SIGBUNDLE_CLAM}" = "1" ] && sed -n 's/^clamav_main_version=/main v/p' "${SIGBUNDLE_INFO}" || echo off ); update: durg-sigpack.sh --push, or your mirror" || echo "not bundled" )
+ #   DPI        : $( [ "${DPI_APPCONTROL}" = "1" ] && echo "publish rules/${DPI_RULES_FILE} at ${DPI_RULES_URL}" || echo "application control off" ); Suricata ${SURICATA_VERSION:-not checked}
+ #   nDPI       : $( [ "${DPI_NDPI}" = "1" ] && echo "plugin built (nDPI ${DPI_NDPI_VERSION} by ntop); also publish rules/${DPI_NDPI_RULES_FILE}" || echo "not built" )
++#   DLP        : $( [ "${DLP_RULES}" = "1" ] && echo "Suricata ${DLP_NRULES} rules (alert only, shipped switched off by a policy); publish rules/dlp/${DLP_RULES_FILE} at ${DLP_RULES_URL}${DLP_RULES_FILE}; payload logging forced off" || echo "Suricata rules off" ); ClamAV markings $( [ "${DLP_CLAMAV}" = "1" ] && echo "bundled (${DLP_YARA_FILE})" || echo off ); tests: ${DLP_TEST_RESULT}
+ #   PHP        : ${PHP_VERSION:-$( [ -n "${PHP_MIN_VERSION}" ] && echo "floor ${PHP_MIN_VERSION}" || echo "no floor set" )}; session.upload_progress disabled (CVE-2026-109618/9 mitigation)$( [ -z "${PHP_MIN_VERSION}" ] && echo " - set PHP_MIN_VERSION=8.5.12 when php.net ships the fix" )
+ #
+ ${_images_block}

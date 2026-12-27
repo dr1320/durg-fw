@@ -1,0 +1,369 @@
+diff --git a/build/base.sh b/build/base.sh
+index 8b7e1b9..5e670d9 100644
+--- a/build/base.sh
++++ b/build/base.sh
+@@ -75,13 +75,13 @@ setup_stage ${STAGEDIR} work
+ setup_set ${STAGEDIR}/work ${BASE_OBJ}
+ 
+ # needs to be in obsolete file list for control purposes
+-mkdir -p ${STAGEDIR}/work/usr/local/opnsense/version
+-touch ${STAGEDIR}/work/usr/local/opnsense/version/base
+-touch ${STAGEDIR}/work/usr/local/opnsense/version/base.arch
+-touch ${STAGEDIR}/work/usr/local/opnsense/version/base.hash
+-touch ${STAGEDIR}/work/usr/local/opnsense/version/base.mtree
+-touch ${STAGEDIR}/work/usr/local/opnsense/version/base.obsolete
+-touch ${STAGEDIR}/work/usr/local/opnsense/version/base.size
++mkdir -p ${STAGEDIR}/work/usr/local/durgfw/version
++touch ${STAGEDIR}/work/usr/local/durgfw/version/base
++touch ${STAGEDIR}/work/usr/local/durgfw/version/base.arch
++touch ${STAGEDIR}/work/usr/local/durgfw/version/base.hash
++touch ${STAGEDIR}/work/usr/local/durgfw/version/base.mtree
++touch ${STAGEDIR}/work/usr/local/durgfw/version/base.obsolete
++touch ${STAGEDIR}/work/usr/local/durgfw/version/base.size
+ 
+ # remove unwanted certificate bundle
+ rm -f ${STAGEDIR}/work/etc/ssl/cert.pem
+diff --git a/build/common.sh b/build/common.sh
+index 39ab81f..8079807 100644
+--- a/build/common.sh
++++ b/build/common.sh
+@@ -576,7 +576,7 @@ setup_chroot()
+ 
+ setup_version()
+ {
+-	VERSIONDIR="${2}/usr/local/opnsense/version"
++	VERSIONDIR="${2}/usr/local/durgfw/version"
+ 
+ 	# clear previous in case of rename
+ 	rm -rf ${VERSIONDIR}
+@@ -757,11 +757,11 @@ check_packages()
+ 	local SELF=${1}
+ 	SKIP=${2}
+ 
+-	PKG_WANT=$(make -C ${PORTSDIR}/opnsense/pkg -v PORTVERSION | cut -d. -f 1-2)
++	PKG_WANT=$(make -C ${PORTSDIR}/durgfw/pkg -v PORTVERSION | cut -d. -f 1-2)
+ 	PKG_HAVE=$(pkg -v | cut -d. -f 1-2)
+ 	if [ "${PKG_WANT}" != "${PKG_HAVE}" ]; then
+ 		echo "Installed pkg version '${PKG_HAVE}' does not match required version '${PKG_WANT}'" >&2
+-		echo "To fix this please run 'make -C ${PORTSDIR}/opnsense/pkg clean all reinstall'" >&2
++		echo "To fix this please run 'make -C ${PORTSDIR}/durgfw/pkg clean all reinstall'" >&2
+ 		exit 1
+ 	fi
+ 
+@@ -992,7 +992,7 @@ install_packages()
+ 		# create the package version file for initial install
+ 		if [ "${PKG}" = "${PRODUCT_CORE}" ]; then
+ 			pkg -c ${BASEDIR} query %v ${PKG} > \
+-			    ${BASEDIR}/usr/local/opnsense/version/pkgs
++			    ${BASEDIR}/usr/local/durgfw/version/pkgs
+ 		fi
+ 	done
+ }
+@@ -1167,10 +1167,109 @@ _setup_extras_device()
+ 	fi
+ }
+ 
++durg_sigbundle()
++{
++	# DURG-FW: put the signature bundle (Suricata rules, ClamAV databases) into the image tree
++	case "${2}" in
++	dvd|serial|vga) ;;
++	*) return 0 ;;
++	esac
++	echo ">>> Begin DURG-FW signature bundle"
++	sh "/usr/core/src/durgfw/scripts/durg/sigload.sh" -r "${1}" --no-reload "/var/cache/durg-fw/sigbundle/pack" || exit 1
++	echo ">>> End DURG-FW signature bundle"
++}
++
++durg_prune_langs()
++{
++	# DURG-FW: keep only English; delete every other language catalog from the image tree
++	local _ld _d _n
++	_ld="${1}/usr/local/share/locale"
++	[ -d "${_ld}" ] || return 0
++	echo ">>> Begin DURG-FW language prune"
++	for _d in "${_ld}"/*; do
++		[ -d "${_d}" ] || continue
++		_n="${_d##*/}"
++		case "${_n}" in
++		en|en_*|en@*|C|POSIX) continue ;;
++		esac
++		if echo "${_n}" | grep -qE '^[a-z]{2,3}(_[A-Za-z]{2,4})?([@.][A-Za-z0-9_-]+)*$'; then
++			rm -rf "${_d}"
++			echo "removed language ${_n}"
++		fi
++	done
++	echo ">>> End DURG-FW language prune"
++}
++
++durg_aslr_audit()
++{
++	# DURG-FW: audit the exploit mitigations of the programs in the image tree
++	local _r
++	echo ">>> Begin DURG-FW ASLR audit"
++	sh "/usr/core/src/durgfw/scripts/durg/aslr-audit.sh" -r "${1}" -o "/var/cache/durg-fw/aslr-audit-${2}.txt" -q > "/var/cache/durg-fw/aslr-audit-${2}.sum" 2>&1
++	_r=$?
++	sed -n '/^Programs checked/,$p' "/var/cache/durg-fw/aslr-audit-${2}.sum"
++	case "${_r}" in
++	0) ;;
++	1) echo "ASLR audit: a network-facing program is not fully hardened"; : ;;
++	*) echo "ASLR audit could not run (status ${_r}): see /var/cache/durg-fw/aslr-audit-${2}.sum"; : ;;
++	esac
++	echo ">>> End DURG-FW ASLR audit (full report: /var/cache/durg-fw/aslr-audit-${2}.txt)"
++}
++
++durg_vuln_report()
++{
++	# DURG-FW: list known-vulnerable packages in the image tree (report only, never fails)
++	local _db _rep _n _age _stale
++	_db="/var/db/pkg/vuln.xml"
++	_rep="/var/cache/durg-fw/vuln-report-${2}.txt"
++	echo ">>> Begin DURG-FW vulnerability report"
++	{
++		echo "DURG-FW vulnerable-package report - image ${2} - $(date -u '+%Y-%m-%d %H:%M UTC')"
++		echo "Database: ${_db}"
++	} > "${_rep}"
++	if [ ! -s "${_db}" ]; then
++		echo "RESULT: no vulnerability database - nothing was checked" >> "${_rep}"
++	elif ! command -v pkg > /dev/null 2>&1; then
++		echo "RESULT: pkg is not on the build host - nothing was checked" >> "${_rep}"
++	elif [ ! -d "${1}/var/db/pkg" ]; then
++		echo "RESULT: no package database in the image tree - nothing was checked" >> "${_rep}"
++	else
++		_stale=""
++		if [ "14" != "0" ] && [ -n "$(find "${_db}" -mtime +14 2>/dev/null)" ]; then
++			_stale="STALE: the database is older than 14 days - newer vulnerabilities are not in it"
++			echo "${_stale}" >> "${_rep}"
++		fi
++		# pkg audit exits 1 when it finds something: that is the result, not an error
++		pkg -r "${1}" audit -f "${_db}" >> "${_rep}" 2>&1 || true
++		_n=$(grep -c ' is vulnerable:' "${_rep}" 2>/dev/null || true)
++		echo "RESULT: ${_n:-0} vulnerable package(s)" >> "${_rep}"
++		[ -z "${_stale}" ] || echo "${_stale}"
++	fi
++	grep '^RESULT' "${_rep}"
++	grep ' is vulnerable:' "${_rep}" 2>/dev/null | head -n 20 || true
++	# kit 143: SBOM of this image and the Python-module evidence for the release advisory (never fails the build)
++	if [ "1" = "1" ]; then
++		sh "/root/durg-fw-kit/durg-sbom.sh" "${1}" "/var/cache/durg-fw/sbom-${2}.cdx.json" "4.0.43" "26.7.4_143" 2>/dev/null \
++			|| echo "durg-sbom: no SBOM for image ${2} (the build continues)"
++	fi
++	: > "/var/cache/durg-fw/pymod-use-${2}.txt"
++	for _m in poplib; do
++		_u="$(grep -rIlE "^[[:space:]]*(import|from)[[:space:]]+${_m}([[:space:]]|$|\.|,)" "${1}/usr/local" --include='*.py' 2>/dev/null \
++			| grep -vE "/lib/python3\.[0-9]+/(${_m}\.py|test/)" | sed "s#^${1}##" || true)"
++		echo "     ${_m}: ${_u:-no Python file of the image imports it}" >> "/var/cache/durg-fw/pymod-use-${2}.txt"
++	done
++	echo ">>> End DURG-FW vulnerability report (full: ${_rep}; report only, the build continues)"
++	return 0
++}
++
+ setup_extras()
+ {
+ 	_setup_extras_generic ${@}
+ 	_setup_extras_device ${@}
++	durg_vuln_report ${@}
++	durg_aslr_audit ${@}
++	durg_prune_langs ${@}
++	durg_sigbundle ${@}
+ }
+ 
+ setup_mtree()
+diff --git a/build/dvd.sh b/build/dvd.sh
+index beadbfe..3b727f2 100644
+--- a/build/dvd.sh
++++ b/build/dvd.sh
+@@ -40,6 +40,7 @@ check_image ${SELF} ${@}
+ 
+ DVDIMG="${IMAGESDIR}/${PRODUCT_RELEASE}-dvd-${PRODUCT_ARCH}.iso"
+ DVDLABEL=$(echo "${PRODUCT_NAME}_Install" | tr '[:lower:]' '[:upper:]')
++DVDLABEL=$(echo "${DVDLABEL}" | tr -c 'A-Z0-9_\n' '_') # DURG-FW: ISO 9660 labels allow A-Z, 0-9 and _ only
+ 
+ sh ./clean.sh ${SELF}
+ 
+diff --git a/build/rebase.sh b/build/rebase.sh
+index 5a467f1..40bab52 100644
+--- a/build/rebase.sh
++++ b/build/rebase.sh
+@@ -34,7 +34,7 @@ SELF=rebase
+ setup_stage ${STAGEDIR}
+ 
+ BASESET=$(find_set base)
+-OBSOLETE=/usr/local/opnsense/version/base.obsolete
++OBSOLETE=/usr/local/durgfw/version/base.obsolete
+ 
+ tar -tf ${BASESET} | sed -e 's/^\.//g' -e '/\/$/d' | \
+     grep -v -e '\.mtree\.sig$' -e '\.abi_hint$' | \
+diff --git a/build/rename.sh b/build/rename.sh
+index d5e8466..3784a09 100644
+--- a/build/rename.sh
++++ b/build/rename.sh
+@@ -52,9 +52,9 @@ for ARG in ${@}; do
+ 		echo ">>> Repacking base set..."
+ 		BASESET=$(find_set base)
+ 		setup_set ${STAGEDIR}/work ${BASESET}
+-		cp ${STAGEDIR}/work/usr/local/opnsense/version/${ARG}.obsolete \
++		cp ${STAGEDIR}/work/usr/local/durgfw/version/${ARG}.obsolete \
+ 		    ${STAGEDIR}/obsolete
+-		PRODUCT_HASH=$(cat ${STAGEDIR}/work/usr/local/opnsense/version/${ARG}.hash)
++		PRODUCT_HASH=$(cat ${STAGEDIR}/work/usr/local/durgfw/version/${ARG}.hash)
+ 		setup_version ${STAGEDIR} ${STAGEDIR}/work ${ARG} ${STAGEDIR}/obsolete
+ 		rm ${BASESET}
+ 		generate_set ${STAGEDIR}/work ${BASESET}
+@@ -83,7 +83,7 @@ for ARG in ${@}; do
+ 			KERNEL_NAME="kernel"
+ 		fi
+ 		setup_set ${STAGEDIR}/work ${KERNELSET}
+-		PRODUCT_HASH=$(cat ${STAGEDIR}/work/usr/local/opnsense/version/${ARG}.hash)
++		PRODUCT_HASH=$(cat ${STAGEDIR}/work/usr/local/durgfw/version/${ARG}.hash)
+ 		setup_version ${STAGEDIR} ${STAGEDIR}/work ${ARG}
+ 		rm ${KERNELSET}
+ 		generate_set ${STAGEDIR}/work ${KERNELSET}
+diff --git a/build/sign.sh b/build/sign.sh
+index 566a14a..b4663de 100644
+--- a/build/sign.sh
++++ b/build/sign.sh
+@@ -31,7 +31,7 @@ SELF=sign
+ 
+ . ./common.sh
+ 
+-VERSIONDIR="/usr/local/opnsense/version"
++VERSIONDIR="/usr/local/durgfw/version"
+ 
+ for ARG in ${@}; do
+ 	case ${ARG} in
+diff --git a/config/26.7/base.plist.amd64 b/config/26.7/base.plist.amd64
+index 3f45460..d9f98cc 100644
+--- a/config/26.7/base.plist.amd64
++++ b/config/26.7/base.plist.amd64
+@@ -5261,12 +5261,12 @@
+ /usr/libexec/ulog-helper
+ /usr/libexec/zfs/zfs_prepare_disk
+ /usr/libexec/zfs/zpool_influxdb
+-/usr/local/opnsense/version/base
+-/usr/local/opnsense/version/base.arch
+-/usr/local/opnsense/version/base.hash
+-/usr/local/opnsense/version/base.mtree
+-/usr/local/opnsense/version/base.obsolete
+-/usr/local/opnsense/version/base.size
++/usr/local/durgfw/version/base
++/usr/local/durgfw/version/base.arch
++/usr/local/durgfw/version/base.hash
++/usr/local/durgfw/version/base.mtree
++/usr/local/durgfw/version/base.obsolete
++/usr/local/durgfw/version/base.size
+ /usr/sbin/ac
+ /usr/sbin/accton
+ /usr/sbin/acpiconf
+diff --git a/config/26.7/make.conf b/config/26.7/make.conf
+index c366358..7684d13 100644
+--- a/config/26.7/make.conf
++++ b/config/26.7/make.conf
+@@ -107,3 +107,29 @@ CADDY_CUSTOM_PLUGINS=		github.com/mholt/caddy-dynamicdns \
+ 				github.com/mholt/caddy-l4 \
+ 				github.com/mholt/caddy-ratelimit \
+ 				github.com/caddy-dns/cloudflare
++
++# DURG-FW hardened build (HARDEN_PORTS=1): position-independent executables,
++# read-only relocations and immediate binding for every port compiled here
++WITH_PIE=		yes
++WITH_RELRO=		yes
++WITH_BIND_NOW=		yes
++# Ports that drop the flags above (found by the ASLR audit of build 26.7.4_106):
++# - CMake ports: CMAKE_POSITION_INDEPENDENT_CODE compiles -fPIE but does not
++#   link with -pie (CMake policy CMP0083), so the programs stay non-PIE.
++#   With -shared, clang ignores -pie, so the libraries and modules are unaffected.
++.if ${.CURDIR:M*/www/lighttpd} || ${.CURDIR:M*/security/clamav}
++LDFLAGS+=	-pie
++.endif
++# - dns/unbound: the PYTHON option passes LDFLAGS= on the configure command
++#   line, which replaces -pie and -Wl,-znow. unbound's own --enable-pie and
++#   --enable-relro-now are ignored when CFLAGS is set (always, in ports), so
++#   the flags go in LIBS, which configure keeps and appends to every link
++#   (tested 2026-11-24: unbound, unbound-control, -checkconf, -anchor, -host
++#   all PIE + RELRO + BIND_NOW; libunbound.so still builds).
++.if ${.CURDIR:M*/dns/unbound}
++LIBS+=	-pie -Wl,-znow -Wl,-zrelro
++.endif
++
++# DURG-FW kit .51: AI assistant (CPU-only llama.cpp with llama-server)
++misc_ggml_UNSET+=	VULKAN
++misc_llama-cpp_SET+=	EXAMPLES
+diff --git a/config/26.7/ports.conf b/config/26.7/ports.conf
+index be68058..e22910d 100644
+--- a/config/26.7/ports.conf
++++ b/config/26.7/ports.conf
+@@ -154,30 +154,30 @@ net/vnstat
+ net/wifi-firmware-kmod
+ net/wol
+ net/zerotier
+-opnsense/aquantia-atlantic-kmod					aarch64
+-opnsense/cpustats
+-opnsense/dhcp6c
+-opnsense/dhcrelay
+-opnsense/dnsmasq
+-opnsense/filterlog
+-opnsense/filterlog-go
+-opnsense/google-api-php-client@php${PRODUCT_PHP}
+-opnsense/hostwatch
+-opnsense/ifinfo
+-opnsense/installer
+-opnsense/kea
+-opnsense/lang
+-opnsense/miniupnpd
+-opnsense/mod_proxy_msrpc
+-opnsense/ndp-proxy-go
+-opnsense/netflector
+-opnsense/netmap-bridge
+-opnsense/pam
+-opnsense/phpseclib@php${PRODUCT_PHP}
+-opnsense/pkg
+-opnsense/py-haproxy-cli
+-opnsense/suricata
+-opnsense/update
++durgfw/aquantia-atlantic-kmod					aarch64
++durgfw/cpustats
++durgfw/dhcp6c
++durgfw/dhcrelay
++durgfw/dnsmasq
++durgfw/filterlog
++durgfw/filterlog-go
++durgfw/google-api-php-client@php${PRODUCT_PHP}
++durgfw/hostwatch
++durgfw/ifinfo
++durgfw/installer
++durgfw/kea
++durgfw/lang
++durgfw/miniupnpd
++durgfw/mod_proxy_msrpc
++durgfw/ndp-proxy-go
++durgfw/netflector
++durgfw/netmap-bridge
++durgfw/pam
++durgfw/phpseclib@php${PRODUCT_PHP}
++durgfw/pkg
++durgfw/py-haproxy-cli
++durgfw/suricata
++durgfw/update
+ print/cups
+ print/texinfo
+ security/${PRODUCT_SSL}
+diff --git a/config/26.7/src.conf b/config/26.7/src.conf
+index 090ce6e..b019b6c 100644
+--- a/config/26.7/src.conf
++++ b/config/26.7/src.conf
+@@ -1,6 +1,5 @@
+ WITHOUT_ASSERT_DEBUG=yes
+ WITHOUT_ATM=yes
+-WITHOUT_AUDIT=yes
+ WITHOUT_AUTHPF=yes
+ WITHOUT_CALENDAR=yes
+ WITHOUT_CLANG_FULL=yes
+@@ -35,3 +34,7 @@ WITHOUT_TALK=yes
+ WITHOUT_TESTS=yes
+ WITHOUT_UNBOUND=yes
+ WITH_TESTS_SUPPORT=yes
++# DURG-FW hardened build (HARDEN_PORTS=1)
++WITH_PIE=yes
++WITH_RELRO=yes
++WITH_BIND_NOW=yes

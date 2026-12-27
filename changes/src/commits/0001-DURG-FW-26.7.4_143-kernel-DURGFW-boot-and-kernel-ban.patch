@@ -1,0 +1,152 @@
+From aedf0a0cb88936a0f8f364622e33422b1887156e Mon Sep 17 00:00:00 2001
+From: DURG-FW Build <support@durg-fw.com>
+Date: Sat, 12 Dec 2026 22:51:23 +0530
+Subject: [PATCH] DURG-FW 26.7.4_143: kernel DURGFW, boot and kernel banners
+
+---
+ .github/ISSUE_TEMPLATE/bug_report.md | 55 ----------------------------
+ sbin/dhclient/bpf.c                  |  1 -
+ sbin/init/ttys                       |  2 +-
+ stand/common/newvers.sh              |  2 +-
+ sys/sys/copyright.h                  |  4 +-
+ tests/sys/netpfil/pf/pflog.sh        |  1 -
+ usr.sbin/bsdinstall/include/Makefile |  2 +-
+ 7 files changed, 5 insertions(+), 62 deletions(-)
+ delete mode 100644 .github/ISSUE_TEMPLATE/bug_report.md
+
+diff --git a/.github/ISSUE_TEMPLATE/bug_report.md b/.github/ISSUE_TEMPLATE/bug_report.md
+deleted file mode 100644
+index 191e5b06fe2..00000000000
+--- a/.github/ISSUE_TEMPLATE/bug_report.md
++++ /dev/null
+@@ -1,55 +0,0 @@
+----
+-name: Bug report
+-about: Create a report to help us improve OPNsense
+-title: ''
+-labels: ''
+-assignees: ''
+----
+-**Important notices**
+-
+-Before you add a new report, we ask you kindly to acknowledge the following:
+-
+-- [ ] I have read the contributing guide lines at  https://github.com/opnsense/src/blob/master/CONTRIBUTING.md
+-- [ ] I am convinced that my issue is new after having checked both open and closed issues at https://github.com/opnsense/src/issues?q=is%3Aissue
+-
+-**Describe the bug**
+-
+-A clear and concise description of what the bug is, including last known working version (if any).
+-
+-*Tip*: to validate your setup was working with the previous version, use opnsense-revert (https://docs.opnsense.org/manual/opnsense_tools.html#opnsense-revert)
+-
+-**To Reproduce**
+-
+-Steps to reproduce the behavior:
+-1. Go to '...'
+-2. Click on '....'
+-3. Scroll down to '....'
+-4. See error
+-
+-**Expected behavior**
+-
+-A clear and concise description of what you expected to happen.
+-
+-**Describe alternatives you considered**
+-
+-A clear and concise description of any alternative solutions or workaround you considered.
+-
+-**Screenshots**
+-
+-If applicable, add screenshots to help explain your problem.
+-
+-**Relevant log files**
+-
+-If applicable, information from log files supporting your claim.
+-
+-**Additional context**
+-
+-Add any other context about the problem here.
+-
+-**Environment**
+-
+-Software version used and hardware type if relevant, e.g.:
+-
+-OPNsense 23.7.8 (amd64)
+-Intel® Xeon™ E3-1225V5 3.3Ghz Quad Core
+-Network Intel® I210-AT
+diff --git a/sbin/dhclient/bpf.c b/sbin/dhclient/bpf.c
+index d4bbe56332c..3e85bddd4b0 100644
+--- a/sbin/dhclient/bpf.c
++++ b/sbin/dhclient/bpf.c
+@@ -5,7 +5,6 @@
+ /*-
+  * SPDX-License-Identifier: BSD-3-Clause
+  *
+- * Copyright (c) 2021 Franco Fichtner <franco@opnsense.org>
+  * Copyright (c) 1995, 1996, 1998, 1999
+  * The Internet Software Consortium.    All rights reserved.
+  *
+diff --git a/sbin/init/ttys b/sbin/init/ttys
+index d3ac4546d9b..a085e63b2ca 100644
+--- a/sbin/init/ttys
++++ b/sbin/init/ttys
+@@ -23,7 +23,7 @@
+ #
+ # If console is marked "insecure", then init will ask for the root password
+ # when going to single-user mode.
+-console	none				unknown	off secure
++console	none				unknown	off insecure
+ #
+ ttyv0	"/usr/libexec/getty Pc"		xterm	onifexists secure
+ # Virtual terminals
+diff --git a/stand/common/newvers.sh b/stand/common/newvers.sh
+index 8541d61ed76..69a0d9552a4 100755
+--- a/stand/common/newvers.sh
++++ b/stand/common/newvers.sh
+@@ -54,7 +54,7 @@ else
+ fi
+ r=`awk -F: ' /^[0-9]\.[0-9]+:/ { print $1; exit }' $1`
+ 
+-bootprog_info="FreeBSD/${3} ${2}, Revision ${r}\\n"
++bootprog_info="DURG-FW/${3} ${2}, Revision ${r}\\n"
+ if [ -n "${include_metadata}" ]; then
+ 	bootprog_info="$bootprog_info(${t} ${u}@${h})\\n"
+ 	if [ -n "$BUILD_UTC" ]; then
+diff --git a/sys/sys/copyright.h b/sys/sys/copyright.h
+index 8c89adf7f88..3563bdaa882 100644
+--- a/sys/sys/copyright.h
++++ b/sys/sys/copyright.h
+@@ -45,5 +45,5 @@
+ #define COPYRIGHT_UCB \
+ 	"Copyright (c) 1979, 1980, 1983, 1986, 1988, 1989, 1991, 1992, 1993, 1994\n\tThe Regents of the University of California. All rights reserved.\n"
+ 
+-const char copyright[] = COPYRIGHT_Vendor COPYRIGHT_FreeBSD COPYRIGHT_UCB;
+-const char trademark[] = TRADEMARK_Foundation;
++const char copyright[] = "DURG-FW Next-Generation Firewall\nSecure Network Infrastructure\n";
++const char trademark[] = "";
+diff --git a/tests/sys/netpfil/pf/pflog.sh b/tests/sys/netpfil/pf/pflog.sh
+index b2fa2da8a0e..04bb9403878 100644
+--- a/tests/sys/netpfil/pf/pflog.sh
++++ b/tests/sys/netpfil/pf/pflog.sh
+@@ -2,7 +2,6 @@
+ # SPDX-License-Identifier: BSD-2-Clause
+ #
+ # Copyright (c) 2023 Rubicon Communications, LLC (Netgate)
+-# Copyright (c) 2024 Deciso B.V.
+ #
+ # Redistribution and use in source and binary forms, with or without
+ # modification, are permitted provided that the following conditions
+diff --git a/usr.sbin/bsdinstall/include/Makefile b/usr.sbin/bsdinstall/include/Makefile
+index 4dcdef618d4..36e8078608c 100644
+--- a/usr.sbin/bsdinstall/include/Makefile
++++ b/usr.sbin/bsdinstall/include/Makefile
+@@ -1,4 +1,4 @@
+-OSNAME?=	OPNsense
++OSNAME?=	DURG-FW
+ GENHDRS=	opt_osname.h
+ SRCS+=		${GENHDRS}
+ CLEANFILES+=	${GENHDRS}
+-- 
+2.54.0
+

@@ -1,0 +1,76 @@
+// DURG-FW theme overlay, layout part (GUI_THEME_LAYOUT=1). Plain CSS, appended to main.scss.
+// Light theme values; overlay-layout-dark.scss overrides the colours for the dark theme.
+// Only the expanded sidebar is restyled (#navigation without .col-sidebar-left). The icon-only
+// rail keeps its upstream behaviour and its white fly-out menus, so nothing here may colour them.
+
+/* sidebar: navy panel, light text, orange marker on the open entry */
+#navigation:not(.col-sidebar-left).page-side {
+  background: #0B2D5B;
+  border-right: 0;
+}
+
+#navigation:not(.col-sidebar-left) .page-side-nav,
+#navigation:not(.col-sidebar-left) #mainmenu,
+#navigation:not(.col-sidebar-left) #mainmenu .panel {
+  background: transparent;
+}
+
+#navigation:not(.col-sidebar-left) a.list-group-item {
+  background: transparent;
+  color: #D6E0F0;
+  border-color: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+
+#navigation:not(.col-sidebar-left) .collapse a.list-group-item {
+  background: #082247;
+  color: #C3D1E8;
+  font-weight: 400;
+}
+
+#navigation:not(.col-sidebar-left) a.list-group-item:hover,
+#navigation:not(.col-sidebar-left) a.list-group-item:focus,
+#navigation:not(.col-sidebar-left) .collapse a.list-group-item:hover,
+#navigation:not(.col-sidebar-left) .collapse a.list-group-item:focus {
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+}
+
+#navigation:not(.col-sidebar-left) .active-menu-title,
+#navigation:not(.col-sidebar-left) .active-menu a,
+#navigation:not(.col-sidebar-left) .active-menu a.active,
+#navigation:not(.col-sidebar-left) .collapse a.list-group-item.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+/* header: soft shadow instead of a hard edge */
+.page-head {
+  box-shadow: 0 1px 6px rgba(11, 45, 91, 0.10);
+}
+
+/* page title and panels */
+.page-content-head h1,
+.page-content-head h2,
+.page-content-head h3 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.content-box,
+.panel,
+.modal-content {
+  border-radius: 6px;
+}
+
+/* controls: slightly rounded, blue focus ring */
+.btn,
+.form-control {
+  border-radius: 4px;
+}
+
+.form-control:focus {
+  border-color: #1A5FE0;
+  box-shadow: 0 0 0 3px rgba(26, 95, 224, 0.20);
+  outline: 0;
+}

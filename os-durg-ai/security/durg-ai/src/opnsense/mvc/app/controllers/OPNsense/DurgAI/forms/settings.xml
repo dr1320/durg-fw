@@ -1,0 +1,238 @@
+<form>
+    <field>
+        <type>header</type>
+        <label>General</label>
+    </field>
+    <field>
+        <id>durgai.general.enabled</id>
+        <label>Enable</label>
+        <type>checkbox</type>
+        <help>Turn on alert triage. Intrusion detection must be on for there to be alerts to triage.</help>
+    </field>
+    <field>
+        <id>durgai.general.mode</id>
+        <label>Mode</label>
+        <type>dropdown</type>
+        <help>View only shows ranked alerts and explanations. Suggest also proposes actions (IP blocks); nothing is applied until an administrator approves it on the Suggestions page.</help>
+    </field>
+    <field>
+        <id>durgai.general.backend</id>
+        <label>Language model</label>
+        <type>dropdown</type>
+        <help>Local runs llama.cpp in a jail with no network on dedicated CPU cores of this unit. Remote pulls signed suggestions from your internal DURG AI server. None ranks alerts without explanations.</help>
+    </field>
+    <field>
+        <id>durgai.general.language</id>
+        <label>Explanation language</label>
+        <type>dropdown</type>
+        <help>Hindi needs a model that writes Hindi well - test it before relying on it.</help>
+    </field>
+    <field>
+        <id>durgai.general.triage_interval</id>
+        <label>Triage interval (minutes)</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>durgai.general.max_alerts</id>
+        <label>Alerts read per run</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Upper bound on alerts read from eve.json in one run, so a flood cannot stall the unit.</help>
+    </field>
+    <field>
+        <id>durgai.general.max_explain</id>
+        <label>Explanations per run</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Only the highest-scoring groups are sent to the model. 0 = no explanations.</help>
+    </field>
+    <field>
+        <type>header</type>
+        <label>Local model (jail)</label>
+    </field>
+    <field>
+        <id>durgai.local.cores</id>
+        <label>Dedicated CPU cores</label>
+        <type>text</type>
+        <help>cpuset list for the model, e.g. 8-15. Keep these apart from the cores used by Suricata and the NIC queues.</help>
+    </field>
+    <field>
+        <id>durgai.local.threads</id>
+        <label>Threads</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>durgai.local.memory_gb</id>
+        <label>Memory limit (GB)</label>
+        <type>text</type>
+        <help>rctl limit on the jail's virtual memory (model + context). Needs kern.racct.enable=1 at boot.</help>
+    </field>
+    <field>
+        <id>durgai.local.ctx_size</id>
+        <label>Context size (tokens)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+    </field>
+    <field>
+        <id>durgai.local.max_tokens</id>
+        <label>Max tokens per explanation</label>
+        <type>text</type>
+        <advanced>true</advanced>
+    </field>
+    <field>
+        <type>header</type>
+        <label>Remote DURG AI server</label>
+    </field>
+    <field>
+        <id>durgai.remote.url</id>
+        <label>Server URL</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>durgai.remote.ca</id>
+        <label>Server CA</label>
+        <type>dropdown</type>
+        <help>The server certificate is always verified against this authority (System: Trust: Authorities).</help>
+    </field>
+    <field>
+        <id>durgai.remote.client_cert</id>
+        <label>Client certificate</label>
+        <type>dropdown</type>
+        <help>This unit's certificate for mutual TLS.</help>
+    </field>
+    <field>
+        <id>durgai.remote.signing_pubkey</id>
+        <label>Bundle signing key</label>
+        <type>textbox</type>
+        <help>PEM public key. Suggestion bundles with a bad or missing signature are discarded.</help>
+    </field>
+    <field>
+        <id>durgai.remote.poll_interval</id>
+        <label>Poll interval (minutes)</label>
+        <type>text</type>
+    </field>
+    <field>
+        <type>header</type>
+        <label>Anomaly detection (phase 2)</label>
+    </field>
+    <field>
+        <id>durgai.anomaly.enabled</id>
+        <label>Enable</label>
+        <type>checkbox</type>
+        <help>Beaconing, unusual uploads, DNS tunnelling, scans and new TLS fingerprints from Suricata flow, dns and tls events. Needs flow and dns logging on in Intrusion Detection (eve.json).</help>
+    </field>
+    <field>
+        <id>durgai.anomaly.interval</id>
+        <label>Interval (minutes)</label>
+        <type>text</type>
+        <help>Keep it the same as when the scorer was trained: feature vectors cover one interval.</help>
+    </field>
+    <field>
+        <id>durgai.anomaly.learning_days</id>
+        <label>Learning period (days)</label>
+        <type>text</type>
+        <help>Upload baselines and the TLS fingerprint inventory are learned first; those detectors stay quiet until it ends.</help>
+    </field>
+    <field>
+        <id>durgai.anomaly.max_events</id>
+        <label>Events read per run</label>
+        <type>text</type>
+        <advanced>true</advanced>
+    </field>
+    <field>
+        <id>durgai.anomaly.allow_nets</id>
+        <label>Ignore hosts</label>
+        <type>select_multiple</type>
+        <style>tokenize</style>
+        <allownew>true</allownew>
+        <help>Known scanners, NTP, update, backup and syslog servers. Traffic from or to them is not analysed.</help>
+    </field>
+    <field>
+        <id>durgai.anomaly.allow_domains</id>
+        <label>Ignore domains</label>
+        <type>text</type>
+        <help>Comma-separated; subdomains included (e.g. durg-fw.com,nic.in).</help>
+    </field>
+    <field>
+        <id>durgai.anomaly.scorer_source</id>
+        <label>Behaviour model</label>
+        <type>dropdown</type>
+        <help>Self-learned: the unit learns its own baseline from the normal traffic of the baseline period, stores it as a pinned, versioned model and keeps it current against concept drift. Signed pack: a model trained offline (tools/train-anomaly.py) and loaded as a signed pack.</help>
+    </field>
+    <field>
+        <id>durgai.anomaly.baseline_days</id>
+        <label>Baseline period (days)</label>
+        <type>text</type>
+        <help>Days of normal traffic the first model is learned from, and the length of the sliding window later retrains use. 30 covers weekly and month-end cycles.</help>
+    </field>
+    <field>
+        <id>durgai.anomaly.sensitivity</id>
+        <label>Model sensitivity</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>durgai.anomaly.retrain_days</id>
+        <label>Retrain every (days)</label>
+        <type>text</type>
+        <help>Gradual drift: a challenger model is trained on the latest window this often (earlier when significant drift is measured, at most every 2 days).</help>
+        <advanced>true</advanced>
+    </field>
+    <field>
+        <id>durgai.anomaly.shadow_days</id>
+        <label>Shadow test (days)</label>
+        <type>text</type>
+        <help>The challenger scores live traffic next to the current model, without raising findings, before it can replace it.</help>
+        <advanced>true</advanced>
+    </field>
+    <field>
+        <id>durgai.anomaly.promote</id>
+        <label>Promote retrained models</label>
+        <type>dropdown</type>
+        <help>Either way a challenger is only eligible if its alert rate is sane and it still flags every incident you approved (canaries). Approve mode adds a "model update" suggestion instead of switching on its own.</help>
+    </field>
+    <field>
+        <id>durgai.anomaly.collect_features</id>
+        <label>Collect feature vectors</label>
+        <type>checkbox</type>
+        <help>Write per-host feature vectors to /var/db/durg-ai/features/ for training the scorer offline (tools/train-anomaly.py). Contains internal IP addresses: handle the files like logs.</help>
+    </field>
+    <field>
+        <type>header</type>
+        <label>Configuration audit (phase 4)</label>
+    </field>
+    <field>
+        <id>durgai.audit.enabled</id>
+        <label>Enable daily audit</label>
+        <type>checkbox</type>
+        <help>Checks this unit's configuration against the DURG-FW baseline every night and lists drift on the Suggestions page. Read-only.</help>
+    </field>
+    <field>
+        <type>header</type>
+        <label>Approved actions</label>
+    </field>
+    <field>
+        <id>durgai.actions.block_alias</id>
+        <label>Block alias</label>
+        <type>text</type>
+        <help>Create an alias of this name, type External (advanced), and a block rule that uses it. Approved IPs are added to its table.</help>
+    </field>
+    <field>
+        <id>durgai.actions.block_ttl_hours</id>
+        <label>Block duration (hours)</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>durgai.actions.max_blocks</id>
+        <label>Maximum active blocks</label>
+        <type>text</type>
+        <advanced>true</advanced>
+    </field>
+    <field>
+        <id>durgai.actions.protected_nets</id>
+        <label>Never block</label>
+        <type>select_multiple</type>
+        <style>tokenize</style>
+        <allownew>true</allownew>
+        <help>Networks that can never be blocked, whatever a suggestion says: your internal and management networks.</help>
+    </field>
+</form>

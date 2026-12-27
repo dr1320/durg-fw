@@ -1,0 +1,124 @@
+/*
+ * DURG-FW login page - brand board styling (split panel).
+ * Installed as /usr/local/www/durg/login.css and loaded only by the login
+ * page (display_login_form() in authgui.inc). The layout does not depend on
+ * the upstream login markup: the brand panel is fixed on the left and the
+ * body is padded so the upstream login box sits in the right half.
+ *
+ * Brand colours: navy #0B2D5B, blue #1E6FFF, orange #FF8A00, light grey #E5E7EB
+ */
+
+body.page-login {
+	background: #E5E7EB none !important;	/* also clears theme background images */
+	min-height: 100vh;
+}
+
+.durg-login-brand {
+	box-sizing: border-box;
+	color: #FFFFFF;
+	background: #0B2D5B linear-gradient(160deg, #0B2D5B 0%, #0B2D5B 55%, #123F80 100%);
+	padding: 32px 28px;
+	font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.durg-login-brand__logo {
+	display: block;
+	width: 70%;
+	max-width: 300px;
+	height: auto;
+	margin-bottom: 28px;
+}
+
+.durg-login-brand__name {
+	font-size: 40px;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: 0.5px;
+}
+
+.durg-login-brand__tagline {
+	margin-top: 6px;
+	font-size: 18px;
+	font-weight: 600;
+	color: #FF8A00;
+}
+
+.durg-login-brand__points {
+	list-style: none;
+	margin: 28px 0 0;
+	padding: 0;
+}
+
+.durg-login-brand__points li {
+	position: relative;
+	padding: 8px 0 8px 26px;
+	font-size: 15px;
+	color: #E5E7EB;
+}
+
+.durg-login-brand__points li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 13px;
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+	background: #1E6FFF;
+}
+
+@media (min-width: 900px) {
+	body.page-login {
+		padding-left: 42% !important;
+	}
+	.durg-login-brand {
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: 42%;
+		padding: 10vh 5vw;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		z-index: 1;
+	}
+	body.page-login .container {
+		margin-top: 12vh;
+	}
+}
+
+/* the upstream login box, restyled through generic selectors */
+body.page-login .container {
+	max-width: 460px;
+}
+
+body.page-login main,
+body.page-login .login-modal-container {
+	background: #FFFFFF;
+	border: 0;
+	border-radius: 12px;
+	box-shadow: 0 12px 32px rgba(11, 45, 91, 0.18);
+}
+
+body.page-login .btn-primary {
+	background-color: #FF8A00;
+	border-color: #FF8A00;
+	color: #FFFFFF;
+}
+
+body.page-login .btn-primary:hover,
+body.page-login .btn-primary:focus {
+	background-color: #E67A00;
+	border-color: #E67A00;
+}
+
+body.page-login .form-control:focus {
+	border-color: #1E6FFF;
+	box-shadow: 0 0 0 3px rgba(30, 111, 255, 0.25);
+	outline: 0;
+}
+
+body.page-login a {
+	color: #1E6FFF;
+}

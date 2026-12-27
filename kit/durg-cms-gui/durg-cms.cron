@@ -1,0 +1,4 @@
+# DURG-FW: delete DURG-CMS enrollment files that were never downloaded (older than 24 hours)
+23	*	*	*	*	root	/usr/local/sbin/configctl durgcms purge >/dev/null 2>&1
+# DURG-FW kit 142: scheduled Security report (makes and delivers it when due; see Reporting: Security report > Schedule)
+7	*	*	*	*	root	/usr/local/sbin/configctl durgcms report schedule - - - >/dev/null 2>&1

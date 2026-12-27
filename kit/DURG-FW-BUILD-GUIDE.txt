@@ -1,0 +1,569 @@
+========================================================================
+DURG-FW BUILD GUIDE
+Step by step: from a fresh build host to a tested, published release
+========================================================================
+
+Kit       : build-durg-fw.sh, durg-verify.sh, durg-fw.conf.sample,
+            durg-assets/, DURG-FW-IMPLEMENTATION.md
+Builds    : DURG-FW based on OPNsense 26.7.4 / FreeBSD 15.1, amd64
+Updated   : October 2026
+
+CONTENTS
+   0. Before you start
+   1. Prepare the build host
+   2. Copy the kit to the build host
+   3. Prepare the brand and DPI assets
+   4. Create the repository signing key
+   5. Write the settings file
+   6. Run the pre-flight check
+   7. Run the build
+   8. Find the results
+   9. Publish the release
+  10. Test the image
+  11. After the first successful build
+  12. Building the next release
+  13. Rolling back
+  14. Troubleshooting
+  15. Quick reference
+
+Lines indented by 6 spaces are commands to type as root. Replace
+<...> placeholders with your own values.
+
+
+========================================================================
+0. BEFORE YOU START
+========================================================================
+
+What you need
+  - A dedicated build host running FreeBSD 15.1-RELEASE amd64 (a VM is
+    fine). The build changes the host's pkg(8) setup, so do not use a
+    machine that does anything else.
+  - 16 GB RAM and at least 50 GB free on /usr (more with ARCHIVE_SETS=1).
+    More CPU cores shorten the compile; 4 or more are recommended.
+  - Internet access from the build host to GitHub (OPNsense and nDPI
+    sources), pkg.opnsense.org (upstream sets), the rsync mirror in
+    RSYNC_MIRROR, and the FreeBSD package mirrors.
+  - A web server for your update mirror (PKG_MIRROR_HOST) with a valid
+    HTTPS certificate.
+  - The reference of ntop's written permission for nDPI (DPI_NDPI=1).
+
+Time
+  Compiling FreeBSD base and the DURGFW kernel takes several hours.
+  Rebuilding Suricata with the nDPI plugin, core, plugins and the image
+  add more. Plan for the first build to run most of a day.
+
+Status
+  The scripts have been checked in a test environment with simulated
+  source trees, not yet on FreeBSD. The first real build is the actual
+  test: keep its log. If it stops, the log shows where and why.
+
+
+========================================================================
+1. PREPARE THE BUILD HOST
+========================================================================
+
+1.1  Install FreeBSD 15.1-RELEASE amd64. ZFS is recommended: snapshots
+     make restarts fast (see ZFS_SNAPSHOT_DATASET in step 5).
+
+1.2  Apply updates and reboot:
+      freebsd-update fetch install
+      shutdown -r now
+
+1.3  Check the version and the free space:
+      freebsd-version
+      df -h /usr
+     The version must start with 15.1-RELEASE; /usr needs 50 GB free.
+
+1.4  Make sure pkg works:
+      pkg bootstrap -y
+      pkg update
+     The build installs the tools it needs itself (git, rsync,
+     xmlstarlet, libxml2, and sassc if you ship custom SCSS).
+
+1.5  Recommended: run the build in tmux so a lost SSH session does not
+     stop it:
+      pkg install -y tmux
+
+1.6  If you use ZFS, note the dataset that holds /usr:
+      zfs list
+     (for example zroot/usr). You can set it as ZFS_SNAPSHOT_DATASET.
+
+
+========================================================================
+2. COPY THE KIT TO THE BUILD HOST
+========================================================================
+
+Target layout on the build host:
+
+  /root/build-durg-fw.sh      the build
+  /root/durg-verify.sh        checks; must be in the same directory
+  /root/durg-fw.conf.sample   all settings with explanations
+  /root/durg-fw.conf          your settings (step 5)
+  /root/durg-assets/          artwork, login style, manual, rules (step 3)
+  /root/durg-keys/            signing key (step 4)
+
+2.1  From your workstation:
+      scp build-durg-fw.sh durg-verify.sh durg-fw.conf.sample root@<buildhost>:/root/
+      scp -r durg-assets root@<buildhost>:/root/
+
+2.2  On the build host:
+      chmod 700 /root/build-durg-fw.sh /root/durg-verify.sh
+      sh -n /root/build-durg-fw.sh && sh -n /root/durg-verify.sh && echo OK
+
+
+========================================================================
+3. PREPARE THE BRAND AND DPI ASSETS
+========================================================================
+
+/root/durg-assets/ must look like this:
+
+  default-logo.svg            main logo (GUI header)          YOUR ARTWORK
+  icon-logo.svg               small logo (icon.svg also works) YOUR ARTWORK
+  boot/durgfw-brand.png       boot menu image (<BOOT_GFX>-brand.png)
+  gui/durg-login.css          login page style                 from the kit
+  gui/login-logo.svg          optional login page logo (or login-logo.png);
+                              without it the boot image is used
+  help/index.html             offline manual                   from the kit
+  dpi/durg-appcontrol.rules   application control rules        from the kit
+  dpi/durg-ndpi.rules         nDPI rules (DPI_NDPI=1)          from the kit
+
+3.1  Logos: name each file like the upstream theme image it replaces
+     (at least default-logo.svg and icon-logo.svg). The pre-flight check
+     refuses a folder without any .svg, .png or .ico at the top level.
+
+3.2  Boot image: the PNG in the kit is a placeholder cut from the brand
+     board. Replace it with final artwork before you distribute images.
+
+3.3  Manual: edit help/index.html as you like, but keep the line
+       <meta name="durg-help" content="1">
+     and the line <!-- durg-ndpi-credits --> (the build puts the nDPI
+     credits there).
+
+3.4  Rules: you may add, remove or edit rules. Keep every rule on one
+     line with msg, sid and rev, and keep the SIDs in 1960000-1969999
+     (application control uses 1960001 upwards, nDPI 1961001 upwards).
+     The pre-flight check rejects duplicates and SIDs outside the range.
+
+
+========================================================================
+4. CREATE THE REPOSITORY SIGNING KEY (Strategy A)
+========================================================================
+
+Firewalls accept only packages signed with this key. Create it once and
+keep an offline backup of the private half: without it, installed
+firewalls can no longer verify your updates.
+
+4.1  Create the key pair:
+      mkdir -p /root/durg-keys
+      chmod 700 /root/durg-keys
+      openssl genrsa -out /root/durg-keys/repo.key 4096
+      chmod 400 /root/durg-keys/repo.key
+      openssl rsa -in /root/durg-keys/repo.key -pubout -out /root/durg-keys/repo.pub
+
+4.2  The public key (SIGNING_PUBKEY, default /root/durg-keys/repo.pub)
+     goes into every image as the trusted fingerprint.
+
+4.3  Decide where to sign:
+     a) On the build host: set SIGNING_PRIVKEY="/root/durg-keys/repo.key".
+        The build signs the base, kernel and packages sets itself.
+     b) On a separate signing host: leave SIGNING_PRIVKEY empty, move
+        repo.key off the build host, and sign before publishing (9.2).
+
+
+========================================================================
+5. WRITE THE SETTINGS FILE
+========================================================================
+
+5.1  Start from the sample:
+      cp /root/durg-fw.conf.sample /root/durg-fw.conf
+      vi /root/durg-fw.conf
+
+     A value in this file wins over the same variable in the environment.
+
+5.2  Review at least these values:
+
+  # ---- Branding
+  NEW_NAME="DURG-FW"
+  NEW_NAME_NOSPACE="DURG-FW"
+  DURG_COMPANY="<your company>"           # pre-flight warns while it is the placeholder
+  DURG_COPYRIGHT_YEARS="2026"
+  DURG_EMAIL="support@<your domain>"
+  DURG_WEBSITE="https://www.<your domain>"
+
+  # ---- Release
+  OPN_RELEASE="26.7.4"
+  DURG_REVISION="1"                       # raise it for each rebuild of the same release
+
+  # ---- Updates and plugins
+  PLUGIN_STRATEGY="A"                     # your own mirror and key
+  PKG_MIRROR_HOST="pkg.<your domain>"
+  SIGNING_PUBKEY="/root/durg-keys/repo.pub"
+  SIGNING_PRIVKEY=""                      # or /root/durg-keys/repo.key (step 4.3)
+  EXTRA_PLUGINS="os-crowdsec os-zerotier os-frr"
+
+  # ---- Kernel and boot
+  CUSTOM_KERNEL="1"                       # DURGFW kernel; compiles base + kernel
+
+  # ---- GUI
+  DURG_CRASH_URL=""                       # empty = crash reports are never sent
+
+  # ---- Deep packet inspection
+  DPI_APPCONTROL="1"
+  DPI_RULES_URL=""                        # empty = https://<PKG_MIRROR_HOST>/rules/
+  DPI_NTOPNG="0"                          # 1 = also pre-install ntopng and Redis
+  SURICATA_MIN_VERSION="8.0.7"
+  DPI_NDPI="1"
+  DPI_NDPI_VERSION="4.12"
+  DPI_NDPI_PERMISSION="ntop letter <date>, ref <number>"
+  DPI_NDPI_SHA256=""                      # fill in after the first build (step 11)
+
+  # ---- Build host
+  ZFS_SNAPSHOT_DATASET=""                 # e.g. "zroot/usr"
+  VERIFY_AFTER_BUILD="1"
+  ARCHIVE_SETS="0"                        # 1 = keep the sets for mirror rollback (space)
+
+5.3  Everything else (boot texts, kernel banner, theme, login page text,
+     packages source, archive location) is explained in
+     durg-fw.conf.sample and DURG-FW-IMPLEMENTATION.md.
+
+
+========================================================================
+6. RUN THE PRE-FLIGHT CHECK
+========================================================================
+
+6.1  Check the host, the settings and the assets without changing
+     anything:
+      sh /root/build-durg-fw.sh -c /root/durg-fw.conf -p
+
+6.2  Read the "resolved settings" it prints (product, mirror, signing
+     key, packages set, DPI, nDPI plugin). A good run ends with:
+       Pre-flight passed (-p). Nothing was changed.
+
+6.3  If it stops, it names the setting or file to fix (see section 14).
+     Fix it and repeat until the check passes.
+
+
+========================================================================
+7. RUN THE BUILD
+========================================================================
+
+7.1  Start it inside tmux:
+      tmux new -s durg
+      sh /root/build-durg-fw.sh -c /root/durg-fw.conf
+
+     Detach with Ctrl-b then d; come back with:
+      tmux attach -t durg
+
+     The full log is /var/log/durg-fw-build-<date>-<time>.log. Follow it
+     from another session with:
+      tail -f /var/log/durg-fw-build-*.log
+
+7.2  The stages, in order (the log marks each one with == ... ==):
+
+      1. Pre-flight checks and host prerequisites
+      2. Fetching the OPNsense 26.7.4 sources (tools, core, plugins,
+         ports, FreeBSD src); aligning host pkg(8) with the ports tree
+      3. Pinning core on a local DURG branch
+      4. Product identity, text rebranding, links, logos and theme
+      5. Package repository strategy A (your mirror and key)
+      6. Boot menu branding, GUI menu cleanup, security baseline,
+         repository name DURG-FW
+      7. Local manual, login page, crash reporter, remaining
+         user-visible OPNsense words
+      8. DPI: application control ruleset; with DPI_NDPI=1 also the
+         nDPI rules, the plugin entry in suricata.yaml and the manual
+         credits
+      9. Legal notices (including the Suricata and nDPI credits), checks
+         for upstream names and internal URLs
+     10. Commit and version tag
+     11. FreeBSD sources: DURGFW kernel and banners; compiling base and
+         kernel (the longest stage)
+     12. Packages set; opnsense-update rebuilt for repository DURG-FW
+     13. Suricata version check (8.0.7 or later)
+     14. Suricata nDPI plugin: patches the suricata port, fetches nDPI
+         4.12, checks the rule names, rebuilds suricata
+     15. Installer texts: patches and rebuilds the installer package
+     16. Core build, core regression tests (non-fatal), plugins
+     17. DVD image, image verification, signing (with SIGNING_PRIVKEY),
+         optional compression
+     18. Archive for rollback and the summary
+
+7.3  Messages that need your attention:
+     - "Publish .../publish/rules/durg-appcontrol.rules at https://..."
+       and the same for durg-ndpi.rules: do it in step 9.3.
+     - "Pin this nDPI archive for future builds: DPI_NDPI_SHA256=...":
+       copy the value into your settings (step 11).
+     - "nDPI 4.12 does not define these names; their rules will not
+       load: ...": remove or correct those rules in
+       /root/durg-assets/dpi/durg-ndpi.rules.
+     - "crash.opnsense.org still referenced in: ...": review the files.
+     - The stage "Checking the GUI for upstream names" lists leftovers
+       to review.
+
+7.4  If the build stops, the failure banner shows the stage, the line,
+     the command and the log file. Fix the cause and run the same
+     command again. Every run discards earlier core edits and redoes
+     them, and port and plugin files changed by the previous run are
+     restored first, so a rerun starts clean.
+
+
+========================================================================
+8. FIND THE RESULTS
+========================================================================
+
+The summary banner at the end lists all of this:
+
+  Version      DURG_VERSION, for example 26.7.4_101
+               (upstream 26.7.4, DURG revision 1)
+  DVD image    the path after "DVD ISO" (the tools image directory; with
+               the OPNsense tools defaults it is under /usr/local/stage)
+  Checksum     the value after "SHA256"
+  Notices      <image directory>/DURG-FW-<version>-LEGAL-NOTICES.txt
+  Sets         base, kernel and packages sets (SETSDIR in the log)
+  Archive      /usr/durg-releases/DURG-FW-<version>-<date-time>/
+                 ROLLBACK.txt     how to rebuild or roll back
+                 core-patches/    every DURG-FW change to core
+                 src-patches/     every change to FreeBSD sources
+                 rules/           the rules files to publish
+                 sources/         the nDPI source archive (DPI_NDPI=1)
+                 patch-durg-*     port patches (installer, nDPI)
+  Trace        /var/cache/durg-fw/trace-<version>.txt: what was
+               changed, upstream web addresses still referenced, nDPI
+               name checks
+  Next steps   printed at the end of the banner for your values
+
+
+========================================================================
+9. PUBLISH THE RELEASE
+========================================================================
+
+9.1  Mirror layout (Strategy A). For 26.7 on amd64 the firewalls use:
+
+       https://<PKG_MIRROR_HOST>/FreeBSD:15:amd64/26.7/
+         latest/   the packages set, unpacked
+         sets/     base and kernel sets with their .sig files, plus
+                   changelog.txz and bogons.txz copied from upstream
+       https://<PKG_MIRROR_HOST>/rules/
+         durg-appcontrol.rules
+         durg-ndpi.rules          (with DPI_NDPI=1)
+
+     The "Next steps" in the build summary show these paths for your
+     settings.
+
+9.2  Unpack the packages set into latest/ on the mirror:
+      mkdir -p <docroot>/FreeBSD:15:amd64/26.7/latest
+      tar -xf <SETSDIR>/packages-*.tar -C <docroot>/FreeBSD:15:amd64/26.7/latest
+
+     If SIGNING_PRIVKEY was empty, sign on your signing host before
+     publishing: the package repository with pkg(8), for example
+      pkg repo <docroot>/FreeBSD:15:amd64/26.7/latest /path/to/repo.key
+     and the base and kernel sets with the OPNsense tools, the same way
+     the build does it (make sign-base,kernel,packages PRIVKEY=...
+     PUBKEY=...).
+
+9.3  Copy the rules files from the archive's rules/ folder to
+     <docroot>/rules/ and check them from another machine:
+      fetch -o - https://<PKG_MIRROR_HOST>/rules/durg-appcontrol.rules | head
+
+9.4  Serve everything over HTTPS with a valid certificate, and protect
+     the server like the firewalls themselves: whoever can change the
+     packages or the rules controls what the firewalls run and block.
+
+9.5  Publish the ISO, its SHA256 and the LEGAL-NOTICES file together.
+     The notices carry the licences and the Suricata and nDPI credits.
+
+
+========================================================================
+10. TEST THE IMAGE
+========================================================================
+
+10.1 Image check. With VERIFY_AFTER_BUILD=1 the build already ran
+     durg-verify.sh on the ISO; the banner says whether it passed. To
+     run it again by hand on the build host:
+      DV_NDPI=1 DV_MIRROR=<PKG_MIRROR_HOST> \
+        sh /root/durg-verify.sh --iso <path to ISO> --report /root/verify-iso.txt
+     Outside the build, set the DV_ values that differ from the
+     defaults (see the header of durg-verify.sh). Values only the build
+     knows, such as the exact Suricata version, then show as warnings.
+
+10.2 Install in a VM: 2 vCPU, 4 GB RAM (8 GB for IPS with nDPI), 20 GB
+     disk, two network adapters (WAN and LAN). For IPS tests use adapter
+     types whose drivers support netmap, for example Intel (e1000/igb)
+     or virtio.
+     Boot the ISO and check the boot menu title and the loader and
+     kernel banners. Log in on the console with the installer account
+     shown on screen, install, set the root password, reboot.
+
+10.3 First login from a LAN client: https://192.168.1.1
+     Check:
+     - the login page shows the DURG-FW brand panel
+     - Help > DURG-FW Manual opens the offline manual
+     - System: Firmware shows the DURG-FW repository on your mirror,
+       and the update check works
+     - the crash reporter page says sending is disabled (or names your
+       collector)
+     - Services: Intrusion Detection, Download tab lists durg/app-control
+       and durg/ndpi-apps; enable both, press Download & Update Rules,
+       then look for rule errors in the Intrusion Detection log
+
+10.4 Application control test:
+     - enable Intrusion Detection on LAN; open youtube.com from a LAN
+       client; the Alerts tab shows "DURG-FW APP ..." entries
+     - switch on IPS mode (Administration tab); turn hardware offloading
+       off under Interfaces: Settings
+     - add a Policy: ruleset durg/app-control (and/or durg/ndpi-apps),
+       action Drop, narrowed for example to durg_app youtube
+     - confirm YouTube is blocked and other traffic still works
+
+10.5 Runtime checks on the VM (enable SSH first under System: Settings:
+     Administration):
+      scp /root/durg-verify.sh root@192.168.1.1:/root/
+      ssh root@192.168.1.1
+      DV_NDPI=1 sh /root/durg-verify.sh --runtime --report /root/verify.txt
+     Add DV_CRASH_URL=<url> if you set a collector, DV_NTOPNG=1 if you
+     pre-installed ntopng, and --integrity to check every installed
+     file (slow). Exit status 0 means nothing failed.
+
+     Distribute the image only after 10.1 to 10.5 pass.
+
+
+========================================================================
+11. AFTER THE FIRST SUCCESSFUL BUILD
+========================================================================
+
+  - Pin nDPI: copy the SHA256 from the log line "Pin this nDPI archive
+    for future builds" (also in the trace) into DPI_NDPI_SHA256. Later
+    builds then stop if the nDPI archive ever changes.
+  - Read the trace file (section 8) and act on anything listed.
+  - Replace placeholder artwork that is still in the image.
+  - Keep the archive folder and the offline backup of the private key.
+
+
+========================================================================
+12. BUILDING THE NEXT RELEASE
+========================================================================
+
+  - Same upstream release, new DURG changes: raise DURG_REVISION (2, 3,
+    ...) and rebuild.
+  - New upstream release: set OPN_RELEASE (for example 26.7.5), set
+    DURG_REVISION back to 1, run the pre-flight check, then build.
+    Stages that change exact upstream code (login page, crash reporter)
+    stop with a clear message if upstream changed it; adapt them, or
+    switch that feature off for the build (for example
+    GUI_LOGIN_BRANDING=0).
+  - If the Suricata version check stops the build, update
+    security/suricata in /usr/ports to 8.0.7 or later and build again.
+  - nDPI stays at 4.12 until your permission covers another version.
+
+
+========================================================================
+13. ROLLING BACK
+========================================================================
+
+Each archive contains ROLLBACK.txt. In short:
+
+  Rebuild an exact release
+    Same OPN_RELEASE, CORE_TAG and DURG_REVISION as in ROLLBACK.txt,
+    then run the build again.
+
+  A firewall
+    Kernel: choose the previous kernel (/boot/kernel.old) in the boot
+    menu, or run: opnsense-update -kr <previous release>
+    Packages: opnsense-revert -r <previous release> durg-fw
+    ZFS installs: restore the snapshot taken before the update.
+
+  The update mirror
+    Publish the previous release's sets again (kept when
+    ARCHIVE_SETS=1).
+
+  The build host
+    With ZFS_SNAPSHOT_DATASET set, the build snapshots the dataset after
+    installing its prerequisites (durg-prereqs-<date-time>); restore it
+    with zfs rollback.
+
+
+========================================================================
+14. TROUBLESHOOTING
+========================================================================
+
+Every failure prints the stage, line and command. The full log is
+/var/log/durg-fw-build-*.log.
+
+Message (shortened)                         What to do
+------------------------------------------  ---------------------------------------
+settings file ... not found                 check the path given with -c
+No .svg/.png/.ico files in LOGO_SOURCE_DIR  add your logos (step 3.1)
+DURG_COMPANY is still the placeholder       set your company name (warning only)
+GUI_LOGIN_BRANDING=1 needs .../gui/         copy durg-assets/gui/ (step 3)
+  durg-login.css
+GUI_LOCAL_HELP=1 needs .../help/index.html  copy durg-assets/help/ (step 3)
+DPI_APPCONTROL=1 needs .../dpi/...rules     copy durg-assets/dpi/ (step 3)
+... has invalid rules (lines above)         fix the listed rule lines (step 3.4)
+DPI_RULES_URL must be an https:// ...       give an https URL that ends with /
+DPI_NDPI=1 needs DPI_NDPI_PERMISSION        enter ntop's permission reference
+DPI_NDPI_VERSION must be a 4.x release      keep DPI_NDPI_VERSION="4.12"
+DPI_NDPI_SHA256 must be 64 ... hex          paste the full checksum, lower case
+DURG_CRASH_URL must be an https:// URL      fix the collector URL or leave it empty
+Suricata <x> is older than 8.0.7            update security/suricata in /usr/ports
+                                            (do not switch the check off for
+                                            releases you distribute)
+display_login_form() ... does not have      upstream changed the login page;
+  exactly one </head> ...                   adapt, or GUI_LOGIN_BRANDING=0
+crash_reporter.php differs from 26.7.4      upstream changed the crash reporter;
+                                            adapt the stage before building
+.../suricata/Makefile is already patched    normally restored automatically; run
+                                            git -C /usr/ports checkout -- security/suricata
+                                            and build again
+nDPI archive ... has SHA256 ..., expected   the nDPI download changed; find out why
+                                            before trusting it
+the rebuilt suricata package has no         the nDPI build inside the suricata port
+  /usr/local/lib/suricata/ndpi.so           failed; search the log for ndpi,
+                                            autogen and configure
+the suricata port builds without shared     the port cannot build plugins; check
+  objects (--disable-shared)                the port's CONFIGURE_ARGS
+No installer package with bsdinstall        warning: the installer stays unchanged;
+  scripts in the packages set               check the packages set
+user-visible OPNsense words remain in core  review the listed lines; this means the
+                                            string cleanup missed something
+Segmentation fault while "Upgrading pkg",  pkg was left half replaced by an older
+  or "FOREIGN KEY constraint failed" in     build script; repair it with
+  "Aligning host pkg(8)"                    /usr/sbin/pkg bootstrap -f -y
+                                            check with pkg -v, then build again
+                                            with the current build-durg-fw.sh
+FAIL lines in the verification report       open the report, fix the cause, rebuild
+
+If you cannot resolve a failure, keep the complete log and the trace
+file of that run.
+
+
+========================================================================
+15. QUICK REFERENCE
+========================================================================
+
+Commands
+  pre-flight     sh /root/build-durg-fw.sh -c /root/durg-fw.conf -p
+  build          sh /root/build-durg-fw.sh -c /root/durg-fw.conf
+  verify image   sh /root/durg-verify.sh --iso <iso> --report <file>
+  verify a VM    sh /root/durg-verify.sh --runtime --report <file>
+  help           sh /root/build-durg-fw.sh -h
+                 durg-verify.sh exit status: 0 passed, 1 failures, 2 usage
+
+On the build host
+  /usr/tools /usr/core /usr/plugins /usr/ports /usr/src   sources
+  /var/log/durg-fw-build-*.log                            build logs
+  /var/cache/durg-fw/                                     trace and work files
+  /usr/durg-releases/                                     build archives
+
+On a firewall
+  /usr/local/opnsense/legal/LEGAL-NOTICES.txt             licences and credits
+  /usr/local/www/durg/                                    login style, manual
+  /usr/local/lib/suricata/ndpi.so                         nDPI plugin
+  /usr/local/opnsense/scripts/suricata/metadata/rules/durg-appcontrol.xml
+                                                          ruleset registration
+
+Further reading
+  durg-fw.conf.sample            every setting with its default
+  DURG-FW-IMPLEMENTATION.md      what each stage changes and why, test
+                                 status and known limits
+
+========================================================================

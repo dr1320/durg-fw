@@ -1,0 +1,14 @@
+DURG-FW 26.7.4_143 - product source
+created:   2026-12-12T18:24:27Z
+core:      commit 6d0631fe9364e0c73775cfad7f3439f02dc072ac (branch durg/26.7, tag 26.7.4_143)
+plugins:   commit e661728269c5a8815cad0e4b68771e236f89ee1a
+FreeBSD:   commit aedf0a0cb88936a0f8f364622e33422b1887156e
+image:     DURG-FW-26.7.4_143-dvd-amd64.iso sha256 4fdd8a822695a82ca896d9275f69954b093ed5cc5954e7a41140c2c1b8fb61bc
+image:     DURG-FW-26.7.4_143-serial-amd64.img sha256 e6806ea6c25d09a4670734f37a9efca4575f5d092df9519522b3c9c4a09f6604
+image:     DURG-FW-26.7.4_143-vga-amd64.img sha256 8aab3c66c585a175a43e576ddd4cbffd4e43c72954a4b3a8c93a710b5fe61a75
+tools:     cpustats-0.1 dhcp6c-20260122_1 dhcrelay-1.0 durgfw-installer-26.7 durgfw-lang-26.1.7 durgfw-update-26.7.4 filterlog-0.9 hostwatch-1.0.13 ifinfo-13.0_1 pam_durgfw-24.1 
+
+core/ and plugins/ are the committed trees the packages were built from; src/ is the FreeBSD
+tree the base and kernel sets were compiled from; tool-sources/ are the sources of the tools
+of the product, extracted and patched exactly as in the build. Licence texts: core/LICENSE,
+core/src/durgfw/legal/ (LEGAL-NOTICES.txt, AUTHORS-AND-COPYRIGHTS.txt).

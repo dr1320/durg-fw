@@ -1,0 +1,11 @@
+ M build/base.sh
+ M build/common.sh
+ M build/dvd.sh
+ M build/rebase.sh
+ M build/rename.sh
+ M build/sign.sh
+ M config/26.7/base.plist.amd64
+ M config/26.7/make.conf
+ M config/26.7/ports.conf
+ M config/26.7/src.conf
+?? config/26.7/DURGFW

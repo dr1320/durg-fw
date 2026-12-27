@@ -1,0 +1,9 @@
+<menu>
+    <!-- 0.4: its own top-level menu (between Firewall and VPN), so the AI is not hidden among the services -->
+    <DurgAI VisibleName="AI" order="45" cssClass="fa fa-microchip">
+        <Overview order="5" url="/ui/durgai/index/overview" cssClass="fa fa-tachometer fa-fw"/>
+        <Suggestions order="10" url="/ui/durgai/index/suggestions" cssClass="fa fa-lightbulb-o fa-fw"/>
+        <RuleAssistant VisibleName="Rule assistant" order="15" url="/ui/durgai/index/assistant" cssClass="fa fa-magic fa-fw"/>
+        <Settings order="20" url="/ui/durgai/" cssClass="fa fa-cogs fa-fw"/>
+    </DurgAI>
+</menu>

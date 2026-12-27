@@ -1,0 +1,42 @@
+DURG-FW AI assistant.
+
+Groups and ranks intrusion-detection alerts, explains them in plain
+language with a local language model (llama.cpp, CPU only, inside a
+network-less jail pinned to dedicated cores) or a remote DURG AI server,
+and turns high-confidence findings into suggestions that an administrator
+must approve before anything changes.
+
+The model never decides: actions come only from deterministic scoring or a
+signed remote bundle, and every action needs an approval that is logged.
+
+Plugin Changelog
+================
+
+0.3
+
+* Self-learned behaviour baseline: 30 days of normal traffic -> Isolation
+  Forest trained on the unit, stored as a pinned, versioned model
+* Concept drift: PSI and alert-rate monitoring, sliding-window challenger
+  retrains, shadow testing, canary recall check, auto or approved
+  promotion, re-baseline and rollback
+* Poisoning guards: flagged hosts excluded, per-host cap, day
+  stratification, trimming; rejected false positives are learned
+* Time-of-day and weekday features (features v2); sliding exfil baseline
+  with a long-term floor
+
+0.2
+
+* Anomaly detection: beaconing, unusual uploads, DNS tunnelling, scans,
+  new JA4 fingerprints; optional trained Isolation Forest (signed scorer
+  pack, pure-Python evaluation)
+* Rule assistant: plain-language request -> schema-constrained draft ->
+  strict validation -> rule created DISABLED on approval
+* Configuration audit against the DURG-FW baseline, findings resolve
+  themselves when fixed
+* Hindi explanations, kind/status filters, signed remote rule drafts
+
+0.1
+
+* Initial skeleton: settings, suggestions page, dashboard widget, local
+  llama.cpp jail, signed remote bundles, signed model packs, approved
+  IP blocks with expiry

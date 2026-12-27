@@ -1,0 +1,18 @@
+# DURG-FW distinfo overrides (kit .46, 2026-11-22)
+#
+# Source archives that an upstream forge re-generated after the OPNsense ports
+# tree recorded their size and SHA256: the forge and FreeBSD's distcache now serve
+# only the new file, so the port cannot be fetched or built as recorded. Each
+# entry was verified by content; the evidence is kept with the offline package
+# (verify-sysinfo/EVIDENCE.txt, verify-pkg/EVIDENCE.txt).
+#
+# build-durg-fw.sh and durg-offline-bundle.sh apply an entry only while the port
+# still lists the OLD values, so an updated ports tree is never overridden.
+#
+# port            file                                          old-size old-sha256                                                       new-size new-sha256                                                       evidence
+sysutils/sysinfo  sysinfo-1.0.4.tar.gz                          15618 08a167d1476da3c740022282dbcf8244ce098b9d7528c5ef82364566dfd0d87b 15546 4e6f7cd237822521813cfb0dde0d4213cba0d4c9ed266f8edce7a1def85c9d32 content-identical-to-git-tag-1.0.4-commit-4632a5a2
+ports-mgmt/pkg    a54ea1a2f7d858fe6eb2976d688c251e64acf8f8.patch  2827 001df2edcd19aa9183278bf38c4b5305443e35cbfae38d63ec87bc0b30d592d0  2831 6206c3e8a66d1c83df49bc271118c9934e0814d4809405c03dd5473424ed0a76 github-patch-same-commit-index-hashes-9-to-10-digits
+ports-mgmt/pkg    ee697525b7d6e02ce0f62660b0a31b082514b393.patch   942 68c5d95c6e52d577d7a4b00b4cca7d4842b313c0448df5704ee84646e131d265   944 78209a1f4dc32d14d44174e30f48f2200d36d3246d22cc0f513812cb8f23092f github-patch-same-commit-index-hashes-9-to-10-digits
+ports-mgmt/pkg    d9e62a7b42efca6c0e1d1c0f9aa2fe763f56da85.patch 10522 231b7ecf240f9adf249f4a38602876859fee9260b8f1d10e926f127de34cd1d7 10534 1f46e903459336ebe3f47b2324181aec880cbc0506bfd92c47c9ea21bf687dd8 github-patch-same-commit-index-hashes-9-to-10-digits
+ports-mgmt/pkg    b93bfd925b7871a9d93b597aa90df41642064d4c.patch  1574 e78e831153a3c3e86db3b39c12391d3d5bbeb55670424980c2a4736aad9269ff  1576 6501ef2b277eea736bc648afafa456984e32b567c688bcb897431c3315371700 github-patch-same-commit-index-hashes-9-to-10-digits
+ports-mgmt/pkg    523caa97c9409c4015f08db750ebc79b904ea6dd.patch  5783 1aba03937154f4433e9dbeb9d639594015d365e0ce5c061895d20e474521505c  5787 323168524790724236e15add3e7b15315af797539b6186ff2a8c51985b077065 github-patch-same-commit-index-hashes-9-to-10-digits

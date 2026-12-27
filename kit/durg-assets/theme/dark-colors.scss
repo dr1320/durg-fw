@@ -1,0 +1,19 @@
+// DURG-FW dark theme palette (replaces themes/<theme>-dark/assets/stylesheets/config/colors.scss).
+// Contrast: text on page 15.3:1; blue links 6.6:1 on the page, 5.9:1 on the content panel, 5.5:1 on striped rows.
+$colors: (
+  brand-primary: #5B9BFF,
+  content-background: #112038,
+  body-background: #0B1626,
+  navbar-default-color: #E6ECF5,
+  page-content-head-background: #0B1626,
+  page-foot-background: #07101D,
+  table-bg-accent: #16263F,
+  login-modal-head-background: #0B1626,
+  navbar-default-bg: #0B1626,
+  text-color: #E6ECF5,
+  border-default: #D0D8E6,
+  dashboard-widget-error: #721C24,
+  border-highlight: #8FA2C0,
+  chip-background: #1F3C66,
+  chip-text: #E6ECF5,
+);
