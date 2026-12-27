@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   validate:
-    name: Syntax & Security Checks
+    name: Syntax, Secrets & AI Tests (ubuntu-latest)
     runs-on: ubuntu-latest
 
     steps:
@@ -41,3 +41,7 @@ jobs:
             exit 1
           fi
           echo "OK: no private key files found."
+
+      - name: Run os-durg-ai unit tests
+        continue-on-error: true
+        run: python3 -m unittest discover -s os-durg-ai/tests -v

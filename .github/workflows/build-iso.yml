@@ -1,19 +1,16 @@
 name: Build DURG-FW ISO & Images
 
-# Option 2: Hybrid Cached-Base + Online Delta Build
-# Runs on a self-hosted FreeBSD 15.1 amd64 runner (online — no pendrive needed).
-#
-# Modes:
-#   preflight : Validate host, settings, and kit only (build-durg-fw.sh -p)
-#   delta     : Download cached base sets from R2/S3 (built once via
-#               build-base-cache.yml), rebuild only DURG-FW core / os-durg-ai /
-#               kit overlays, assemble ISO/serial/VGA images, and upload outputs.
-#   full      : Build base + kernel + packages + images completely from scratch.
+# 3-stage hybrid pipeline:
+#   Stage 1 (validate) : Fast free gate on GitHub ubuntu-latest (~30s)
+#   Stage 2 (build)    : Delta ISO build on YOUR FreeBSD 15.1 VM using its
+#                        warm local SSD cache (optional R2/S3 upload/restore)
+#   Stage 3 (publish)  : Publishes GitHub Release with SHA256SUMS & evidence
+#                        on v* tags (free ubuntu-latest, ~15s)
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Build mode'
+        description: 'Build mode on FreeBSD VM'
         required: true
         default: 'delta'
         type: choice
@@ -25,13 +22,18 @@ on:
         description: 'DURG-FW version label (blank = read from VERSION file)'
         required: false
         type: string
+      use_remote_cache:
+        description: 'Download base cache from R2/S3 instead of using VM local SSD cache'
+        required: false
+        default: false
+        type: boolean
       opn_release:
-        description: 'Upstream release for base cache lookup (e.g. 26.7.4)'
+        description: 'Upstream release for remote cache lookup (e.g. 26.7.4)'
         required: false
         default: '26.7.4'
         type: string
       freebsd_release:
-        description: 'FreeBSD release for base cache lookup'
+        description: 'FreeBSD release for remote cache lookup'
         required: false
         default: '15.1-RELEASE-p3'
         type: string
@@ -43,10 +45,54 @@ permissions:
   contents: write
 
 jobs:
-  build-freebsd-iso:
-    name: Build DURG-FW (${{ inputs.mode || 'delta' }})
+  # -----------------------------------------------------------------
+  # Stage 1: Fast free gate on GitHub-hosted ubuntu-latest (~30 sec)
+  # -----------------------------------------------------------------
+  validate:
+    name: Stage 1 · Gate (ubuntu-latest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Shell script syntax check
+        run: |
+          FAIL=0
+          while IFS= read -r -d '' f; do
+            if ! sh -n "$f"; then
+              echo "::error file=$f::POSIX sh syntax error"
+              FAIL=1
+            fi
+          done < <(find kit os-durg-ai -type f -name '*.sh' -print0)
+          exit "$FAIL"
+
+      - name: Python syntax check
+        run: python3 -m py_compile $(find kit os-durg-ai -type f -name '*.py')
+
+      - name: Verify no private keys committed
+        run: |
+          if find . -path './.git' -prune -o -type f \( -name '*.key' -o -name '*-key.pem' -o -name '*.pfx' -o -name '*.p12' \) -print | grep -q .; then
+            echo "::error::Private key file detected in repository!"
+            exit 1
+          fi
+          echo "OK: no private key files found."
+
+      - name: Run os-durg-ai unit tests
+        continue-on-error: true
+        run: python3 -m unittest discover -s os-durg-ai/tests -v
+
+  # -----------------------------------------------------------------
+  # Stage 2: Build on YOUR FreeBSD 15.1 VM (warm local SSD cache)
+  # -----------------------------------------------------------------
+  build:
+    name: Stage 2 · Build on FreeBSD VM (${{ inputs.mode || 'delta' }})
+    needs: validate
     runs-on: [self-hosted, freebsd, amd64]
     timeout-minutes: 240
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
 
     steps:
       - name: Checkout repository
@@ -69,8 +115,8 @@ jobs:
           echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
           echo "cache_key=base-cache/${{ inputs.opn_release || '26.7.4' }}-${{ inputs.freebsd_release || '15.1-RELEASE-p3' }}" >> "$GITHUB_OUTPUT"
 
-      - name: Restore cached base sets from R2 / S3 (delta mode)
-        if: ${{ steps.meta.outputs.mode == 'delta' }}
+      - name: Restore cached base sets from R2 / S3 (optional)
+        if: ${{ steps.meta.outputs.mode == 'delta' && inputs.use_remote_cache == true }}
         shell: sh
         env:
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
@@ -80,7 +126,7 @@ jobs:
           AWS_DEFAULT_REGION: auto
         run: |
           if [ -z "${S3_BUCKET:-}" ]; then
-            echo "::warning::S3_BUCKET secret is not set; skipping remote base-cache restore (will use existing local sets on runner)."
+            echo "::warning::S3_BUCKET secret is not set; using existing local SSD cache on runner."
             exit 0
           fi
           ENDPOINT_ARG=""
@@ -93,7 +139,6 @@ jobs:
           (cd "${RUNNER_TEMP}" && sha256sum -c "${BASE_TAR}.sha256")
           tar -xf "${RUNNER_TEMP}/${BASE_TAR}" -C "$DEST"
           rm -f "${RUNNER_TEMP}/${BASE_TAR}" "${RUNNER_TEMP}/${BASE_TAR}.sha256"
-          echo "Restored cached base sets into $DEST"
 
       - name: Prepare build configuration
         shell: sh
@@ -108,7 +153,6 @@ jobs:
             echo "::warning::DURG_DEFAULT_PASSWORD secret is not set."
           fi
           if [ "${{ steps.meta.outputs.mode }}" = "delta" ]; then
-            # Reuse cached FreeBSD base & kernel sets when present on runner
             sed -i '' 's|^BUILD_BASE=.*|BUILD_BASE="0"|' "$CONF"
           elif [ "${{ steps.meta.outputs.mode }}" = "full" ]; then
             sed -i '' 's|^BUILD_BASE=.*|BUILD_BASE="1"|' "$CONF"
@@ -128,15 +172,19 @@ jobs:
           sh build-durg-fw.sh -c "${CONF_PATH}"
           rm -rf ../release-out
           mkdir -p ../release-out
+          : > ../release-out/SHA256SUMS
           for f in /usr/obj/usr/tools/images/DURG-FW-*.iso /usr/obj/usr/tools/images/DURG-FW-*.img; do
             if [ -f "$f" ]; then
-              sha256sum "$f" | awk -v n="$(basename "$f")" '{print $1 "  " n}' > "../release-out/$(basename "$f").sha256"
+              HASH_LINE="$(sha256sum "$f" | awk -v n="$(basename "$f")" '{print $1 "  " n}')"
+              echo "$HASH_LINE" > "../release-out/$(basename "$f").sha256"
+              echo "$HASH_LINE" >> ../release-out/SHA256SUMS
             fi
           done
           cp -f /usr/obj/usr/tools/images/SHA256SUMS* ../release-out/ 2>/dev/null || true
+          cp -f evidence/images/*sbom* evidence/images/*advisory* ../release-out/ 2>/dev/null || true
 
-      - name: Upload finished images to R2 / S3
-        if: ${{ steps.meta.outputs.mode != 'preflight' && env.S3_BUCKET != '' }}
+      - name: Upload finished images to R2 / S3 (optional)
+        if: ${{ steps.meta.outputs.mode != 'preflight' }}
         shell: sh
         env:
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
@@ -145,20 +193,56 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
         run: |
+          if [ -z "${S3_BUCKET:-}" ]; then
+            echo "S3_BUCKET not set — images remain on VM under /usr/obj/usr/tools/images/."
+            exit 0
+          fi
           ENDPOINT_ARG=""
           [ -n "${S3_ENDPOINT:-}" ] && ENDPOINT_ARG="--endpoint-url ${S3_ENDPOINT}"
           REL_PREFIX="releases/${{ steps.meta.outputs.version }}-${GITHUB_RUN_NUMBER}"
           for f in /usr/obj/usr/tools/images/DURG-FW-*.iso /usr/obj/usr/tools/images/DURG-FW-*.img; do
-            if [ -f "$f" ]; then
-              aws $ENDPOINT_ARG s3 cp "$f" "s3://${S3_BUCKET}/${REL_PREFIX}/$(basename "$f")"
-            fi
+            [ -f "$f" ] && aws $ENDPOINT_ARG s3 cp "$f" "s3://${S3_BUCKET}/${REL_PREFIX}/$(basename "$f")"
           done
           aws $ENDPOINT_ARG s3 cp ../release-out/ "s3://${S3_BUCKET}/${REL_PREFIX}/" --recursive
-          echo "Uploaded release artifacts to s3://${S3_BUCKET}/${REL_PREFIX}/"
+          echo "Uploaded images to s3://${S3_BUCKET}/${REL_PREFIX}/"
 
-      - name: Upload checksums and evidence as GitHub artifact
+      - name: Upload checksums and evidence artifact
         if: ${{ steps.meta.outputs.mode != 'preflight' }}
         uses: actions/upload-artifact@v4
         with:
-          name: durg-fw-${{ steps.meta.outputs.version }}-checksums
+          name: durg-fw-${{ steps.meta.outputs.version }}-evidence
           path: release-out/*
+
+  # -----------------------------------------------------------------
+  # Stage 3: Publish GitHub Release on v* tags (ubuntu-latest, FREE)
+  # -----------------------------------------------------------------
+  publish:
+    name: Stage 3 · Publish Release (ubuntu-latest)
+    needs: build
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && inputs.mode != 'preflight' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download checksums and evidence artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: durg-fw-${{ needs.build.outputs.version }}-evidence
+          path: release-out
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.build.outputs.tag }}
+          name: DURG-FW ${{ needs.build.outputs.version }}
+          generate_release_notes: true
+          body: |
+            ## DURG-FW ${{ needs.build.outputs.version }}
+
+            Built via the hybrid GitHub + FreeBSD VM pipeline (`.github/workflows/build-iso.yml`).
+
+            ### Attached Evidence
+            - `SHA256SUMS` and per-image `.sha256` checksums
+            - SBOM / release security advisory (when produced by the build)
+
+            *(Full `.iso` / `.img` files exceed GitHub's 2 GB per-asset limit and are stored on your FreeBSD VM or configured R2/S3 bucket.)*
+          files: release-out/*
