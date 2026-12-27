@@ -48,9 +48,12 @@ Full ISO/IMG builds require a **FreeBSD 15.1 amd64** host with the offline rebui
    sh build-durg-fw.sh      # full ISO / serial / VGA build
    ```
 
-### From GitHub Actions
+### From GitHub Actions (Online Hybrid Cached-Base Build)
+Full setup guide: [`docs/ONLINE-BUILD.md`](docs/ONLINE-BUILD.md).
+
 - **`.github/workflows/validate.yml`** runs automatically on every push and pull request to `main` (POSIX `sh -n`, Python `py_compile`, and private-key check).
-- **`.github/workflows/build-iso.yml`** runs on a **self-hosted FreeBSD 15.1 amd64 runner** (`labels: [self-hosted, freebsd, amd64]`). Set `DURG_DEFAULT_PASSWORD` as a repository secret and trigger **Actions → Build DURG-FW ISO & Images → Run workflow** (or push a `v*` tag).
+- **`.github/workflows/build-base-cache.yml`** runs **once per FreeBSD / OPNsense bump** on a self-hosted FreeBSD 15.1 amd64 runner (`[self-hosted, freebsd, amd64]`), builds base/kernel + upstream packages online, and caches them in **Cloudflare R2 / S3**.
+- **`.github/workflows/build-iso.yml`** runs on every `v*` tag or manual dispatch with modes `preflight`, `delta` *(restores cached base & builds DURG-FW delta only)*, or `full`, uploads finished `.iso`/`.img` files to **R2 / S3**, and saves checksums as a GitHub Actions artifact.
 
 ---
 

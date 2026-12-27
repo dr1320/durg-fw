@@ -1,0 +1,115 @@
+name: Build Base Cache (R2 / S3)
+
+# Run ONCE per FreeBSD / upstream OPNsense release bump (e.g. 26.7.4).
+# Compiles FreeBSD base/kernel + unmodified upstream packages ONLINE and uploads
+# the reusable base cache to Cloudflare R2 or any S3-compatible bucket.
+#
+# Subsequent ISO builds (build-iso.yml, mode=delta) download this cache and
+# only rebuild DURG-FW's delta (core, os-durg-ai, kit overlays, and images).
+on:
+  workflow_dispatch:
+    inputs:
+      opn_release:
+        description: 'Upstream release tag for the cache key (e.g. 26.7.4)'
+        required: true
+        default: '26.7.4'
+        type: string
+      freebsd_release:
+        description: 'FreeBSD release label (e.g. 15.1-RELEASE-p3)'
+        required: true
+        default: '15.1-RELEASE-p3'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-base-cache:
+    name: Build & Upload Base Cache (FreeBSD 15.1 amd64)
+    runs-on: [self-hosted, freebsd, amd64]
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required tools and secrets
+        shell: sh
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          for v in S3_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            eval "val=\${$v:-}"
+            if [ -z "$val" ]; then
+              echo "::error::Required secret $v is not set."
+              exit 1
+            fi
+          done
+          command -v aws >/dev/null 2>&1 || {
+            echo "::error::aws CLI not found on FreeBSD runner (install via: pkg install -y py311-awscli or rclone)."
+            exit 1
+          }
+
+      - name: Prepare online base-cache configuration
+        shell: sh
+        env:
+          DURG_DEFAULT_PASSWORD: ${{ secrets.DURG_DEFAULT_PASSWORD }}
+        run: |
+          CONF="${RUNNER_TEMP}/durg-fw-base.conf"
+          cp durg-fw.conf "$CONF"
+          if [ -n "${DURG_DEFAULT_PASSWORD:-}" ]; then
+            sed -i '' "s|^DURG_DEFAULT_PASSWORD=.*|DURG_DEFAULT_PASSWORD=\"${DURG_DEFAULT_PASSWORD}\"|" "$CONF"
+          fi
+          # Force full base + kernel build and archive reusable sets
+          sed -i '' 's|^OPN_RELEASE=.*|OPN_RELEASE="${{ inputs.opn_release }}"|' "$CONF"
+          sed -i '' 's|^BUILD_BASE=.*|BUILD_BASE="1"|' "$CONF"
+          sed -i '' 's|^CUSTOM_KERNEL=.*|CUSTOM_KERNEL="1"|' "$CONF"
+          sed -i '' 's|^ARCHIVE_SETS=.*|ARCHIVE_SETS="1"|' "$CONF"
+          echo "CONF_PATH=$CONF" >> "$GITHUB_ENV"
+
+      - name: Run pre-flight check
+        shell: sh
+        working-directory: kit
+        run: sh build-durg-fw.sh -c "${CONF_PATH}" -p
+
+      - name: Build base, kernel, and upstream packages online
+        shell: sh
+        working-directory: kit
+        run: sh build-durg-fw.sh -c "${CONF_PATH}"
+
+      - name: Package reusable sets and upload to R2 / S3
+        shell: sh
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          CACHE_KEY="base-cache/${{ inputs.opn_release }}-${{ inputs.freebsd_release }}"
+          STAGE="${RUNNER_TEMP}/base-cache-stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE"
+
+          # Collect sets produced by build-durg-fw.sh
+          if [ -d /usr/obj/usr/tools/images ]; then
+            for f in /usr/obj/usr/tools/images/*.txz /usr/obj/usr/tools/images/*.tar; do
+              [ -f "$f" ] && ln -sf "$f" "$STAGE/$(basename "$f")"
+            done
+          fi
+          ls -lh "$STAGE/"
+
+          ARCHIVE="${RUNNER_TEMP}/durg-base-${{ inputs.opn_release }}.tar"
+          tar -chf "$ARCHIVE" -C "$STAGE" .
+          sha256sum "$ARCHIVE" | awk '{print $1 "  " "durg-base-${{ inputs.opn_release }}.tar"}' > "${ARCHIVE}.sha256"
+
+          ENDPOINT_ARG=""
+          [ -n "${S3_ENDPOINT:-}" ] && ENDPOINT_ARG="--endpoint-url ${S3_ENDPOINT}"
+          aws $ENDPOINT_ARG s3 cp "$ARCHIVE" "s3://${S3_BUCKET}/${CACHE_KEY}/durg-base-${{ inputs.opn_release }}.tar"
+          aws $ENDPOINT_ARG s3 cp "${ARCHIVE}.sha256" "s3://${S3_BUCKET}/${CACHE_KEY}/durg-base-${{ inputs.opn_release }}.tar.sha256"
+
+          echo "Uploaded base cache to s3://${S3_BUCKET}/${CACHE_KEY}/"
+          rm -f "$ARCHIVE" "${ARCHIVE}.sha256"

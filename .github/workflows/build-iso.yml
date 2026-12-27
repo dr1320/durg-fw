@@ -1,20 +1,40 @@
 name: Build DURG-FW ISO & Images
 
-# FreeBSD 15.1 amd64 ISO builds require a self-hosted FreeBSD 15.1 runner
-# with the DURG offline store (/usr/durg-offline) or upstream mirrors,
-# signing keys supplied via secrets/host paths, and ~40 GB free disk.
+# Option 2: Hybrid Cached-Base + Online Delta Build
+# Runs on a self-hosted FreeBSD 15.1 amd64 runner (online — no pendrive needed).
+#
+# Modes:
+#   preflight : Validate host, settings, and kit only (build-durg-fw.sh -p)
+#   delta     : Download cached base sets from R2/S3 (built once via
+#               build-base-cache.yml), rebuild only DURG-FW core / os-durg-ai /
+#               kit overlays, assemble ISO/serial/VGA images, and upload outputs.
+#   full      : Build base + kernel + packages + images completely from scratch.
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Build mode'
+        required: true
+        default: 'delta'
+        type: choice
+        options:
+          - preflight
+          - delta
+          - full
       version:
-        description: 'DURG-FW version label (e.g. 26.7.4_143)'
+        description: 'DURG-FW version label (blank = read from VERSION file)'
         required: false
         type: string
-      preflight_only:
-        description: 'Run pre-flight checks only (build-durg-fw.sh -p)'
+      opn_release:
+        description: 'Upstream release for base cache lookup (e.g. 26.7.4)'
         required: false
-        default: true
-        type: boolean
+        default: '26.7.4'
+        type: string
+      freebsd_release:
+        description: 'FreeBSD release for base cache lookup'
+        required: false
+        default: '15.1-RELEASE-p3'
+        type: string
   push:
     tags:
       - 'v*'
@@ -24,7 +44,7 @@ permissions:
 
 jobs:
   build-freebsd-iso:
-    name: Build DURG-FW Images (FreeBSD 15.1 amd64)
+    name: Build DURG-FW (${{ inputs.mode || 'delta' }})
     runs-on: [self-hosted, freebsd, amd64]
     timeout-minutes: 240
 
@@ -32,7 +52,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Determine version
+      - name: Determine version and mode
         id: meta
         shell: sh
         run: |
@@ -43,41 +63,102 @@ jobs:
           else
             VERSION="$(tr -d '[:space:]' < VERSION)"
           fi
+          MODE="${{ inputs.mode || 'delta' }}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+          echo "cache_key=base-cache/${{ inputs.opn_release || '26.7.4' }}-${{ inputs.freebsd_release || '15.1-RELEASE-p3' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore cached base sets from R2 / S3 (delta mode)
+        if: ${{ steps.meta.outputs.mode == 'delta' }}
+        shell: sh
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          if [ -z "${S3_BUCKET:-}" ]; then
+            echo "::warning::S3_BUCKET secret is not set; skipping remote base-cache restore (will use existing local sets on runner)."
+            exit 0
+          fi
+          ENDPOINT_ARG=""
+          [ -n "${S3_ENDPOINT:-}" ] && ENDPOINT_ARG="--endpoint-url ${S3_ENDPOINT}"
+          BASE_TAR="durg-base-${{ inputs.opn_release || '26.7.4' }}.tar"
+          DEST="/usr/obj/usr/tools/images"
+          mkdir -p "$DEST"
+          aws $ENDPOINT_ARG s3 cp "s3://${S3_BUCKET}/${{ steps.meta.outputs.cache_key }}/${BASE_TAR}" "${RUNNER_TEMP}/${BASE_TAR}"
+          aws $ENDPOINT_ARG s3 cp "s3://${S3_BUCKET}/${{ steps.meta.outputs.cache_key }}/${BASE_TAR}.sha256" "${RUNNER_TEMP}/${BASE_TAR}.sha256"
+          (cd "${RUNNER_TEMP}" && sha256sum -c "${BASE_TAR}.sha256")
+          tar -xf "${RUNNER_TEMP}/${BASE_TAR}" -C "$DEST"
+          rm -f "${RUNNER_TEMP}/${BASE_TAR}" "${RUNNER_TEMP}/${BASE_TAR}.sha256"
+          echo "Restored cached base sets into $DEST"
 
       - name: Prepare build configuration
         shell: sh
         env:
           DURG_DEFAULT_PASSWORD: ${{ secrets.DURG_DEFAULT_PASSWORD }}
         run: |
-          cp durg-fw.conf /root/durg-fw.conf
+          CONF="${RUNNER_TEMP}/durg-fw-build.conf"
+          cp durg-fw.conf "$CONF"
           if [ -n "${DURG_DEFAULT_PASSWORD:-}" ]; then
-            sed -i '' "s|^DURG_DEFAULT_PASSWORD=.*|DURG_DEFAULT_PASSWORD=\"${DURG_DEFAULT_PASSWORD}\"|" /root/durg-fw.conf
+            sed -i '' "s|^DURG_DEFAULT_PASSWORD=.*|DURG_DEFAULT_PASSWORD=\"${DURG_DEFAULT_PASSWORD}\"|" "$CONF"
           else
-            echo "::warning::DURG_DEFAULT_PASSWORD secret is not set; using existing host config if present."
+            echo "::warning::DURG_DEFAULT_PASSWORD secret is not set."
           fi
+          if [ "${{ steps.meta.outputs.mode }}" = "delta" ]; then
+            # Reuse cached FreeBSD base & kernel sets when present on runner
+            sed -i '' 's|^BUILD_BASE=.*|BUILD_BASE="0"|' "$CONF"
+          elif [ "${{ steps.meta.outputs.mode }}" = "full" ]; then
+            sed -i '' 's|^BUILD_BASE=.*|BUILD_BASE="1"|' "$CONF"
+          fi
+          echo "CONF_PATH=$CONF" >> "$GITHUB_ENV"
 
       - name: Run build-durg-fw.sh pre-flight
         shell: sh
         working-directory: kit
-        run: sh build-durg-fw.sh -p
+        run: sh build-durg-fw.sh -c "${CONF_PATH}" -p
 
       - name: Build DURG-FW ISO / Serial / VGA images
-        if: ${{ inputs.preflight_only != true }}
+        if: ${{ steps.meta.outputs.mode != 'preflight' }}
         shell: sh
         working-directory: kit
         run: |
-          sh build-durg-fw.sh
+          sh build-durg-fw.sh -c "${CONF_PATH}"
+          rm -rf ../release-out
           mkdir -p ../release-out
           for f in /usr/obj/usr/tools/images/DURG-FW-*.iso /usr/obj/usr/tools/images/DURG-FW-*.img; do
-            [ -f "$f" ] && sha256sum "$f" > "../release-out/$(basename "$f").sha256"
+            if [ -f "$f" ]; then
+              sha256sum "$f" | awk -v n="$(basename "$f")" '{print $1 "  " n}' > "../release-out/$(basename "$f").sha256"
+            fi
           done
           cp -f /usr/obj/usr/tools/images/SHA256SUMS* ../release-out/ 2>/dev/null || true
 
-      - name: Upload checksums and build manifest
-        if: ${{ inputs.preflight_only != true }}
+      - name: Upload finished images to R2 / S3
+        if: ${{ steps.meta.outputs.mode != 'preflight' && env.S3_BUCKET != '' }}
+        shell: sh
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          ENDPOINT_ARG=""
+          [ -n "${S3_ENDPOINT:-}" ] && ENDPOINT_ARG="--endpoint-url ${S3_ENDPOINT}"
+          REL_PREFIX="releases/${{ steps.meta.outputs.version }}-${GITHUB_RUN_NUMBER}"
+          for f in /usr/obj/usr/tools/images/DURG-FW-*.iso /usr/obj/usr/tools/images/DURG-FW-*.img; do
+            if [ -f "$f" ]; then
+              aws $ENDPOINT_ARG s3 cp "$f" "s3://${S3_BUCKET}/${REL_PREFIX}/$(basename "$f")"
+            fi
+          done
+          aws $ENDPOINT_ARG s3 cp ../release-out/ "s3://${S3_BUCKET}/${REL_PREFIX}/" --recursive
+          echo "Uploaded release artifacts to s3://${S3_BUCKET}/${REL_PREFIX}/"
+
+      - name: Upload checksums and evidence as GitHub artifact
+        if: ${{ steps.meta.outputs.mode != 'preflight' }}
         uses: actions/upload-artifact@v4
         with:
-          name: durg-fw-${{ steps.meta.outputs.version }}-evidence
+          name: durg-fw-${{ steps.meta.outputs.version }}-checksums
           path: release-out/*
