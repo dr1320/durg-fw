@@ -30,6 +30,12 @@ jobs:
           done < <(find kit os-durg-ai -type f -name '*.sh' -print0)
           exit "$FAIL"
 
+      - name: DURG-CMS part - ShellCheck, PHP syntax, kit 144 tests
+        run: |
+          shellcheck -s sh -S warning -e SC2034 kit/durg-cms-enroll.sh kit/durg-cms-peers.sh kit/durg-cms-gui/*.sh
+          find kit/durg-cms-gui kit/tests kit/durg-cms-enroll.php -name '*.php' -print0 | xargs -0 -n1 php -l
+          php kit/tests/kit144.php
+
       - name: Python syntax check
         run: |
           python3 -m py_compile $(find kit os-durg-ai -type f -name '*.py')

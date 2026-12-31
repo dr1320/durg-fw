@@ -134,7 +134,7 @@ fi
 : "${DURG_DNS_FORWARDERS=}"        # internal DNS servers (IPv4) Unbound and the system forward everything to
 : "${DURG_AIRGAP_ACCEPT=}"         # destinations that stay external on purpose (named, reported on every audit): crash-reporter news-feed app-detect pkg-mirror dpi-rules dlp-rules suricata-rules abuse-rules clamav-db syslog wg-hub
 : "${CMS_GROUP=0}"                 # 1 = ship the durg-cms group (privileges only: no user, no key, never page-all) and the durg-cms-enroll command
-: "${CMS_GROUP_TIER=manage}"       # manage = 57 privileges, monitor = 8 (from durg-cms-privileges.csv)
+: "${CMS_GROUP_TIER=manage}"       # manage = 62 privileges, monitor = 9 (from durg-cms-privileges.csv)
 : "${CMS_API_USER=durg-cms}"       # name of the API user durg-cms-enroll creates
 : "${CMS_ADDRESS=}"                # address(es) DURG-CMS connects from: added to MGMT_RATE_EXEMPT and (MGMT_ALLOWLIST=1) the management allowed sources
 : "${CMS_EXPIRY_DAYS=365}"         # API user lifetime, closed sites
@@ -3448,7 +3448,8 @@ if [ "${CMS_GROUP}" = "1" ]; then
 		DurgSections.js DurgSecurity.js DurgChanges.js DurgVpn.js DurgWebFilter.js DurgDns.js; do
 		[ -f "${SCRIPT_DIR}/durg-dashboard/${_f}" ] || die $LINENO "kit .53 dashboard: durg-dashboard/${_f} missing next to this script"
 	done
-	for _f in cms-gui.php status-summary.php report-run.php actions_durgcms.conf durg-cms.cron mvc/controllers/OPNsense/DurgCms/IndexController.php \
+	for _f in cms-gui.php status-summary.php report-run.php safeapply.php cmsblock.php actions_durgcms.conf durg-cms.cron mvc/controllers/OPNsense/DurgCms/IndexController.php \
+		mvc/controllers/OPNsense/DurgCms/Api/SafeapplyController.php mvc/controllers/OPNsense/DurgCms/Api/BlockController.php \
 		mvc/controllers/OPNsense/DurgCms/Api/EnrollController.php mvc/controllers/OPNsense/DurgCms/Api/StatusController.php mvc/models/OPNsense/DurgCms/Menu/Menu.xml \
 		mvc/controllers/OPNsense/DurgCms/ReportController.php mvc/controllers/OPNsense/DurgCms/Api/ReportController.php mvc/views/OPNsense/DurgCms/report.volt \
 		mvc/controllers/OPNsense/DurgCms/Api/ScheduleController.php mvc/controllers/OPNsense/DurgCms/forms/reportSchedule.xml \
@@ -5136,6 +5137,7 @@ if [ "${CMS_GROUP}" = "1" ]; then
 		mvc/controllers/OPNsense/DurgCms/Api/StatusController.php \
 		mvc/controllers/OPNsense/DurgCms/Api/SigpackController.php \
 		mvc/controllers/OPNsense/DurgCms/Api/FwupdateController.php \
+		mvc/controllers/OPNsense/DurgCms/Api/SafeapplyController.php mvc/controllers/OPNsense/DurgCms/Api/BlockController.php \
 		mvc/controllers/OPNsense/DurgCms/ReportController.php mvc/controllers/OPNsense/DurgCms/Api/ReportController.php mvc/views/OPNsense/DurgCms/report.volt \
 		mvc/controllers/OPNsense/DurgCms/Api/ScheduleController.php mvc/controllers/OPNsense/DurgCms/forms/reportSchedule.xml \
 		mvc/models/OPNsense/DurgCms/ReportSchedule.xml mvc/models/OPNsense/DurgCms/ReportSchedule.php \
@@ -5159,6 +5161,47 @@ if [ "${CMS_GROUP}" = "1" ]; then
 	run $LINENO cp "${_cg}/report-run.php" "${_csd}/report-run.php"
 	run $LINENO chmod 0755 "${_csd}/report-run.php"
 	php_lint $LINENO "${_csd}/report-run.php" "report-run.php does not parse"
+	# kit 144: changes that go back unless DURG-CMS confirms them (api/durgcms/safeapply) and time-limited blocks
+	# (api/durgcms/block); cron ends both every minute, the boot hook takes back what a restart interrupted
+	for _f in safeapply.php cmsblock.php; do
+		run $LINENO cp "${_cg}/${_f}" "${_csd}/${_f}"
+		run $LINENO chmod 0755 "${_csd}/${_f}"
+		php_lint $LINENO "${_csd}/${_f}" "${_f} does not parse"
+	done
+	cat > "${COREDIR}/src/etc/rc.syshook.d/early/31-durg-safeapply" <<'SAFEAPPLY'
+#!/bin/sh
+# DURG-FW kit 144: a DURG-CMS change that was not confirmed before the restart is taken back before the rules are loaded
+[ -f /var/db/durg-safeapply/pending.json ] || exit 0
+echo "An unconfirmed DURG-CMS change is taken back."
+/usr/local/opnsense/scripts/durg/safeapply.php boot >/dev/null 2>&1
+exit 0
+SAFEAPPLY
+	cat > "${COREDIR}/src/etc/rc.syshook.d/start/92-durg-cmsprivs" <<'CMSPRIVS'
+#!/bin/sh
+# DURG-FW kit 144: after an update an enrolled unit gives its durg-cms group the privileges of the new release, within
+# the tier chosen at enrollment (does nothing when the list did not change); then the blocks of DURG-CMS are loaded
+[ -r /conf/durg-cms-enroll.state ] && /usr/local/sbin/durg-cms-enroll --sync-privileges
+[ -f /var/db/durg-cmsblock/blocks.json ] && /usr/local/opnsense/scripts/durg/cmsblock.php tick >/dev/null 2>&1
+exit 0
+CMSPRIVS
+	for _f in early/31-durg-safeapply start/92-durg-cmsprivs; do
+		run $LINENO chmod 0755 "${COREDIR}/src/etc/rc.syshook.d/${_f}"
+		sh -n "${COREDIR}/src/etc/rc.syshook.d/${_f}" || die $LINENO "${_f} does not parse"
+	done
+	# an unconfirmed change must not reach the HA partner
+	_fsy="${COREDIR}/src/etc/rc.filter_synchronize"
+	apply_edit_m "${_fsy}" 1 'exit_on_bootup();' 'exit_on_bootup();
+
+/* DURG-FW kit 144: nothing is synchronised while a DURG-CMS change waits for its confirmation */
+if (is_file("/var/db/durg-safeapply/pending.json")) {
+    syslog(LOG_NOTICE, "HA synchronisation skipped: a DURG-CMS change waits for its confirmation");
+    exit;
+}' '/var/db/durg-safeapply/pending.json' \
+		"HA: no synchronisation while a DURG-CMS change waits for its confirmation" \
+		"rc.filter_synchronize: exit_on_bootup(); not found exactly once (upstream changed)" \
+		|| die $LINENO "could not hold the HA synchronisation during a DURG-CMS change"
+	php_lint $LINENO "${_fsy}" "rc.filter_synchronize no longer parses"
+	NEW_FILES=$((NEW_FILES + 4))
 	# kit .56: signature packs pushed by DURG-CMS (api/durgcms/sigpack, installed in the background)
 	run $LINENO cp "${_cg}/sigpack-apply.sh" "${_csd}/sigpack-apply.sh"
 	run $LINENO chmod 0755 "${_csd}/sigpack-apply.sh"
@@ -5297,11 +5340,12 @@ PFSYNCHOOK
 	run $LINENO mkdir -p "${COREDIR}/src/etc/cron.d"
 	run $LINENO cp "${_cg}/durg-cms.cron" "${COREDIR}/src/etc/cron.d/durg-cms"
 	run $LINENO chmod 0644 "${COREDIR}/src/etc/cron.d/durg-cms"
-	NEW_FILES=$((NEW_FILES + 12))
+	NEW_FILES=$((NEW_FILES + 14))
 	log "  GUI: System: DURG-CMS (/ui/durgcms/, privilege page-system-durgcms); backend configctl durgcms gui; enrollment files in /var/db/durg-cms/outbox (24 h)"
 	log "  status summary for DURG-CMS: api/durgcms/status/summary (privilege api-durgcms-status, both tiers); backend configctl durgcms status summary"
 	log "  signature packs from DURG-CMS: api/durgcms/sigpack/{begin,chunk,finish,status} (privilege api-durgcms-sigpack, manage tier); backend configctl durgcms sigpack apply (sigload.sh)"
 	log "  firmware update packs from DURG-CMS: api/durgcms/fwupdate/{begin,chunk,finish,status} (privilege api-durgcms-fwupdate, manage tier); backend configctl durgcms fwupdate apply; by hand: configctl durgcms fwupdate apply-local PACK.tar 1 0"
+	log "  safe apply for DURG-CMS: api/durgcms/safeapply/{begin,confirm,cancel,status} (privilege api-durgcms-safeapply, manage tier); time-limited blocks: api/durgcms/block/{add,remove,list} (privilege api-durgcms-block, manage tier)"
 fi
 
 if [ "${DURG_AIRGAP}" = "1" ]; then
@@ -5676,6 +5720,26 @@ function durg_cms_register_access($fw, $pass)
         }
     }
 }
+
+/*
+ * DURG-FW kit 144: sources blocked by DURG-CMS for a limited time (scripts/durg/cmsblock.php fills the table).
+ * Registered right after the DURG-CMS access rule: a block never cuts DURG-CMS off. The table is declared
+ * without addresses, so a filter reload keeps what is in it. Only on an enrolled unit.
+ */
+function durg_cms_register_deny($fw, $block)
+{
+    global $config;
+    if (empty($config['system']['durg']['cms']['enabled'])) {
+        return;
+    }
+    $fw->registerTable('durg_cms_deny', true);
+    $fw->registerFilterRule(
+        4,
+        ['ipprotocol' => 'inet46', 'direction' => 'in', 'from' => '<durg_cms_deny>', '#ref' => 'ui/durgcms/',
+            'descr' => 'Blocked by DURG-CMS (time-limited)'],
+        $block
+    );
+}
 DURGCMS
 		_cms_fn="$(cat "${_flib}.cms")"
 		rm -f "${_flib}.cms"
@@ -5687,12 +5751,14 @@ function filter_core_get_antilockout()" \
 			replace_exact "${_flib}" 1 \
 '    durg_mgmt_register_allowlist($fw, ' \
 '    durg_cms_register_access($fw, $defaults['"'"'pass'"'"']);
+    durg_cms_register_deny($fw, $defaults['"'"'block'"'"']);
     durg_mgmt_register_allowlist($fw, ' \
 				|| die $LINENO "allow-list call anchor not found exactly once in ${_flib#${COREDIR}/}"
 		else
 			replace_exact "${_flib}" 1 \
 '    // [out from this Firewall, using the selected gateway].' \
 '    durg_cms_register_access($fw, $defaults['"'"'pass'"'"']);
+    durg_cms_register_deny($fw, $defaults['"'"'block'"'"']);
 
     // [out from this Firewall, using the selected gateway].' \
 				|| die $LINENO "gateway comment anchor not found exactly once in ${_flib#${COREDIR}/} (upstream changed)"
@@ -12995,6 +13061,7 @@ if [ -n "${_member}" ]; then
 	if [ "${CMS_GROUP}" = "1" ]; then
 		_want="${_want} usr/local/sbin/durg-cms-enroll usr/local/opnsense/scripts/durg/cms-enroll.php usr/local/opnsense/scripts/durg/durg-verify.sh usr/local/opnsense/scripts/durg/verify.env usr/local/etc/durg/cms-privileges.txt usr/local/etc/durg/cms-privileges.sha256 usr/local/etc/durg/cms.conf"
 		_want="${_want} usr/local/etc/rc.syshook.d/start/93-durg-fwprune"
+		_want="${_want} usr/local/opnsense/scripts/durg/safeapply.php usr/local/opnsense/scripts/durg/cmsblock.php usr/local/etc/rc.syshook.d/early/31-durg-safeapply usr/local/etc/rc.syshook.d/start/92-durg-cmsprivs usr/local/opnsense/mvc/app/controllers/OPNsense/DurgCms/Api/SafeapplyController.php usr/local/opnsense/mvc/app/controllers/OPNsense/DurgCms/Api/BlockController.php"
 		_want="${_want} usr/local/etc/rc.syshook.d/start/96-durg-pfsyncwatch usr/local/opnsense/scripts/durg/pfsync-watch.sh usr/local/sbin/durg-diag"
 		[ "${TPM_CHECK}" != "1" ] || _want="${_want} usr/local/etc/rc.syshook.d/early/01-durg-tpm usr/local/opnsense/scripts/durg/tpm-status.py"
 		# kit 142: report backend, schedule model and API, shared report sections / widgets

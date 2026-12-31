@@ -12,6 +12,10 @@ Step-by-step instructions for building the **DURG FW** firewall installer (ISO) 
 
 > **Before you begin:** DURG FW is built from OPNsense with the written consent of the OPNsense developers. Keep that consent on file and follow any conditions it sets. The build keeps all upstream licence files and copyright notices — do not remove them.
 
+
+**Kit 144:** safe apply (changes from DURG-CMS that go back unless confirmed), time-limited blocks and the privilege update
+after an upgrade: `DURG-FW-SAFE-APPLY.md`.
+
 ## Contents
 
 1. [What you get](#1-what-you-get)

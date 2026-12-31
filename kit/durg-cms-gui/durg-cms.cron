@@ -2,3 +2,7 @@
 23	*	*	*	*	root	/usr/local/sbin/configctl durgcms purge >/dev/null 2>&1
 # DURG-FW kit 142: scheduled Security report (makes and delivers it when due; see Reporting: Security report > Schedule)
 7	*	*	*	*	root	/usr/local/sbin/configctl durgcms report schedule - - - >/dev/null 2>&1
+# DURG-FW kit 144: take back a DURG-CMS change that was not confirmed in time; end expired DURG-CMS blocks.
+# Called directly, not through configd: it must also work when configd does not answer.
+*	*	*	*	*	root	[ ! -f /var/db/durg-safeapply/pending.json ] || /usr/local/opnsense/scripts/durg/safeapply.php tick >/dev/null 2>&1
+*	*	*	*	*	root	[ ! -f /var/db/durg-cmsblock/blocks.json ] || /usr/local/opnsense/scripts/durg/cmsblock.php tick >/dev/null 2>&1

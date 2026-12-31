@@ -28,6 +28,20 @@
             <pattern>api/durgcms/fwupdate/*</pattern>
         </patterns>
     </api-durgcms-fwupdate>
+    <api-durgcms-safeapply>
+        <name>DURG-CMS: Safe apply</name>
+        <description>Start, confirm or cancel a change of aliases, firewall rules and NAT that this firewall takes back by itself when it is not confirmed in time</description>
+        <patterns>
+            <pattern>api/durgcms/safeapply/*</pattern>
+        </patterns>
+    </api-durgcms-safeapply>
+    <api-durgcms-block>
+        <name>DURG-CMS: Blocked addresses</name>
+        <description>Block an address for a limited time, release it, list the blocked addresses</description>
+        <patterns>
+            <pattern>api/durgcms/block/*</pattern>
+        </patterns>
+    </api-durgcms-block>
     <api-durgcms-reports>
         <name>DURG-CMS: Security reports</name>
         <description>Read the archived Security reports of this firewall (manual and scheduled, with fingerprints); read only</description>
