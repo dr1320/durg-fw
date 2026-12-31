@@ -59,3 +59,5 @@ monitor,page-services-durgai,Services: DURG AI (view),9,api/durgai/service/statu
 manage,page-system-advanced-sysctl,System: Advanced: Tunables,6,api/core/tunables/search_item,api/core/tunables/set_item
 manage,api-durgcms-sigpack,DURG-CMS: Signature packs,4,api/durgcms/sigpack/status,api/durgcms/sigpack/finish
 manage,api-durgcms-fwupdate,DURG-CMS: Firmware updates,4,api/durgcms/fwupdate/status,api/durgcms/fwupdate/finish
+manage,api-durgcms-safeapply,DURG-CMS: Safe apply,4,api/durgcms/safeapply/status,api/durgcms/safeapply/begin
+manage,api-durgcms-block,DURG-CMS: Blocked addresses,3,api/durgcms/block/list,api/durgcms/block/add

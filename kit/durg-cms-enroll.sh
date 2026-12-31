@@ -13,6 +13,7 @@
 #   durg-cms-enroll --renew [--expires YYYY-MM-DD]
 #   durg-cms-enroll --revoke
 #   durg-cms-enroll --status [--kv]
+#   durg-cms-enroll --sync-privileges                                    (boot hook 92-durg-cmsprivs, kit 144)
 #   durg-cms-enroll --enroll-cert /media/cms-enroll.crt --fingerprint <sha256>
 #   durg-cms-enroll --check-cert FILE --fingerprint <sha256> [--airgap]   (used by the build and durg-verify.sh)
 #   durg-cms-enroll --manifest-check FILE                                (used by durg-cms-peers.sh)
@@ -379,6 +380,7 @@ while [ $# -gt 0 ]; do
 	--renew)       MODE="renew"; shift ;;
 	--revoke)      MODE="revoke"; shift ;;
 	--status)      MODE="status"; shift ;;
+	--sync-privileges) MODE="sync-privileges"; shift ;;
 	-h|--help)     usage; exit 0 ;;
 	*)             err "unknown option: $1"; usage >&2; exit 2 ;;
 	esac
@@ -461,6 +463,28 @@ fi
 if [ -r "${PRIVSUM}" ]; then
 	[ "$(sha256_of "${PRIVLIST}")" = "$(awk '{ print $1; exit }' "${PRIVSUM}")" ] \
 		|| die "${PRIVLIST} does not match ${PRIVSUM} - it was changed after the build"
+fi
+
+# ------------------------------------------------------------------ privileges after an update (kit 144)
+# A new release can bring new DURG-CMS functions with their own privileges. An enrolled unit gives them to its
+# durg-cms group itself, from the list of the tier chosen at enrollment - never another tier, never on a unit that is
+# not enrolled or was revoked, and only when the shipped list changed since the last time.
+if [ "${MODE}" = "sync-privileges" ]; then
+	_done="${STATE%.state}.privileges"
+	[ -r "${STATE}" ] || exit 0
+	case "$(state_get enrolled)" in ''|REVOKED*) exit 0 ;; esac
+	_st="$(state_get tier)"
+	case "${_st}" in manage|monitor) ;; *) say "DURG-CMS privileges: the tier of this enrollment is not recorded; not changed (durg-cms-enroll --renew sets it)"; exit 0 ;; esac
+	[ "${TIER}" = "${_st}" ] || die "--sync-privileges does not take a tier"
+	_ls="$(sha256_of "${PRIVLIST}")"
+	[ "$(cat "${_done}" 2>/dev/null)" = "${_st} ${_ls}" ] && exit 0
+	_go="$(helper group-ensure "${PRIVLIST}" "${GROUP}")" || die "could not update the privileges of the group ${GROUP}"
+	printf '%s %s\n' "${_st}" "${_ls}" > "${_done}" && chmod 0600 "${_done}"
+	if [ "$(hval "${_go}" group_changed)" = 1 ]; then
+		say "DURG-CMS privileges: group ${GROUP} updated to the ${_st} list of this release ($(hval "${_go}" privileges) privileges)"
+		slog "privileges of group ${GROUP} updated after an update: tier=${_st}, $(hval "${_go}" privileges) privileges, list sha256 ${_ls}"
+	fi
+	exit 0
 fi
 
 # ------------------------------------------------------------------ enrollment certificate gate

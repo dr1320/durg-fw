@@ -1179,6 +1179,39 @@ verify_cms() {
 			check "firmware update directory is root-only (0700)" sh -c '[ "$(stat -f %Lp /var/db/durg-fwupdate)" = 700 ]'
 		fi
 	fi
+	# kit 144: changes that go back unless DURG-CMS confirms them, and time-limited blocks
+	if [ -f "${R}/usr/local/opnsense/scripts/durg/safeapply.php" ]; then
+		for _t in usr/local/opnsense/mvc/app/controllers/OPNsense/DurgCms/Api/SafeapplyController.php usr/local/opnsense/mvc/app/controllers/OPNsense/DurgCms/Api/BlockController.php \
+			usr/local/etc/rc.syshook.d/early/31-durg-safeapply usr/local/etc/rc.syshook.d/start/92-durg-cmsprivs; do
+			check "installed: /${_t}" test -f "${R}/${_t}"
+		done
+		for _sc in safeapply.php cmsblock.php; do
+			check "${_sc} is executable and not writable by group or others" sh -c '[ -x "$1" ] && [ -z "$(find "$1" -perm -g+w -o -perm -o+w 2>/dev/null)" ]' sh "${R}/usr/local/opnsense/scripts/durg/${_sc}"
+			! command -v php >/dev/null 2>&1 || check "${_sc} passes php -l" php -l "${R}/usr/local/opnsense/scripts/durg/${_sc}"
+			check "cron runs ${_sc} every minute, without configd" grep -qE "^\*[[:space:]].*/scripts/durg/${_sc} tick" "${R}/usr/local/etc/cron.d/durg-cms"
+		done
+		for _a in safeapply.begin safeapply.confirm safeapply.cancel safeapply.status block.add block.remove block.list; do
+			check "configd action [${_a}] is defined" grep -q "^\[${_a}\]$" "${R}/usr/local/opnsense/service/conf/actions.d/actions_durgcms.conf"
+		done
+		check "nothing is synchronised to the HA partner while a DURG-CMS change waits" grep -q 'durg-safeapply/pending.json' "${R}/usr/local/etc/rc.filter_synchronize"
+		check "the rule for blocked addresses comes after the DURG-CMS access rule" \
+			sh -c 'grep -A1 "^    durg_cms_register_access(" "$1" | grep -q "^    durg_cms_register_deny("' sh "${R}/usr/local/etc/inc/filter.lib.inc"
+		if [ -f "${_acl}" ]; then
+			check "safe apply and blocks have their own privileges (api-durgcms-safeapply, api-durgcms-block)" \
+				sh -c 'grep -q "<api-durgcms-safeapply>" "$1" && grep -q "<api-durgcms-block>" "$1"' sh "${_acl}"
+			check "the monitor tier cannot change rules or block addresses" \
+				sh -c '! grep -qxE "api-durgcms-(safeapply|block)" "$1" 2>/dev/null' sh "${DE}/cms-privileges-monitor.txt"
+		fi
+		if [ "${MODE}" = "runtime" ]; then
+			for _d in /var/db/durg-safeapply /var/db/durg-cmsblock; do
+				[ ! -d "${_d}" ] || check "${_d} is root-only (0700)" sh -c '[ "$(stat -f %Lp "$1")" = 700 ]' sh "${_d}"
+			done
+			check_warn "no DURG-CMS change waits longer than 20 minutes" sh -c '[ -z "$(find /var/db/durg-safeapply/pending.json -mmin +20 2>/dev/null)" ]'
+			if grep -q '<cms>' /conf/config.xml 2>/dev/null; then
+				check "the rule for addresses blocked by DURG-CMS is loaded" sh -c 'pfctl -sr 2>/dev/null | grep -q "<durg_cms_deny>"'
+			fi
+		fi
+	fi
 	if [ "${MODE}" = "runtime" ] && [ -d /var/db/durg-cms/outbox ]; then
 		check "enrollment outbox is root-only (0700)" sh -c '[ "$(stat -f %Lp /var/db/durg-cms/outbox)" = 700 ]'
 		check_warn "no enrollment file older than 24 hours waits in the outbox" sh -c '[ -z "$(find /var/db/durg-cms/outbox -type f -mtime +1 2>/dev/null)" ]'

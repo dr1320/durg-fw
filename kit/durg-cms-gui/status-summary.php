@@ -609,6 +609,31 @@ function blocked_by_day()
 
 /* kit 142: VPN - WireGuard peers (handshake within 3 minutes = connected), IPsec security associations, OpenVPN
  * instances, and failed IPsec authentications in the period (ipsec log) */
+function wg_peer_name($pubkey)
+{
+    static $names = null;
+    if ($names === null) {
+        $names = [];
+        $x = cfg();
+        foreach (($x ? $x->xpath('//OPNsense/wireguard/client/clients/client') : []) ?: [] as $p) {
+            $names[(string)$p->pubkey] = clean($p->name, 64);
+        }
+    }
+    return $names[$pubkey] ?? '';
+}
+
+/* kit 144: what DURG-CMS may use on this unit besides the summary itself */
+function features_summary()
+{
+    $r = ['vpn_peer_key'];
+    foreach (['safeapply' => 'safeapply.php', 'block' => 'cmsblock.php'] as $k => $f) {
+        if (is_file(__DIR__ . '/' . $f)) {
+            $r[] = $k;
+        }
+    }
+    return $r;
+}
+
 function vpn_summary()
 {
     $r = ['wireguard_peers' => 0, 'wireguard_connected' => 0, 'wireguard_rx' => 0, 'wireguard_tx' => 0,
@@ -625,8 +650,9 @@ function vpn_summary()
         $r['wireguard_connected'] += $up ? 1 : 0;
         $r['wireguard_rx'] += (int)$c[6];
         $r['wireguard_tx'] += (int)$c[7];
-        if (count($r['peers']) < 10) {
-            $r['peers'][] = ['tunnel' => clean($c[0], 20), 'endpoint' => clean($c[3] === '(none)' ? '-' : $c[3], 60),
+        // kit 144: the public key identifies a peer whose address changes; the name is the one from the configuration
+        if (count($r['peers']) < 50) {
+            $r['peers'][] = ['tunnel' => clean($c[0], 20), 'key' => clean($c[1], 44), 'name' => wg_peer_name($c[1]), 'endpoint' => clean($c[3] === '(none)' ? '-' : $c[3], 60),
                 'state' => $up ? 'connected' : ($hs > 0 ? 'idle' : 'never'), 'last_handshake' => $hs > 0 ? gmdate('c', $hs) : null];
         }
     }
@@ -847,6 +873,7 @@ function summary()
     }
     return [
         'schema' => SCHEMA,
+        'features' => features_summary(),
         'generated' => gmdate('c'),
         'period_days' => intdiv(WINDOW, 86400),
         'period_from' => gmdate('c', durg_from()),
